@@ -343,12 +343,6 @@ function App() {
           library: !state.library
         });
         break;
-      case 'minimodeinfo':
-        dispatch({
-          type: 'mini-mode-info',
-          minimalmodeInfo: !state.minimalmodeInfo
-        });
-        break;
       default:
         return;
     }

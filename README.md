@@ -182,6 +182,7 @@ groups, prerequisites, failure reports, and optional UI/audio checks.
 
 ## Further notes
 
+- [Mini-player controls and artwork](docs/mini-player.md)
 - [Dragging music files into the player or Playlist](docs/music-file-drops.md)
 - [Window dependency cleanup and manual checks](docs/window-maintainability.md)
 - [Tag-save recovery](docs/tag-save-recovery.md)

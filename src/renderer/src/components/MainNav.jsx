@@ -3,7 +3,7 @@ import { useAudioPlayer } from '../mainAudioContext';
 import { useEffect, useRef, useState } from 'react';
 import useIpcEvent from '../hooks/useIpcEvent';
 import StatusLoader from './table/StatusLoader';
-import { AiOutlineMenu, AiOutlineInfoCircle } from 'react-icons/ai';
+import { AiOutlineMenu } from 'react-icons/ai';
 import { FaListUl } from 'react-icons/fa';
 import { CgMiniPlayer } from 'react-icons/cg';
 import { IoMdHelpCircleOutline } from 'react-icons/io';
@@ -269,25 +269,23 @@ const MainNav = ({ onClick }) => {
             <li onClick={onClick} id="menu" className="main-nav-menu">
               <AiOutlineMenu />
             </li>
-            <li onClick={onClick} id="mini-mode" className="mini-mode on">
+            <li
+              onClick={onClick}
+              id="mini-mode"
+              className="mini-mode on"
+              title={state.miniModePlaylist ? 'Full player and Lists' : 'Full player'}
+              aria-label={state.miniModePlaylist ? 'Full player and Lists' : 'Full player'}
+            >
               <CgMiniPlayer />
             </li>
             <li
               onClick={onClick}
               id="mini-mode-playlist"
+              title={state.miniModePlaylist ? 'Hide Lists' : 'Show Lists'}
+              aria-label={state.miniModePlaylist ? 'Hide Lists' : 'Show Lists'}
               className={state.miniModePlaylist ? 'playlist-btn on' : 'playlist-btn'}
             >
               <FaListUl />
-            </li>
-          </ul>
-          <ul className="main-nav--center-minimal">
-            <li
-              className={state.minimalmodeInfo ? 'minimode-info on' : 'minimode-info'}
-              id="minimodeinfo"
-              onClick={onClick}
-              style={{ gridRow: '1 / 2', gridColumn: '5 / 6' }}
-            >
-              <AiOutlineInfoCircle />
             </li>
           </ul>
           <ul className="main-nav--right-minimal">

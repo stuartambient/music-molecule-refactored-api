@@ -8,6 +8,9 @@ const time = (seconds) => {
   return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 };
 
+const rangeFill = (value, maximum) =>
+  `${Number.isFinite(value) && maximum > 0 ? Math.max(0, Math.min(1, value / maximum)) * 100 : 0}%`;
+
 export default function ArtworkView({ onExit, onControl }) {
   const { state, dispatch } = useAudioPlayer();
   const exit = useRef(null);
@@ -79,6 +82,7 @@ export default function ArtworkView({ onExit, onControl }) {
             max={duration || 1}
             step="0.1"
             value={Math.min(position, duration)}
+            style={{ '--range-fill': rangeFill(position, duration) }}
             disabled={!duration || !!state.playbackError}
             onChange={(event) => {
               audio.currentTime = Number(event.target.value);
@@ -145,6 +149,7 @@ export default function ArtworkView({ onExit, onControl }) {
               max="1"
               step="0.01"
               value={state.volume}
+              style={{ '--range-fill': rangeFill(state.volume, 1) }}
               onChange={(event) => {
                 const volume = Number(event.target.value);
                 audio.volume = volume;

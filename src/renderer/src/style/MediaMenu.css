@@ -223,3 +223,40 @@
 .media-menu--minimal .list-scroll-playlist {
   display: none;
 }
+
+/* Compact Lists toolbar in the mini player; leave the full player unchanged. */
+.container-mini-expanded .media-menu--minimal {
+  grid-template-rows: 28px 24px;
+  row-gap: 6px;
+  padding-block: 1px;
+  align-content: start;
+}
+.container-mini-expanded .media-menu--minimal .search-field {
+  height: 28px;
+}
+.container-mini-expanded .media-menu--minimal .search-field input {
+  font-size: 0.8rem;
+}
+.container-mini-expanded .media-menu--minimal .search-field select {
+  font-size: 0.75rem;
+}
+.container-mini-expanded .media-menu--minimal .tabs {
+  width: calc(100% - 1rem);
+  margin: 0;
+  gap: 0.4rem;
+  align-items: stretch;
+  align-self: stretch;
+  justify-content: center;
+}
+.container-mini-expanded .media-menu--minimal .tabs .tab {
+  flex: 1;
+  width: auto;
+  max-width: 6.5rem;
+  height: 24px;
+  padding: 0 0.35rem;
+  font-size: 0.78rem;
+  line-height: 1.2;
+}
+.container-mini-expanded .media-menu--minimal .tabs .tab span {
+  margin: 0;
+}

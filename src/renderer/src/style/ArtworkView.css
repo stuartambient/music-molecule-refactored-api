@@ -39,8 +39,7 @@
 .artwork-view button:hover {
   background: #34414e;
 }
-.artwork-view button:focus-visible,
-.artwork-view input:focus-visible {
+.artwork-view button:focus-visible {
   outline: 2px solid #8eddd2;
   outline-offset: 3px;
 }
@@ -100,7 +99,7 @@
 .artwork-view input {
   width: 100%;
   min-width: 0;
-  accent-color: #8eddd2;
+  accent-color: var(--bar);
   cursor: pointer;
 }
 .artwork-bottom {
@@ -133,4 +132,39 @@
   .artwork-view button {
     padding: 0.4rem 0.65rem;
   }
+}
+
+/* Use the same fill and remaining-track colors as the player controls. */
+.artwork-view input[type='range'] {
+  appearance: none;
+  height: 1rem;
+  margin: 0;
+  background: transparent;
+}
+.artwork-view input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    var(--bar) 0 var(--range-fill, 0%),
+    var(--bar-outline-background) var(--range-fill, 0%) 100%
+  );
+}
+.artwork-view input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -3px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bar);
+}
+.artwork-view input[type='range']:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+.artwork-view input[type='range']:disabled {
+  opacity: 0.4;
+  cursor: default;
 }

@@ -39,12 +39,29 @@ const Player = ({ children, onExpandArtwork }) => {
     <div
       data-music-drop="player"
       className={getPlayerClassNames()}
-      style={
-        state.minimalmode || state.miniModePlaylist
-          ? { backgroundImage: `url(${state.cover})` }
-          : { backgroundImage: 'none' }
-      }
+      onMouseDownCapture={(event) => {
+        if (state.minimalmode && event.target.closest('.mini-track-info')) event.preventDefault();
+      }}
     >
+      {state.minimalmode && (
+        <button
+          type="button"
+          className="mini-artwork-toggle"
+          draggable={false}
+          onDragStart={(event) => event.preventDefault()}
+          aria-label={state.minimalmodeInfo ? 'Hide track information' : 'Show track information'}
+          aria-pressed={!!state.minimalmodeInfo}
+          aria-disabled={(!state.playbackTrack && !state.active && !state.title) || undefined}
+          onClick={() => {
+            if (state.playbackTrack || state.active || state.title)
+              dispatch({ type: 'mini-mode-info', minimalmodeInfo: !state.minimalmodeInfo });
+          }}
+        >
+          {state.cover && state.cover !== 'not available' && (
+            <img className="mini-artwork" src={state.cover} alt="" draggable={false} />
+          )}
+        </button>
+      )}
       {state.minimalmode && state.cover && state.cover !== 'not available' && (
         <button
           type="button"
@@ -65,15 +82,6 @@ const Player = ({ children, onExpandArtwork }) => {
       )} */}
       {!state.minimalmode && (
         <div className="title">
-          <span className="real-time">
-            <span className={state.title.length > 20 ? 'title-transform' : 'title-text'}>
-              {state.title}
-            </span>
-          </span>
-        </div>
-      )}
-      {state.minimalmodeInfo && (
-        <div className="minimodeinfo title">
           <span className="real-time">
             <span className={state.title.length > 20 ? 'title-transform' : 'title-text'}>
               {state.title}
@@ -149,25 +157,6 @@ const Player = ({ children, onExpandArtwork }) => {
         </>
       )}
 
-      {state.minimalmodeInfo && (
-        <>
-          <div className="minimodeinfo metadata-artist">
-            <span className="real-time">
-              <span className={state.artist.length > 25 ? 'artist-transform' : 'artist-text'}>
-                {state.artist}
-              </span>
-            </span>
-          </div>
-          <div className="minimodeinfo metadata-album">
-            <span className="real-time">
-              <span className={state.album.length > 25 ? 'album-transform' : 'album-text'}>
-                {state.album}
-              </span>
-            </span>
-          </div>
-        </>
-      )}
-
       {!state.minimalmode && (
         <div className="time">
           <div className="duration">
@@ -180,35 +169,34 @@ const Player = ({ children, onExpandArtwork }) => {
           </div>
         </div>
       )}
-      {state.minimalmodeInfo && (
-        <div className="minimodeinfo time">
-          <div className="duration">
-            <span className="real-time">
-              <span className="label">Duration: </span>
-              {state.duration}
-            </span>
-          </div>
-          <div className="elapsed">
-            <span className="real-time">
-              <span className="label">Elapsed: </span>
-              {cTime}
-            </span>
-          </div>
-        </div>
-      )}
       {!state.minimalmode && (
         <>
           <PlayerVolume />
           <PlayerScrubber cTime={cTime} setCTime={setCTime} />
         </>
       )}
-      {state.minimalmodeInfo && (
-        <>
-          {/* <span className="volume-label">Volume</span> */}
-          <PlayerVolume />
-          {/* <span className="seek-label">Scrub</span> */}
+      {state.minimalmode && state.minimalmodeInfo && (
+        <div className="mini-track-info">
+          <div className="mini-track-title" title={state.title}>
+            {state.title || 'Unknown title'}
+          </div>
+          {state.artist && (
+            <div className="mini-track-artist" title={state.artist}>
+              {state.artist}
+            </div>
+          )}
+          {state.album && (
+            <div className="mini-track-album" title={state.album}>
+              {state.album}
+            </div>
+          )}
+          <div className="mini-track-time">
+            <span aria-label="Elapsed time">{cTime}</span>
+            <span aria-label="Duration">{state.duration || '00:00'}</span>
+          </div>
           <PlayerScrubber cTime={cTime} setCTime={setCTime} />
-        </>
+          <PlayerVolume />
+        </div>
       )}
       {children}
     </div>

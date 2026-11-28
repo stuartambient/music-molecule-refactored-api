@@ -566,3 +566,13 @@ div #minus path {
   white-space: nowrap;
   cursor: default;
 }
+
+.container-mini-expanded .results-minimal .item,
+.container-mini-expanded .results-minimal .item a,
+.container-mini-expanded .results-minimal .album-track-play {
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+.container-mini-expanded .results-minimal .album-track-number {
+  font-size: 0.72rem;
+}

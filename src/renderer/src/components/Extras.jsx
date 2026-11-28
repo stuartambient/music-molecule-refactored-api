@@ -7,10 +7,22 @@ const Extras = ({ handlePlayerControls }) => {
   const { state /* , dispatch  */ } = useAudioPlayer();
   return (
     <ul className="extras">
-      <li className="btn" id="stop" onClick={handlePlayerControls}>
+      <li
+        className="btn"
+        id="stop"
+        title="Stop playback"
+        aria-label="Stop playback"
+        onClick={handlePlayerControls}
+      >
         <FaStop />
       </li>
-      <li className="btn" id="miniplayer" onClick={handlePlayerControls}>
+      <li
+        className="btn"
+        id="miniplayer"
+        title="Mini player"
+        aria-label="Mini player"
+        onClick={handlePlayerControls}
+      >
         <HiMiniBolt />
       </li>
       <li className={state.library ? 'library on' : 'library off'}>

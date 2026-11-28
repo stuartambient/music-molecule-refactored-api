@@ -219,6 +219,20 @@ if (!process.versions.electron) {
       console.log(
         'PASS unsupported files retain the queue, synthetic files are rejected, temporary entries can be removed, and the catalog is unchanged'
       );
+      await js(
+        "window.dropDispatch({type:'reset',pause:true}); window.dropDispatch({type:'load-playlist',playlistTracks:[]}); window.dropDispatch({type:'player-minimode',minimalmode:true,player:true,home:false})"
+      );
+      await waitFor("!!document.querySelector('.mini-artwork-toggle')");
+      assert.equal(
+        await js("document.querySelector('.mini-artwork-toggle').getAttribute('aria-disabled')"),
+        'true'
+      );
+      await drop([first], '.mini-artwork-toggle');
+      state = await js('window.dropSnapshot()');
+      assert.equal(state.tracks.length, 1);
+      assert.equal(state.active, state.tracks[0].track_id);
+      assert.equal(state.pause, false);
+      console.log('PASS dropping into empty mini artwork loads and starts a track');
       win.webContents.debugger.detach();
       win.destroy();
       db.close();
