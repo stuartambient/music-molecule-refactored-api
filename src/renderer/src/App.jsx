@@ -1,6 +1,7 @@
 import { useEffect, useCallback, useState } from 'react';
 import classNames from 'classnames';
 import { useAudioPlayer } from './mainAudioContext';
+import useMusicDrop from './hooks/useMusicDrop';
 import useIpcEvent from './hooks/useIpcEvent';
 import { normalizeMainTheme } from '../../shared/themePreferences';
 
@@ -21,6 +22,7 @@ import './appstyles/mainThemes.css';
 
 function App() {
   const { state, dispatch } = useAudioPlayer();
+  const musicDrop = useMusicDrop(state, dispatch);
   const [artworkExpanded, setArtworkExpanded] = useState(false);
   const openArtwork = useCallback(async () => {
     setArtworkExpanded(true);
@@ -162,7 +164,7 @@ function App() {
         dispatch({ type: 'advance-track', direction: 1 });
         break;
       case 'like':
-        handleUpdateLike(state.active);
+        if (!state.playbackTrack?.temporary) handleUpdateLike(state.active);
         break;
       case 'shuffle':
         if (state.listType === 'files') {
@@ -366,7 +368,13 @@ function App() {
   });
 
   return (
-    <div className={containerClassNames}>
+    <div
+      className={containerClassNames}
+      data-file-drop-target={musicDrop.target || undefined}
+      onDragOver={musicDrop.onDragOver}
+      onDragLeave={musicDrop.onDragLeave}
+      onDrop={musicDrop.onDrop}
+    >
       {state.player && !state.library && !state.minimalmode ? null : (
         <MainNav onClick={handleMainNav} />
       )}

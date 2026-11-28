@@ -17,6 +17,7 @@ import process from 'node:process';
 import fs from 'node:fs';
 import { pruneBackups } from './utility/utils.js';
 import { paths } from './paths.js';
+import { createDroppedMusic } from './droppedMusic.js';
 import { MpvService } from './mpvService.js';
 import { mpvExecutable, mpvRuntimeStatus } from './mpvRuntime.js';
 import { createWindowManager } from './windowManager.js';
@@ -104,25 +105,17 @@ app.on('before-quit', (event) => {
   event.preventDefault();
   void mpvService.close().finally(() => app.quit());
 });
-function mpvCatalogTracks(ids) {
-  const statement = getDB().prepare(
-    'SELECT track_id, audiotrack FROM "audio-tracks" WHERE track_id = ?'
-  );
-  return ids.map((id) => {
-    const track = statement.get(id);
-    if (!track) throw new Error('An mpv queue entry is no longer in the music catalog.');
-    return track;
-  });
-}
+const droppedMusic = createDroppedMusic({ getCatalog: getDB });
+
 guardedIpc.handle('mpv-status', () => mpvRuntimeStatus(mpvPath));
 guardedIpc.handle('mpv-load', (_event, config) =>
-  mpvService.load(config, mpvCatalogTracks(config.ids))
+  mpvService.load(config, droppedMusic.resolve(config.ids))
 );
 guardedIpc.handle('mpv-control', (_event, command) =>
   mpvService.control(command.sessionId, command.operation, command.value)
 );
 guardedIpc.handle('mpv-update-queue', (_event, config) =>
-  mpvService.updateQueue(config.sessionId, mpvCatalogTracks(config.ids))
+  mpvService.updateQueue(config.sessionId, droppedMusic.resolve(config.ids))
 );
 guardedIpc.handle('mpv-stop', (_event, sessionId) => mpvService.stop(sessionId));
 protocol.registerSchemesAsPrivileged([
@@ -714,6 +707,8 @@ guardedIpc.handle('check-track-availability', async (_event, file) => {
   return createMusicAvailabilityCheck()(file);
 });
 
+guardedIpc.handle('prepare-dropped-files', (_event, files) => droppedMusic.prepare(files));
+
 guardedIpc.handle('prepare-music-tracks', async (_event, request) => {
   const tracks = request.album !== undefined ? filesByAlbum(request.album) : request.tracks;
   const result = await availableMusicTracks(tracks);
@@ -878,7 +873,7 @@ guardedIpc.handle('open-playlist', async () => {
 
     worker.postMessage(''); // optional trigger
   });
-  return result;
+  return { ...result, tracks: droppedMusic.adopt(result.tracks) };
 });
 
 guardedIpc.handle('save-playlist', async (_, args) => {
@@ -1083,19 +1078,21 @@ guardedIpc.on('show-context-menu', (event, id, type, path = undefined) => {
   }
 
   if (type === 'playlist') {
-    template.push(
-      {
-        label: 'Remove from Playlist',
-        click: () =>
-          event.sender.send('context-menu-command', { command: 'remove-from-playlist', context })
-      },
-      { type: 'separator' },
-      {
-        label: 'Edit Track Metadata',
-        click: () =>
-          event.sender.send('context-menu-command', { command: 'edit-track-metadata', context })
-      }
-    );
+    template.push({
+      label: 'Remove from Playlist',
+      click: () =>
+        event.sender.send('context-menu-command', { command: 'remove-from-playlist', context })
+    });
+    if (!droppedMusic.isTemporary(id)) {
+      template.push(
+        { type: 'separator' },
+        {
+          label: 'Edit Track Metadata',
+          click: () =>
+            event.sender.send('context-menu-command', { command: 'edit-track-metadata', context })
+        }
+      );
+    }
   }
 
   if (type === 'cover') {

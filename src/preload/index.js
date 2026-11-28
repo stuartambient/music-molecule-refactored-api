@@ -1,4 +1,5 @@
-import { contextBridge, ipcRenderer } from 'electron';
+import { contextBridge, ipcRenderer, webUtils } from 'electron';
+import { createMusicDropBridge } from './musicDropBridge.js';
 import { createBridge } from './createBridge.js';
 const argument = process.argv.find((arg) => arg.startsWith('--mainTheme='));
 contextBridge.exposeInMainWorld(
@@ -6,4 +7,10 @@ contextBridge.exposeInMainWorld(
   argument ? argument.slice('--mainTheme='.length) : 'basic'
 );
 const role = process.argv.includes('--window-role=recovery') ? 'recovery' : 'main';
-contextBridge.exposeInMainWorld('ipcApi', createBridge(ipcRenderer, role));
+contextBridge.exposeInMainWorld(
+  'ipcApi',
+  Object.freeze({
+    ...createBridge(ipcRenderer, role),
+    ...(role === 'main' ? { dropMusicFiles: createMusicDropBridge(ipcRenderer, webUtils) } : {})
+  })
+);

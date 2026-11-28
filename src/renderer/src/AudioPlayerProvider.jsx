@@ -93,6 +93,7 @@ export const AudioPlayerProvider = ({ children }) => {
   const dispatch = useCallback((action) => {
     if (
       [
+        'drop-tracks',
         'select-track',
         'advance-track',
         'retry-track',

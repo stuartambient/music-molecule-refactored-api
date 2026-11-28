@@ -1,3 +1,4 @@
+/* global EventTarget, Event, setImmediate */
 // Run with node --test scripts/testPlaybackRecovery.mjs. No music files or catalog are modified.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -164,13 +165,89 @@ test('duplicate playlist entries use the selected occurrence', () => {
   assert.equal(advanced.newtrack, 2);
 });
 
-test('removing the current track or a preceding track keeps the correct successor', () => {
-  const state = select(initial(), b, 1);
-  for (const id of ['b', 'a']) {
-    const removed = reducer(state, { type: 'remove-track', id });
-    const next = reducer(removed, { type: 'advance-track', direction: 1 });
-    assert.equal(next.active, 'c');
+test('removing the active Playlist track advances in full and mini players, preserving paused state', () => {
+  for (const minimalmode of [false, true])
+    for (const paused of [false, true]) {
+      const state = { ...select(initial(), b, 1), minimalmode, pause: paused, listType: 'albums' };
+      const removed = reducer(state, { type: 'remove-track', id: 'b' });
+      assert.equal(removed.active, 'c');
+      assert.equal(removed.newtrack, 1);
+      assert.equal(removed.playbackStartTime, 0);
+      assert.equal(removed.pause, paused);
+      assert.equal(removed.minimalmode, minimalmode);
+      assert.equal(removed.listType, 'albums');
+      assert.equal(removed.playbackRequest, state.playbackRequest + 1);
+      assert.deepEqual(removed.playlistTracks, [a, c]);
+      assert.equal(
+        reducer(removed, {
+          type: 'advance-track',
+          direction: 1,
+          ended: true,
+          request: state.playbackRequest
+        }),
+        removed
+      );
+    }
+});
+
+test('removing other Playlist entries preserves playback and rebases its occurrence', () => {
+  const state = select(initial([a, b, c, b]), b, 1);
+  const removed = reducer(state, { type: 'remove-track', id: 'a' });
+  assert.equal(removed.active, 'b');
+  assert.equal(removed.newtrack, 0);
+  assert.equal(removed.playbackTrack, state.playbackTrack);
+  assert.equal(removed.playbackRequest, state.playbackRequest);
+  assert.equal(reducer(removed, { type: 'advance-track', direction: 1 }).active, 'c');
+  const upcoming = reducer(state, { type: 'remove-track', id: 'c' });
+  assert.equal(upcoming.active, 'b');
+  assert.equal(upcoming.newtrack, 1);
+  assert.equal(upcoming.playbackRequest, state.playbackRequest);
+});
+
+test('removing the last active Playlist entry stops and clears selection without wrapping', () => {
+  for (const queue of [[a, b, c], [c]]) {
+    const state = select(initial(queue), c, queue.length - 1);
+    const removed = reducer(state, { type: 'remove-track', id: 'c' });
+    assert.equal(removed.playbackTrack, null);
+    assert.equal(removed.active, '');
+    assert.equal(removed.activeList, '');
+    assert.equal(removed.pause, true);
+    assert.equal(removed.playbackRequest, state.playbackRequest + 1);
+    assert.equal(removed.listSelections.playlistActive, undefined);
   }
+});
+
+test('Playlist removal never advances Tracks or Albums playback of the same file', () => {
+  for (const list of ['tracklistActive', 'albumTracksActive']) {
+    const state = reducer(
+      { ...initial(), tracks: [a, b, c] },
+      {
+        type: 'select-track',
+        track: b,
+        index: 1,
+        list,
+        queue: [a, b, c],
+        albumPath: 'album',
+        play: true
+      }
+    );
+    const removed = reducer(state, { type: 'remove-track', id: 'b' });
+    assert.equal(removed.playbackTrack, state.playbackTrack);
+    assert.equal(removed.activeList, list);
+    assert.equal(removed.playbackRequest, state.playbackRequest);
+    assert.equal(removed.pause, false);
+  }
+});
+
+test('removing repeated active IDs selects the following surviving occurrence', () => {
+  const state = select(initial([a, b, a, c]), b, 1);
+  const removed = reducer(state, { type: 'remove-track', id: 'b' });
+  assert.equal(removed.active, 'a');
+  assert.equal(removed.newtrack, 1);
+  const repeated = select(initial([b, b, c]), b, 0);
+  const next = reducer(repeated, { type: 'remove-track', id: 'b' });
+  assert.equal(next.active, 'c');
+  assert.equal(next.newtrack, 0);
 });
 
 test('stale artwork, like, metadata, error, and ended events cannot overwrite a newer selection', () => {

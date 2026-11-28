@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAudioPlayer } from '../mainAudioContext';
 import classNames from 'classnames';
-import { TbWorldSearch } from 'react-icons/tb';
 import { FiMaximize2 } from 'react-icons/fi';
 import PlayerScrubber from './PlayerScrubber';
 import PlayerVolume from './PlayerVolume';
@@ -38,6 +37,7 @@ const Player = ({ children, onExpandArtwork }) => {
 
   return (
     <div
+      data-music-drop="player"
       className={getPlayerClassNames()}
       style={
         state.minimalmode || state.miniModePlaylist
@@ -81,9 +81,9 @@ const Player = ({ children, onExpandArtwork }) => {
           </span>
         </div>
       )}
-      {state.cover && state.cover !== 'not available' && !state.minimalmode && (
-        <>
-          <div className="image">
+      {!state.minimalmode && (
+        <div className="image player-file-drop">
+          {state.cover && state.cover !== 'not available' ? (
             <button
               type="button"
               className="artwork-expand"
@@ -94,13 +94,10 @@ const Player = ({ children, onExpandArtwork }) => {
               <img src={state.cover} alt="" />
               <FiMaximize2 aria-hidden="true" />
             </button>
-          </div>
-        </>
-      )}
-      {state.cover === 'not available' && !state.home && state.delay === true && (
-        <p style={{ gridRow: '2 / 3' }}>
-          No available image - <TbWorldSearch />
-        </p>
+          ) : (
+            <div className="player-drop-placeholder" aria-hidden="true" />
+          )}
+        </div>
       )}
       {!state.minimalmode && (
         <>

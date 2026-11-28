@@ -933,6 +933,57 @@ window.albumTests = (async () => {
       'PASS: returning to Albums centers the playing track inside a long album without restarting playback'
     );
   }
+  for (const theme of ['basic', 'theme-1']) {
+    fixture();
+    const dispose = await mount(theme);
+    const playlistTab = [...document.querySelectorAll('.tabs .tab')].find(
+      (element) => element.textContent === 'playlist'
+    );
+    await click(playlistTab);
+    await act(async () => {
+      await frame();
+    });
+    const hint = document.querySelector('.playlist .playlist-empty');
+    assert(hint, 'Empty Playlist has no empty-state message');
+    assert(
+      hint.textContent === 'No current playlist',
+      'Empty Playlist should show its status without drop instructions'
+    );
+    const bounds = hint.getBoundingClientRect();
+    const viewport = document.querySelector('.results').getBoundingClientRect();
+    const x = bounds.left + bounds.width / 2,
+      y = bounds.top + bounds.height / 2;
+    assert(
+      bounds.width > 0 &&
+        bounds.height > 0 &&
+        y >= viewport.top &&
+        y <= viewport.bottom &&
+        y < window.innerHeight,
+      'Empty Playlist message is outside the visible list area'
+    );
+    // Temporarily enable hit testing to check actual painting order, then restore pass-through drops.
+    hint.style.pointerEvents = 'auto';
+    assert(
+      document.elementFromPoint(x, y) === hint,
+      'The virtual scrolling surface covers the empty Playlist message'
+    );
+    hint.style.pointerEvents = '';
+    await act(async () => {
+      dispatch({ type: 'load-playlist', playlistTracks: [tracks[0]] });
+    });
+    assert(!document.querySelector('.playlist-empty'), 'Playlist message covers populated rows');
+    await act(async () => {
+      dispatch({ type: 'load-playlist', playlistTracks: [] });
+    });
+    assert(
+      document.querySelector('.playlist .playlist-empty'),
+      'Clearing Playlist did not restore its message'
+    );
+    await dispose();
+    results.push(
+      `PASS: ${theme} empty Playlist message is visible above the scrolling surface and hides for populated lists`
+    );
+  }
   return results;
 })();
 

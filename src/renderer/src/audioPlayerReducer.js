@@ -4,7 +4,8 @@ import {
   rememberPlaybackPosition,
   rememberedPlaybackTime,
   getAdjacentTrack,
-  getPlaybackQueue
+  getPlaybackQueue,
+  getPlaybackPosition
 } from './utility/playbackState.js';
 import { recordTrackProblem, clearTrackProblem } from './utility/trackProblems.js';
 import { withoutListSelection } from './utility/listSelection.js';
@@ -47,6 +48,7 @@ const audioPlayerReducer = (state, action) => {
     return state;
   if (
     [
+      'drop-tracks',
       'select-track',
       'advance-track',
       'retry-track',
@@ -513,6 +515,31 @@ const audioPlayerReducer = (state, action) => {
       };
     }
 
+    case 'drop-tracks': {
+      if (!action.tracks?.length) return state;
+      if (action.mode === 'append')
+        return { ...state, playlistTracks: [...state.playlistTracks, ...action.tracks] };
+      const next = {
+        ...state,
+        playlistTracks: action.tracks,
+        playlistShuffle: false,
+        playlistInOrder: action.tracks,
+        listSelections: withoutListSelection(state, 'playlistActive'),
+        player: true,
+        home: false,
+        update: false,
+        tagEditor: false,
+        listType: 'playlist'
+      };
+      return selectPlaybackTrack(next, {
+        track: action.tracks[0],
+        index: 0,
+        list: 'playlistActive',
+        queue: action.tracks,
+        play: true
+      });
+    }
+
     case 'load-playlist': {
       return {
         ...state,
@@ -627,10 +654,56 @@ const audioPlayerReducer = (state, action) => {
     }
 
     case 'remove-track': {
-      return {
+      const previous = state.playlistTracks;
+      const playlistTracks = previous.filter((track) => track.track_id !== action.id);
+      if (playlistTracks.length === previous.length) return state;
+      const next = {
         ...state,
-        playlistTracks: state.playlistTracks.filter((track) => track.track_id !== action.id)
+        playlistTracks,
+        ...(state.playlistInOrder
+          ? {
+              playlistInOrder: state.playlistInOrder.filter((track) => track.track_id !== action.id)
+            }
+          : {})
       };
+      // Playlist edits must not move playback that belongs to Tracks or Albums.
+      if (state.activeList !== 'playlistActive' || !state.playbackTrack) return next;
+      const position = getPlaybackPosition(state, previous);
+      const indexBefore = (index) =>
+        previous.slice(0, index).filter((track) => track.track_id !== action.id).length;
+      if (state.active !== action.id) {
+        // Rebase the same occurrence without recreating or seeking its transport.
+        const index = indexBefore(position);
+        return position < 0
+          ? next
+          : {
+              ...next,
+              newtrack: index,
+              nextTrack: playlistTracks[index + 1]?.track_id || '',
+              prevTrack: playlistTracks[index - 1]?.track_id || '',
+              listSelections: {
+                ...state.listSelections,
+                playlistActive: { ...state.listSelections?.playlistActive, index }
+              }
+            };
+      }
+      const successor = previous.findIndex(
+        (track, index) => index > position && track.track_id !== action.id
+      );
+      const cleared = { ...next, gaplessTransition: null, mpvTransition: null };
+      if (successor < 0)
+        return audioPlayerReducer(cleared, {
+          type: 'reset',
+          pause: true,
+          selectionList: 'playlistActive'
+        });
+      return selectPlaybackTrack(cleared, {
+        track: previous[successor],
+        index: indexBefore(successor),
+        list: 'playlistActive',
+        queue: playlistTracks,
+        play: !state.pause
+      });
     }
 
     case 'mini-mode-info': {

@@ -276,6 +276,7 @@ Object.assign(validators, {
   'get-album-tracks': argsOf(locations),
   'check-track-availability': argsOf(location),
   'get-cover': argsOf(location),
+  'prepare-dropped-files': argsOf((value) => list(value, location, 10000) && value.length > 0),
   'prepare-music-tracks': argsOf(
     (value) =>
       keys(value, ['album', 'tracks', 'inspect']) &&

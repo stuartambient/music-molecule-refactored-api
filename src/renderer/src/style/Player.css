@@ -481,3 +481,24 @@
   fill: var(--controls-icon);
 }
  */
+
+/* Artwork and the blank artwork area accept files without visible instructions. */
+.player-file-drop {
+  -webkit-app-region: no-drag;
+}
+.player-drop-placeholder {
+  width: 200px;
+  height: 200px;
+}
+[data-file-drop-target='player'] .player-file-drop {
+  outline: 2px solid var(--controls-icon, currentColor);
+  outline-offset: 3px;
+}
+[data-file-drop-target='playlist'] .playlist {
+  outline: 2px solid var(--controls-icon, currentColor);
+  outline-offset: -3px;
+}
+.controls [aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}

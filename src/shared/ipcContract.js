@@ -34,6 +34,7 @@ export const ipcContracts = {
       'get-album-tracks',
       'check-track-availability',
       'prepare-music-tracks',
+      'prepare-dropped-files',
       'get-cover',
       'update-like',
       'is-liked',

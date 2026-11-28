@@ -10,6 +10,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const require = createRequire(import.meta.url);
 const catalog = new Set([
   'testAlbumCoverSelection.mjs',
+  'testDroppedMusic.mjs',
   'testMetadataRefresh.mjs',
   'testMetadataSearch.mjs',
   'testMusicAvailability.mjs',

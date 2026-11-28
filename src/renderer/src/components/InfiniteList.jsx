@@ -343,9 +343,6 @@ const InfiniteList = () => {
         {state.listType === 'albums' && !state.albums.length && !albumsLoading ? (
           <div className="noresults">No results</div>
         ) : null}
-        {state.listType === 'playlist' && !state.playlistTracks.length && !playlistLoading ? (
-          <div className="noresults">No current playlist</div>
-        ) : null}
         <>
           <div className={state.listType === 'files' ? 'files' : 'files-list-hidden'}>
             {/* <Profiler id="Virtuoso" onRender={onRender}> */}
@@ -476,8 +473,12 @@ const InfiniteList = () => {
         <>
           <div
             className={state.listType === 'playlist' ? 'playlist' : 'playlist-list-hidden'}
+            data-music-drop={state.listType === 'playlist' ? 'playlist' : undefined}
             aria-busy={playlistLoading}
           >
+            {!state.playlistTracks.length && !playlistLoading && (
+              <div className="playlist-empty">No current playlist</div>
+            )}
             {playlistLoading && (
               <div className="playlist-loading" role="status">
                 <span aria-hidden="true">

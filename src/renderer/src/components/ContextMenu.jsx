@@ -20,7 +20,7 @@ const ContextMenu = ({ fromlisttype, id, fullpath = undefined }) => {
       data-type={fromlisttype}
       data-path={fullpath}
       onClick={handleContextMenu}
-      style={{ display: 'flex', alignItems: 'center' }}
+      style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}
       ref={divRef}
     >
       <BsThreeDots />

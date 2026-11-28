@@ -129,7 +129,7 @@ const Item = forwardRef((props, ref) => {
     return (
       <div
         id={props.divId}
-        className={`${props.className || 'item'}${props.showSelectionPlay ? ' has-selection-play' : ''}`}
+        className={`${props.className || 'item'}${props.showSelectionPlay ? ' has-selection-play' : ''}${props.track?.temporary ? ' temporary-track' : ''}`}
         data-selected={props.isSelected || undefined}
         data-playback-problem={problem ? true : undefined}
         ref={ref} /* fromlisttype={props.type} */
@@ -168,6 +168,7 @@ const Item = forwardRef((props, ref) => {
           />
         </a>
         <div className="item-menu">
+          {props.track?.temporary && <span className="temporary-track-label">Temporary</span>}
           <ContextMenu fromlisttype={props.type} id={props.id} divid={props.divId} />
         </div>
       </div>

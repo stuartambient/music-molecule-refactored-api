@@ -80,7 +80,7 @@ test('music availability and catalog playlists', async (suite) => {
       assert.equal((await check(null)).reason, 'invalid-path');
     });
     await suite.test(
-      'M3U preserves order and duplicates and reports uncatalogued entries',
+      'M3U preserves order and duplicates and reports unavailable entries',
       async () => {
         const result = await loadCatalogPlaylist(db, m3u);
         assert.deepEqual(
@@ -88,8 +88,8 @@ test('music availability and catalog playlists', async (suite) => {
           ['b', 'a', 'b']
         );
         assert.equal(result.requestedCount, 6);
-        assert.equal(result.unavailableCount, 2);
-        assert.equal(result.missingCatalogCount, 1);
+        assert.equal(result.unavailableCount, 3);
+        assert.equal(result.missingCatalogCount, 0);
         assert.equal(db.prepare('SELECT COUNT(*) AS n FROM "audio-tracks"').get().n, 4);
       }
     );

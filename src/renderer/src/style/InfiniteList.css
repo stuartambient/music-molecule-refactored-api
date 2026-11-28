@@ -533,3 +533,36 @@ div #minus path {
 .playlist-list::-webkit-scrollbar-button:single-button {
   background-color: var(--covers-scrollbar-buttons);
 }
+
+.playlist-empty {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  color: var(--list-noresults-color);
+  text-align: center;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  pointer-events: none;
+  font-size: 2.2rem;
+}
+.temporary-track-label {
+  font-size: 0.65rem;
+  opacity: 0.65;
+}
+
+.playlist-list .item.temporary-track {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.playlist-list .item.temporary-track.has-selection-play {
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+}
+.temporary-track .item-menu {
+  gap: 0.35rem;
+  padding-inline: 0.35rem;
+  cursor: default;
+}
+.temporary-track-label {
+  white-space: nowrap;
+  cursor: default;
+}

@@ -499,6 +499,46 @@ window.gaplessTests = (async () => {
       'PASS: shared Covers/Playlist toggle, ordered Covers album launches, sticky setting across album changes and restarts, late reads, and failed saves'
     );
 
+    for (const gapless of [false, true])
+      for (const mini of [false, true]) {
+        await send({ type: 'reset', pause: true });
+        if (state.playlistGapless !== gapless) await send({ type: 'toggle-playlist-gapless' });
+        await send({ type: 'player-minimode', minimalmode: mini, player: true, home: false });
+        await send({ type: 'load-playlist', playlistTracks: queue });
+        await send({
+          type: 'select-track',
+          track: queue[0],
+          index: 0,
+          queue,
+          list: 'playlistActive',
+          play: true
+        });
+        const removalAudio = state.audioRef.current;
+        await wait(
+          () => state.delay && removalAudio.currentTime > 0.05 && !state.pause,
+          'removal source did not start'
+        );
+        await send({ type: 'remove-track', id: queue[0].track_id });
+        await wait(
+          () =>
+            state.active === queue[1].track_id &&
+            state.delay &&
+            removalAudio.currentTime > 0.05 &&
+            !state.pause,
+          'removal did not start the next Playlist track'
+        );
+        assert(removalAudio.currentTime < 1, 'Removal resumed the next track from an old position');
+        assert(state.minimalmode === mini, 'Removal changed player mode');
+        await send({ type: 'remove-track', id: queue[1].track_id });
+        await wait(
+          () => !state.active && !state.playbackTrack && state.pause && removalAudio.paused,
+          'removing the last track did not stop'
+        );
+      }
+    results.push(
+      'PASS built-in/gapless Playlist removal advances in full/mini modes and stops without a successor'
+    );
+
     window.gaplessPreview = async (theme, mini, covers = false) => {
       await send({
         type: 'set-page',

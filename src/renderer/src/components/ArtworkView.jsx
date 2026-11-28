@@ -94,7 +94,7 @@ export default function ArtworkView({ onExit, onControl }) {
               id="like"
               aria-label="Like track"
               aria-pressed={!!state.isLiked}
-              disabled={!state.active}
+              disabled={!state.active || state.playbackTrack?.temporary}
               onClick={onControl}
             >
               <FaHeart />

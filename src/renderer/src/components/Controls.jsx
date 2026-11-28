@@ -34,6 +34,12 @@ const Controls = ({ handlePlayerControls }) => {
       <li
         className={state.isLiked && state.active ? 'btn likeBtn isliked' : 'btn likeBtn'}
         id="like"
+        aria-disabled={state.playbackTrack?.temporary || undefined}
+        title={
+          state.playbackTrack?.temporary
+            ? 'Temporary track — scan its folder to add it to the catalog'
+            : 'Like track'
+        }
         onClick={handlePlayerControls}
       >
         <FaHeart />

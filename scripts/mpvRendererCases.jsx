@@ -242,6 +242,43 @@ window.mpvTests = (async () => {
     results.push(
       'PASS actual decoder failure marked across all track lists, retained while browsing, and cleared after repairing/retrying the file'
     );
+    for (const mini of [false, true]) {
+      const playlist = queue.slice(0, 2);
+      await send({ type: 'player-minimode', minimalmode: mini, player: true, home: false });
+      await send({ type: 'load-playlist', playlistTracks: playlist });
+      await send({
+        type: 'select-track',
+        track: playlist[0],
+        index: 0,
+        list: 'playlistActive',
+        queue: playlist,
+        play: true
+      });
+      await wait(
+        () => state.delay && state.audioRef.current.currentTime > 0.05 && !state.pause,
+        'removal source did not play'
+      );
+      const removedEngine = state.audioRef.current.transport;
+      await send({ type: 'remove-track', id: playlist[0].track_id });
+      await wait(
+        () =>
+          state.active === playlist[1].track_id &&
+          state.delay &&
+          state.audioRef.current.currentTime > 0.05 &&
+          !state.pause,
+        'removal did not start the next Playlist track'
+      );
+      assert(removedEngine.disposed, 'Removed track transport was not released');
+      assert(state.minimalmode === mini, 'Removal changed player mode');
+      await send({ type: 'remove-track', id: playlist[1].track_id });
+      await wait(
+        () => !state.active && !state.playbackTrack && state.pause && state.audioRef.current.paused,
+        'removing the last track did not stop'
+      );
+    }
+    results.push(
+      'PASS mpv removal advances the active Playlist track in full/mini modes and stops without a successor'
+    );
     return results;
   } finally {
     await act(async () => root.unmount());

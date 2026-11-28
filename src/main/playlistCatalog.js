@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 import { availableMusicTracks } from './musicAvailability.js';
+import { createDroppedMusic } from './droppedMusic.js';
 
 const windowsPath = (file) => /^[a-z]:/i.test(file) || /^(?:\\\\|\/\/)/.test(file);
 
@@ -39,17 +40,32 @@ export async function loadCatalogPlaylist(db, filename) {
     FROM "audio-tracks" WHERE audiotrack IN (${placeholders})`
     )
     .all(...entries);
-  const byPath = new Map(rows.map((track) => [track.audiotrack, track]));
+  const key = (file) =>
+    process.platform === 'win32' ? path.normalize(file).toLowerCase() : path.normalize(file);
+  const byPath = new Map(rows.map((track) => [key(track.audiotrack), track]));
+  const outsideCatalog = [...new Set(entries.filter((entry) => !byPath.has(key(entry))))];
+  const external = await createDroppedMusic({ getCatalog: () => db }).prepare(outsideCatalog);
+  for (const track of external.tracks) byPath.set(key(track.audiotrack), track);
+  const failures = new Map(external.examples.map((entry) => [key(entry.path), entry.message]));
+  // Reconstruct from original entries so both order and repeated occurrences survive.
   const missing = entries
-    .filter((entry) => !byPath.has(entry))
+    .filter((entry) => !byPath.has(key(entry)))
     .map((entry) => ({
       path: entry,
-      reason: 'not-in-catalog',
+      reason: 'unavailable-playlist-file',
       message:
-        'This playlist entry is not in the music catalog. Make its folder available and scan it before loading again.'
+        failures.get(key(entry)) ||
+        'This playlist file could not be read as a supported audio file.'
     }));
-  return availableMusicTracks(entries.map((entry) => byPath.get(entry)).filter(Boolean), {
-    missing,
-    requestedCount: entries.length
-  });
+  const result = await availableMusicTracks(
+    entries.map((entry) => byPath.get(key(entry))).filter(Boolean),
+    {
+      requestedCount: entries.length
+    }
+  );
+  return {
+    ...result,
+    unavailableCount: result.unavailableCount + missing.length,
+    examples: [...result.examples, ...missing].slice(0, 5)
+  };
 }
