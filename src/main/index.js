@@ -19,13 +19,8 @@ import { pruneBackups } from './utility/utils.js';
 import { paths } from './paths.js';
 import { MpvService } from './mpvService.js';
 import { mpvExecutable, mpvRuntimeStatus } from './mpvRuntime.js';
-import {
-  createOrUpdateChildWindow,
-  sendToChild,
-  getWindowNames,
-  getWindow,
-  broadcastThemePreferences
-} from './windowManager.js';
+import { createWindowManager } from './windowManager.js';
+import { loadWindowRenderer } from './rendererLocation.js';
 import { normalizeMainTheme, normalizeEditorTheme } from '../shared/themePreferences.js';
 import mime from 'mime-types';
 import { getTrackCover } from './trackCover.js';
@@ -344,6 +339,16 @@ async function updateFiles() {
 }
 
 export let mainWindow;
+const {
+  createOrUpdateChildWindow,
+  sendToChild,
+  getWindowNames,
+  getWindow,
+  broadcastThemePreferences
+} = createWindowManager({
+  getMainWindow: () => mainWindow,
+  getThemePreferences: () => ({ theme, mainTheme, editorTheme })
+});
 const windowPresentation = createWindowPresentation(() => mainWindow);
 let recWindow;
 let startupWindow;
@@ -381,11 +386,7 @@ export function createRecoveryWindow() {
   showWhenReady(recWindow);
 
   // Load the same app URL — StartupGuard handles rendering the right UI
-  if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
-    recWindow.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/index.html`);
-  } else {
-    recWindow.loadFile(path.join(__dirname, '../renderer/index.html'));
-  }
+  loadWindowRenderer(recWindow, 'index');
 
   return recWindow;
 }
@@ -458,11 +459,7 @@ function createWindow() {
 
   // HMR for renderer base on electron-vite cli.
   // Load the remote URL for development or the local html file for production.
-  if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
-    mainWindow.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/index.html`);
-  } else {
-    mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));
-  }
+  loadWindowRenderer(mainWindow, 'index');
   return mainWindow;
 }
 

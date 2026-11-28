@@ -88,27 +88,29 @@ const mockModule = (source) => 'data:text/javascript,' + encodeURIComponent(sour
 const electron = mockModule(
   'export const { ipcMain, BrowserWindow, screen } = globalThis.__childWindowFixture;'
 );
-const index = mockModule(
-  'export const { mainWindow } = globalThis.__childWindowFixture; export const theme="dark", mainTheme="theme-1", editorTheme="follow";'
-);
 const toolkit = mockModule('export const is = { dev: false };');
 const hooks = registerHooks({
   resolve(specifier, context, next) {
     if (specifier === 'electron') return { url: electron, shortCircuit: true };
     if (specifier === '@electron-toolkit/utils') return { url: toolkit, shortCircuit: true };
-    if (specifier === './index.js' && context.parentURL.endsWith('/windowManager.js')) {
-      return { url: index, shortCircuit: true };
-    }
+    if (specifier === './index.js' && context.parentURL.endsWith('/windowManager.js'))
+      throw new Error('Window manager must not import application startup.');
     return next(specifier, context);
   }
 });
+const { createWindowManager } = await import('../src/main/windowManager.js');
+let currentMainWindow = mainWindow;
+let themePreferences = { theme: 'dark', mainTheme: 'theme-1', editorTheme: 'follow' };
 const {
   createOrUpdateChildWindow,
   sendToChild,
   getWindow,
   getWindowNames,
   broadcastThemePreferences
-} = await import('../src/main/windowManager.js');
+} = createWindowManager({
+  getMainWindow: () => currentMainWindow,
+  getThemePreferences: () => themePreferences
+});
 const config = {
   width: 800,
   height: 600,
@@ -158,6 +160,26 @@ test('child readiness is owned by each window', async (suite) => {
         );
       }
     );
+    await suite.test('new children use current themes and the current main window', () => {
+      const replacement = new FakeWindow();
+      replacement.getBounds = () => ({ x: 500, y: 300, width: 800, height: 600 });
+      const before = mainMessages.length;
+      currentMainWindow = replacement;
+      themePreferences = { theme: 'light', mainTheme: 'basic', editorTheme: 'dark' };
+      try {
+        const editor = open('live-context');
+        assert.equal(editor.options.x, 540);
+        assert.equal(editor.options.y, 340);
+        assert.ok(editor.options.webPreferences.additionalArguments.includes('--mainTheme=basic'));
+        assert.ok(editor.options.webPreferences.additionalArguments.includes('--editorTheme=dark'));
+        editor.close();
+        assert.deepEqual(replacement.messages, [['window-closed', 'live-context']]);
+        assert.equal(mainMessages.length, before);
+      } finally {
+        currentMainWindow = mainWindow;
+        themePreferences = { theme: 'dark', mainTheme: 'theme-1', editorTheme: 'follow' };
+      }
+    });
     await suite.test(
       'cover search cannot open another app window or navigate its host document',
       () => {

@@ -1,7 +1,6 @@
 import { ipcMain } from 'electron';
-import { is } from '@electron-toolkit/utils';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+export { rendererEntryUrl } from './rendererLocation.js';
 import { canRequest } from '../shared/ipcContract.js';
 import { validateIpcArguments, validateCatalogAccess, hasIpcValidator } from './ipcValidation.js';
 
@@ -11,13 +10,6 @@ let getCatalog = () => {
 };
 export function configureIpcCatalog(getter) {
   getCatalog = getter;
-}
-export function rendererEntryUrl(entry) {
-  if (is.dev && process.env.ELECTRON_RENDERER_URL)
-    return new URL(`${entry}.html`, process.env.ELECTRON_RENDERER_URL.replace(/\/?$/, '/')).href;
-  return pathToFileURL(
-    path.join(path.dirname(fileURLToPath(import.meta.url)), '../renderer', `${entry}.html`)
-  ).href;
 }
 const canonicalUrl = (value) => {
   const url = new URL(value);

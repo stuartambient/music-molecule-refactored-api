@@ -1,7 +1,5 @@
 import { BrowserWindow } from 'electron';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { is } from '@electron-toolkit/utils';
+import { loadWindowRenderer } from './rendererLocation.js';
 
 export async function createStartupWindow() {
   const window = new BrowserWindow({
@@ -28,12 +26,8 @@ export async function createStartupWindow() {
       reject(error);
     });
   });
-  const directory = path.dirname(fileURLToPath(import.meta.url));
   try {
-    const loading =
-      is.dev && process.env.ELECTRON_RENDERER_URL
-        ? window.loadURL(`${process.env.ELECTRON_RENDERER_URL}/splash.html`)
-        : window.loadFile(path.join(directory, '../renderer/splash.html'));
+    const loading = loadWindowRenderer(window, 'splash');
     await Promise.all([painted, loading]);
     window.show();
     // Give the renderer a visible frame before synchronous database checks begin.
