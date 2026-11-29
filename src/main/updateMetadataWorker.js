@@ -1,3 +1,5 @@
+import { createRootsTable } from './catalogSchema.js';
+import { assertSupportedSchema } from './catalogMigrations.js';
 import { parentPort, workerData } from 'worker_threads';
 import fs from 'fs';
 import process from 'node:process';
@@ -6,7 +8,7 @@ import Database from 'better-sqlite3';
 import { updateChangedMetadata } from './metadataRefresh.js';
 
 const db = new Database(workerData, { fileMustExist: true });
-const createRootsTable = `CREATE TABLE IF NOT EXISTS roots ( id INTEGER PRIMARY KEY AUTOINCREMENT, root TEXT UNIQUE)`;
+assertSupportedSchema(db);
 db.exec(createRootsTable);
 
 let newestRoots;

@@ -1,3 +1,4 @@
+import { assertSupportedSchema } from './catalogMigrations.js';
 import { parentPort, workerData } from 'worker_threads';
 import path from 'node:path';
 import Database from 'better-sqlite3';
@@ -13,6 +14,7 @@ const dbPath =
     : path.join(workerData.workerPath, 'music.db');
 
 const db = new Database(dbPath);
+assertSupportedSchema(db);
 
 const UPDATABLE_COLUMNS = new Set([
   'performers',

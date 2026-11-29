@@ -386,6 +386,37 @@ test('the real bundled save worker verifies and refreshes a file in the supplied
   assert.equal(result.outcomes[0].catalog.status, 'updated');
   assert.equal(saved(file.track_id).title, 'Verified by real worker');
   assert.equal(result.pending.length, 0);
+  const beforeAudio = fs.readFileSync(file.id);
+  const beforeVersion = getDB().pragma('user_version', { simple: true });
+  getDB().pragma('user_version = 999');
+  try {
+    const failure = await new Promise((resolve, reject) => {
+      let error;
+      const worker = new Worker(workerFile, {
+        workerData: {
+          workerPath: dbPath,
+          data: [{ ...file, updates: { title: 'Must not write' } }]
+        }
+      });
+      const timer = setTimeout(() => {
+        void worker.terminate();
+        reject(new Error('Worker did not refuse newer schema'));
+      }, 10000);
+      worker.once('error', (reported) => {
+        error = reported;
+      });
+      worker.once('exit', () => {
+        clearTimeout(timer);
+        resolve(error);
+      });
+      worker.postMessage('');
+    });
+    assert.match(failure?.message || '', /newer Music Molecule/);
+    assert.deepEqual(fs.readFileSync(file.id), beforeAudio);
+    assert.equal(saved(file.track_id).title, 'Verified by real worker');
+  } finally {
+    getDB().pragma(`user_version = ${beforeVersion}`);
+  }
 });
 
 test('forget removes only the reviewed recovery record and leaves files and catalog entries intact', async () => {

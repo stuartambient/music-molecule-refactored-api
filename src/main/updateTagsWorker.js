@@ -1,3 +1,5 @@
+import { createRootsTable } from './catalogSchema.js';
+import { assertSupportedSchema } from './catalogMigrations.js';
 import { parentPort, workerData } from 'worker_threads';
 import process from 'node:process';
 import fs from 'node:fs/promises';
@@ -8,8 +10,8 @@ import { expectedTagValues, verifyTagValues } from './tagVerification.js';
 import { runTagSaveBatch } from './tagSaveWorkflow.js';
 import { forgetTagSaveJob } from './tagSaveJournal.js';
 const db = new Database(workerData.workerPath, { fileMustExist: true });
+assertSupportedSchema(db);
 
-const createRootsTable = `CREATE TABLE IF NOT EXISTS roots ( id INTEGER PRIMARY KEY AUTOINCREMENT, root TEXT UNIQUE)`;
 db.exec(createRootsTable);
 
 let newestRoots;

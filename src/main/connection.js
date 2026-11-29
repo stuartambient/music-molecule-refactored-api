@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { paths } from './paths.js';
 import Database from 'better-sqlite3';
+import { assertSupportedSchema } from './catalogMigrations.js';
 
 export const dbPath = import.meta.env.PROD
   ? paths.db
@@ -20,6 +21,7 @@ export function openDatabase() {
   try {
     fs.mkdirSync(path.dirname(dbPath), { recursive: true });
     opened = new Database(dbPath);
+    assertSupportedSchema(opened);
     opened.pragma('journal_mode = WAL');
     opened.pragma('synchronous = normal');
     opened.pragma('temp_store = memory');

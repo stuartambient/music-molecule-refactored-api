@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Database from 'better-sqlite3';
 import { dbPath, backupDirectory, closeDB } from './connection.js';
+import { assertSupportedSchema } from './catalogMigrations.js';
+import { validateCatalogTables } from './catalogSchema.js';
 import { dbHealthCheck } from './dbMaintenance.js';
 
 async function stageBackup(backup, stagedPath) {
@@ -9,6 +11,8 @@ async function stageBackup(backup, stagedPath) {
   let staged;
   try {
     source = new Database(backup, { readonly: true, fileMustExist: true });
+    const version = assertSupportedSchema(source);
+    validateCatalogTables(source, { allowMissingJournal: version === 0 });
     if (source.pragma('integrity_check', { simple: true }) !== 'ok' || !dbHealthCheck(source))
       return false;
     await source.backup(stagedPath);
@@ -53,7 +57,7 @@ export async function restoreLatestBackup() {
       }
     }
     if (!selectedBackup) {
-      return { restored: false, error: 'No healthy music catalog backup was found.' };
+      return { restored: false, error: 'No healthy, compatible music catalog backup was found.' };
     }
 
     closeDB();

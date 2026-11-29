@@ -1,3 +1,4 @@
+import { assertSupportedSchema } from './catalogMigrations.js';
 import { parentPort, workerData } from 'worker_threads';
 import { Picture, File } from 'node-taglib-sharp';
 import path from 'node:path';
@@ -13,6 +14,7 @@ const dbPath =
     : path.join(workerData.workerPath, 'music.db');
 
 const db = new Database(dbPath);
+assertSupportedSchema(db);
 
 console.log('worker data: ', workerData);
 

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { createTagSaveJobsTable } from './catalogSchema.js';
 
 const revision = (row) =>
   createHash('sha256')
@@ -33,10 +34,7 @@ export const pendingTagSaveSummary = (db) =>
     revision
   }));
 export function createTagSaveJournal(db) {
-  db.exec(`CREATE TABLE IF NOT EXISTS tag_save_jobs (
-    track_id TEXT PRIMARY KEY, file_path TEXT NOT NULL, expected_json TEXT NOT NULL,
-    phase TEXT NOT NULL, error TEXT, updated_at TEXT NOT NULL
-  )`);
+  db.exec(createTagSaveJobsTable);
   const put =
     db.prepare(`INSERT INTO tag_save_jobs (track_id, file_path, expected_json, phase, error, updated_at)
     VALUES (@track_id, @id, @expected, 'pending', NULL, @now)

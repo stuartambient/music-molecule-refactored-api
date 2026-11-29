@@ -572,9 +572,14 @@ guardedIpc.handle('db-repair', (event) => {
   if (event.sender !== recWindow?.webContents) {
     return { fixed: false, error: 'Database repair is available from the recovery window.' };
   }
+  if (databaseStatus.repairable === false) return { fixed: false, error: databaseStatus.error };
   repairResult ??= Promise.resolve().then(() => {
     const result = repairCatalog();
-    databaseStatus = { ok: result.fixed, error: result.error };
+    databaseStatus = {
+      ok: result.fixed,
+      error: result.error,
+      ...(result.repairable === false ? { repairable: false, code: result.code } : {})
+    };
     return result;
   });
   return repairResult;
@@ -584,6 +589,7 @@ guardedIpc.handle('db-restore', (event) => {
   if (event.sender !== recWindow?.webContents) {
     return { restored: false, error: 'Database restore is available from the recovery window.' };
   }
+  if (databaseStatus.repairable === false) return { restored: false, error: databaseStatus.error };
   if (!restoreResult) {
     restoreResult = restoreLatestBackup().finally(() => {
       restoreResult = null;

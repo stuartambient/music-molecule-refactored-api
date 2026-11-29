@@ -153,6 +153,29 @@ test('error rescan uses the supplied catalog and completes every operation', asy
       assert.deepEqual(fs.readFileSync(track), before);
     });
     await suite.test(
+      'newer schemas are refused without changing the file or writing an error marker',
+      async () => {
+        const track = path.join(temporaryRoot, 'track.mp3');
+        const beforeAudio = fs.readFileSync(track);
+        const beforeRows = db.prepare('SELECT * FROM "audio-tracks" ORDER BY track_id').all();
+        const version = db.pragma('user_version', { simple: true });
+        db.pragma('user_version = 999');
+        try {
+          const result = await rescan(catalogPath, track, 'mp3');
+          assert.equal(result.success, false);
+          assert.match(result.error, /newer Music Molecule/);
+          assert.equal(result.rescanned, undefined);
+          assert.deepEqual(fs.readFileSync(track), beforeAudio);
+          assert.deepEqual(
+            db.prepare('SELECT * FROM "audio-tracks" ORDER BY track_id').all(),
+            beforeRows
+          );
+        } finally {
+          db.pragma(`user_version = ${version}`);
+        }
+      }
+    );
+    await suite.test(
       'missing and damaged databases return failures and exit without creating catalogs',
       async () => {
         const missingDB = path.join(temporaryRoot, 'missing.db');

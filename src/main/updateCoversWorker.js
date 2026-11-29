@@ -1,9 +1,11 @@
+import { assertSupportedSchema } from './catalogMigrations.js';
 import { parentPort, workerData } from 'worker_threads';
 import Database from 'better-sqlite3';
 import searchCover from './utility/searchCover.js';
 import { fillMissingAlbumCovers } from './albumCoverSelection.js';
 
 const db = new Database(workerData, { fileMustExist: true });
+assertSupportedSchema(db);
 
 export const getAlbums = () => {
   const getAllAlbums = db.prepare('SELECT fullpath FROM albums');

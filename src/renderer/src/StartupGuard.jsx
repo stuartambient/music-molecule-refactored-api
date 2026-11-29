@@ -87,6 +87,23 @@ export function StartupGuard({ children }) {
   }, []);
 
   if (!status) return <div role="status">Checking music catalog…</div>;
+  if (!status.ok && status.repairable === false)
+    return (
+      <div className="repair-screen-dialog">
+        <div className="panel">
+          <h2>
+            {status.code === 'CATALOG_SCHEMA_TOO_NEW'
+              ? 'A newer Music Molecule version is needed'
+              : 'Catalog update could not finish'}
+          </h2>
+          <p role="status">{status.error}</p>
+          <p>
+            Close Music Molecule and try again after resolving this issue. Automatic repair has not
+            been attempted.
+          </p>
+        </div>
+      </div>
+    );
   if (!status.ok) return <RepairScreen reason={status.error} />;
   return children;
 }

@@ -42,6 +42,8 @@ const hooks = registerHooks({
   }
 });
 
+const { default: Database } = await import('better-sqlite3');
+const { CURRENT_SCHEMA_VERSION, SCHEMA_TOO_NEW } = await import('../src/main/catalogMigrations.js');
 const { initializeCatalog, repairCatalog } = await import('../src/main/catalogStartup.js');
 const connection = await import('../src/main/connection.js');
 const { restoreLatestBackup } = await import('../src/main/restoreBackup.js');
@@ -63,6 +65,7 @@ test('catalog startup and recovery', async (suite) => {
         assert.equal(fs.existsSync(path.dirname(catalogPath)), false);
         assert.deepEqual(initializeCatalog(), { ok: true });
         const db = connection.getDB();
+        assert.equal(db.pragma('user_version', { simple: true }), CURRENT_SCHEMA_VERSION);
         assert.equal(connection.openDatabase(), db);
         assert.equal(connection.default, db);
         assert.deepEqual(getRoots(), []);
@@ -101,6 +104,11 @@ test('catalog startup and recovery', async (suite) => {
     await connection.getDB().backup(goodBackup);
     const corruptBackup = path.join(connection.backupDirectory, 'backup-2026-01-02.db');
     fs.writeFileSync(corruptBackup, 'invalid newest backup');
+    const futureBackup = path.join(connection.backupDirectory, 'backup-2026-01-03.db');
+    await connection.getDB().backup(futureBackup);
+    const future = new Database(futureBackup);
+    future.pragma(`user_version = ${CURRENT_SCHEMA_VERSION + 1}`);
+    future.close();
 
     await suite.test('repair handles a healthy catalog and reports an unrepairable one', () => {
       assert.equal(repairCatalog().fixed, true);
@@ -114,13 +122,14 @@ test('catalog startup and recovery', async (suite) => {
     });
 
     await suite.test(
-      'restore skips the corrupt newest backup and preserves the previous files',
+      'restore skips newer-format and corrupt backups and preserves previous files',
       async () => {
         fs.writeFileSync(catalogPath + '-wal', 'previous wal');
         fs.writeFileSync(catalogPath + '-shm', 'previous shm');
         const restored = await restoreLatestBackup();
         assert.equal(restored.restored, true);
         assert.equal(restored.backup, goodBackup);
+        fs.unlinkSync(futureBackup);
         assert.equal(
           fs.readFileSync(restored.previousDatabase, 'utf8'),
           'original damaged catalog'
@@ -196,6 +205,23 @@ test('catalog startup and recovery', async (suite) => {
         fs.renameSync(connection.backupDirectory, path.join(backupRoot, 'preserved-backups'));
         assert.equal((await restoreLatestBackup()).error, 'Backup directory missing.');
         assert.equal(initializeCatalog().ok, true);
+      }
+    );
+    await suite.test(
+      'newer catalogs block startup and repair without changing their schema or data',
+      async () => {
+        connection.getDB().pragma(`user_version = ${CURRENT_SCHEMA_VERSION + 1}`);
+        connection.closeDB();
+        const before = fs.readFileSync(catalogPath);
+        const status = initializeCatalog();
+        assert.equal(status.ok, false);
+        assert.equal(status.code, SCHEMA_TOO_NEW);
+        assert.equal(status.repairable, false);
+        assert.throws(() => connection.getDB(), /not open/);
+        const repair = repairCatalog();
+        assert.equal(repair.fixed, false);
+        assert.equal(repair.code, SCHEMA_TOO_NEW);
+        assert.deepEqual(fs.readFileSync(catalogPath), before);
       }
     );
   } finally {

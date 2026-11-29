@@ -1,3 +1,4 @@
+import { assertSupportedSchema } from './catalogMigrations.js';
 import { parentPort, workerData } from 'worker_threads';
 import path from 'node:path';
 import Database from 'better-sqlite3';
@@ -62,9 +63,12 @@ parentPort.once('message', async (message) => {
   }
 
   let db;
+  let compatible = false;
   const result = { id: workerData.id, processed: workerData.track, success: false };
   try {
     db = new Database(workerData.dbPath, { fileMustExist: true });
+    assertSupportedSchema(db);
+    compatible = true;
     const row = db
       .prepare('SELECT audiotrack FROM "audio-tracks" WHERE track_id = ?')
       .get(workerData.id);
@@ -75,7 +79,7 @@ parentPort.once('message', async (message) => {
   } catch (error) {
     result.error = error.message;
     try {
-      if (db?.open) {
+      if (db?.open && compatible) {
         markTrackWriteError(db, workerData.id, result.error);
         result.rescanned = db
           .prepare('SELECT * FROM "audio-tracks" WHERE track_id = ?')

@@ -1,3 +1,5 @@
+import { createRootsTable } from './catalogSchema.js';
+import { assertSupportedSchema } from './catalogMigrations.js';
 import { parentPort, workerData } from 'worker_threads';
 import path from 'node:path';
 import { readdir } from 'node:fs';
@@ -13,7 +15,7 @@ import { commitScanChanges } from './utility/scanWrites.js';
 const dbPath = workerData;
 
 const db = new Database(dbPath, { fileMustExist: true });
-const createRootsTable = `CREATE TABLE IF NOT EXISTS roots ( id INTEGER PRIMARY KEY AUTOINCREMENT, root TEXT UNIQUE)`;
+assertSupportedSchema(db);
 db.exec(createRootsTable);
 
 let newestRoots;

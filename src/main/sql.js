@@ -1,94 +1,13 @@
-import process from 'node:process';
 import { albumTracksQuery } from './catalogPaths.js';
 import db from './connection';
 import { registerLibrarySearch } from './librarySearch.js';
 import { readLibraryPage } from './libraryPages.js';
+import { migrateCatalog } from './catalogMigrations.js';
 
-const createAlbumsTable = `CREATE TABLE IF NOT EXISTS albums ( 
-    id PRIMARY KEY, 
-    rootlocation, 
-    foldername, 
-    fullpath, 
-    datecreated TEXT DEFAULT CURRENT_TIMESTAMP, 
-    img, 
-    birthtime, 
-    modified )`;
-
-const createAudioTracks = `
-CREATE TABLE IF NOT EXISTS "audio-tracks" (
-    track_id PRIMARY KEY,
-    root,
-    audiotrack,
-    modified,
-    like,
-    created_datetime TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    error,
-    albumArtists,
-    album,
-    audioBitrate,
-    audioSampleRate,
-    beatsPerMinute,
-    codecs,
-    composers,
-    conductor,
-    copyright,
-    comment,
-    disc,
-    discCount,
-    description,
-    duration,
-    encoder,
-    encodedBy,
-    encoderSettings,
-    genres,
-    isCompilation,
-    isrc,
-    lyrics,
-    performers,
-    performersRole,
-    pictures,
-    publisher,
-    remixedBy,
-    replayGainAlbumGain,
-    replayGainAlbumPeak,
-    replayGainTrackGain,
-    replayGainTrackPeak,
-    tagWarnings,
-    title,
-    track,
-    trackCount,
-    year,
-    birthtime,
-    tagTypes
-);`;
-
-const createIndexAudioTrack = `
-CREATE INDEX IF NOT EXISTS idx_audio_tracks_audiotrack
-ON "audio-tracks"(audiotrack COLLATE NOCASE);
-`;
-
-const createRootsTable = `CREATE TABLE IF NOT EXISTS roots ( id INTEGER PRIMARY KEY AUTOINCREMENT, root TEXT UNIQUE)`;
-
-const initializeDatabase = () => {
+// Register connection-local search functions even when the schema is current.
+const initializeDatabase = (options) => {
   registerLibrarySearch(db);
-  db.transaction(() => {
-    db.exec(createAudioTracks);
-    db.exec(createAlbumsTable);
-    db.exec(createRootsTable);
-    db.exec(createIndexAudioTrack);
-    if (process.platform !== 'win32')
-      db.exec(
-        'CREATE INDEX IF NOT EXISTS idx_audio_tracks_path_binary ON "audio-tracks"(audiotrack COLLATE BINARY)'
-      );
-    // Non-unique indexes support the same deterministic ordering in both directions.
-    db.exec(
-      'CREATE INDEX IF NOT EXISTS idx_audio_tracks_birthtime_id ON "audio-tracks"(birthtime, track_id)'
-    );
-    db.exec('CREATE INDEX IF NOT EXISTS idx_albums_birthtime_id ON albums(birthtime, id)');
-    db.exec(
-      'CREATE INDEX IF NOT EXISTS idx_albums_missing_cover_birthtime_id ON albums(birthtime, id) WHERE img IS NULL'
-    );
-  })();
+  return migrateCatalog(db, options);
 };
 
 const getAlbumsNullImg = () => {
