@@ -12,6 +12,7 @@ const catalog = new Set([
   'testAlbumCoverSelection.mjs',
   'testCatalogMigrations.mjs',
   'testDroppedMusic.mjs',
+  'testLikedPlaylist.mjs',
   'testMetadataRefresh.mjs',
   'testMetadataSearch.mjs',
   'testMusicAvailability.mjs',

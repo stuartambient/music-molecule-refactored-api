@@ -852,21 +852,23 @@ guardedIpc.handle('genres-stat', async () => {
   return folders;
 }); */
 
-guardedIpc.handle('open-playlist', async () => {
-  const open = await dialog.showOpenDialog(mainWindow, {
-    defaultPath: playlistsFolder,
-    properties: ['openFile'],
-    filters: [{ name: 'Playlist', extensions: ['m3u'] }]
-  });
-  if (open.canceled) return 'action cancelled';
-
+async function readPlaylistTracks(options, event, requestId) {
   const result = await new Promise((resolve, reject) => {
     const worker = createLoadPlaylistWorker({
-      workerData: { dbPath, data: open.filePaths }
+      workerData: { dbPath, ...options, progress: Boolean(requestId) }
     });
 
     let replied = false;
     worker.on('message', (msg) => {
+      if (msg.progress) {
+        if (!event.sender.isDestroyed())
+          event.sender.send('playlist-load-progress', {
+            ...msg.progress,
+            requestId,
+            tracks: droppedMusic.adopt(msg.progress.tracks)
+          });
+        return;
+      }
       replied = true;
       if (msg.error) reject(new Error(msg.error));
       else resolve(msg.data);
@@ -880,6 +882,20 @@ guardedIpc.handle('open-playlist', async () => {
     worker.postMessage(''); // optional trigger
   });
   return { ...result, tracks: droppedMusic.adopt(result.tracks) };
+}
+
+guardedIpc.handle('load-liked-tracks', (event, requestId) =>
+  readPlaylistTracks({ kind: 'liked' }, event, requestId)
+);
+
+guardedIpc.handle('open-playlist', async (event, requestId) => {
+  const open = await dialog.showOpenDialog(mainWindow, {
+    defaultPath: playlistsFolder,
+    properties: ['openFile'],
+    filters: [{ name: 'Playlist', extensions: ['m3u'] }]
+  });
+  if (open.canceled) return 'action cancelled';
+  return readPlaylistTracks({ data: open.filePaths }, event, requestId);
 });
 
 guardedIpc.handle('save-playlist', async (_, args) => {

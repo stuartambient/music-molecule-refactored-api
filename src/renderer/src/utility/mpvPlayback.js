@@ -188,23 +188,33 @@ export class MpvPlayback extends EventTarget {
     )
       return;
     this.queue = queue;
-    void this.ready
-      .then(() => {
-        if (this.disposed || !this.loaded) return;
-        return this.api
-          .mpvUpdateQueue({
-            sessionId: this.sessionId,
-            ids: queue.map((entry) => entry.track_id)
-          })
-          .then((result) => {
-            if (!result?.ok && !result?.cancelled)
-              throw new Error(result?.error?.message || 'mpv could not update the queue.');
-          });
-      })
-      .catch((error) => {
-        if (!this.disposed) this.fail({ message: error.message });
-      });
+    // Keep at most one native update in flight. New loading batches supersede
+    // pending updates, so mpv does not rebuild every intermediate queue.
+    this.pendingQueue = queue;
+    if (this.updatingQueue) return;
+    this.updatingQueue = true;
+    void this.flushQueue();
   }
+  async flushQueue() {
+    try {
+      await this.ready;
+      while (!this.disposed && this.loaded && this.pendingQueue) {
+        const queue = this.pendingQueue;
+        this.pendingQueue = null;
+        const result = await this.api.mpvUpdateQueue({
+          sessionId: this.sessionId,
+          ids: queue.map((entry) => entry.track_id)
+        });
+        if (!result?.ok && !result?.cancelled)
+          throw new Error(result?.error?.message || 'mpv could not update the queue.');
+      }
+    } catch (error) {
+      if (!this.disposed) this.fail({ message: error.message });
+    } finally {
+      this.updatingQueue = false;
+    }
+  }
+
   dispose() {
     if (this.disposed) return;
     this.disposed = true;

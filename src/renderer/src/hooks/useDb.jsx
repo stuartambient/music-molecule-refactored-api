@@ -1,5 +1,5 @@
 /* import { is } from '@electron-toolkit/utils'; */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import useLibraryPages from './useLibraryPages';
 import { requestMusicTracks } from '../utility/musicRequests';
 import { sortAlbumTracks } from '../utility/albumTrackOrder';
@@ -154,25 +154,51 @@ const useAllAlbumsCovers = (
 
 const usePlaylistDialog = (req, playlistTracks, dispatch, setPlaylistReq) => {
   const [playlistLoading, setPlaylistLoading] = useState(false);
+  const [playlistProgress, setPlaylistProgress] = useState(null);
+  const currentPlaylist = useRef(playlistTracks);
+  currentPlaylist.current = playlistTracks;
   useEffect(() => {
     let isSubscribed = true;
+    let expectedPlaylist = currentPlaylist.current;
+    let loaded = [];
+    const liked = req === 'playlist-liked';
 
     const openplaylist = async () => {
       setPlaylistLoading(true);
+      setPlaylistProgress(null);
       try {
         const openpl = await requestMusicTracks(
-          'open-playlist',
+          liked ? 'load-liked-tracks' : 'open-playlist',
           [],
           dispatch,
-          'Open Playlist',
-          () => isSubscribed
+          liked ? 'Liked tracks' : 'Open Playlist',
+          () => isSubscribed && currentPlaylist.current === expectedPlaylist,
+          false,
+          (progress) => {
+            setPlaylistProgress({ checked: progress.checked, total: progress.total });
+            if (!progress.tracks.length) return;
+            loaded = [...loaded, ...progress.tracks];
+            expectedPlaylist = loaded;
+            currentPlaylist.current = loaded;
+            dispatch({
+              type: liked ? 'load-liked-playlist' : 'load-playlist',
+              playlistTracks: loaded,
+              partial: true
+            });
+          }
         );
         if (isSubscribed) {
           if (!openpl?.length) {
+            if (loaded.length && currentPlaylist.current === expectedPlaylist) {
+              dispatch({
+                type: liked ? 'load-liked-playlist' : 'load-playlist',
+                playlistTracks: loaded
+              });
+            }
             setPlaylistReq('');
           } else {
             dispatch({
-              type: 'load-playlist',
+              type: liked ? 'load-liked-playlist' : 'load-playlist',
               playlistTracks: openpl
             });
             setPlaylistReq('');
@@ -188,7 +214,7 @@ const usePlaylistDialog = (req, playlistTracks, dispatch, setPlaylistReq) => {
 
     const saveplaylist = async () => {
       try {
-        const savepl = await window.ipcApi.savePlaylist(playlistTracks);
+        const savepl = await window.ipcApi.savePlaylist(currentPlaylist.current);
         if (isSubscribed) {
           if (savepl === 'action cancelled') {
             setPlaylistReq('');
@@ -202,7 +228,7 @@ const usePlaylistDialog = (req, playlistTracks, dispatch, setPlaylistReq) => {
       }
     };
 
-    if (req === 'playlist-open') {
+    if (req === 'playlist-open' || req === 'playlist-liked') {
       openplaylist();
     } else {
       setPlaylistLoading(false);
@@ -212,8 +238,8 @@ const usePlaylistDialog = (req, playlistTracks, dispatch, setPlaylistReq) => {
     return () => {
       isSubscribed = false; // Cleanup when component unmounts
     };
-  }, [req, playlistTracks, dispatch, setPlaylistReq]);
-  return playlistLoading;
+  }, [req, dispatch, setPlaylistReq]);
+  return { playlistLoading, playlistProgress };
 };
 
 const useDistinctDirectories = (setDirectories) => {

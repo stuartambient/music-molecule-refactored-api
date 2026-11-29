@@ -51,6 +51,21 @@ window.ipcApi = {
   getTracks: async () => ({ items: demoTracks, nextCursor: null }),
   getAlbums: async () => ({ items: demoAlbums, nextCursor: null }),
   getPreferences: async () => ({ mainTheme: 'basic' }),
+  loadLikedTracks: async () => ({
+    tracks: [
+      { ...demoTracks[0], like: 1 },
+      {
+        ...demoTracks[0],
+        track_id: 'hidden-liked',
+        title: 'A like beyond the visible page',
+        like: 1
+      }
+    ],
+    requestedCount: 2,
+    unavailableCount: 0,
+    missingCatalogCount: 0,
+    examples: []
+  }),
   prepareMusicTracks: async () => ({
     tracks: demoTracks,
     catalogTracks: demoTracks,
@@ -74,7 +89,7 @@ function Fixture() {
     active: 'one',
     activeList: 'playlistActive',
     playbackRequest: 1,
-    playbackTrack: { track_id: 'one', audiotrack: 'fixture.wav' },
+    playbackTrack: demoTracks[0],
     playlistTracks: demoTracks,
     tracks: demoTracks,
     albums: demoAlbums,
@@ -106,7 +121,7 @@ function Fixture() {
           }}
         />
         <Controls handlePlayerControls={() => {}} />
-        {state.miniModePlaylist && <InfiniteList />}
+        {(state.miniModePlaylist || (!state.minimalmode && state.library)) && <InfiniteList />}
         {artworkOpen && <ArtworkView onExit={() => setArtworkOpen(false)} onControl={() => {}} />}
       </div>
     </MainAudioContext.Provider>
@@ -221,7 +236,151 @@ window.miniPlayerTests = (async () => {
       `PASS ${expanded ? 'mini with Lists' : 'mini'}: destination tooltips, image information toggle, elapsed/duration, seeking and complete artwork fit`
     );
   }
+  await click(
+    [...document.querySelectorAll('.tabs .tab')].find((tab) => tab.textContent === 'playlist')
+  );
+  const likedButton = document.querySelector('button[aria-label="Load liked tracks"]');
+  assert(likedButton?.title === 'Load liked tracks', 'Liked Playlist button has no tooltip');
+  const previousRequest = state.playbackRequest;
+  await click(likedButton);
+  for (
+    let attempt = 0;
+    attempt < 40 && !state.playlistTracks.some((track) => track.track_id === 'hidden-liked');
+    attempt++
+  )
+    await act(async () => {
+      await frame();
+    });
+  assert(
+    state.playlistTracks.every((track) => track.like === 1),
+    'Heart loaded unliked tracks'
+  );
+  assert(
+    state.playlistTracks.some((track) => track.track_id === 'hidden-liked'),
+    'Heart only loaded visible tracks'
+  );
+  assert(
+    state.pause && state.playbackRequest === previousRequest,
+    'Heart started or restarted playback'
+  );
+  results.push(
+    'PASS Playlist heart loads only likes, including tracks beyond the visible page, without autoplay'
+  );
+  const loadLikes = window.ipcApi.loadLikedTracks;
+  let progressListener;
+  let removedProgressListener = false;
+  window.ipcApi.on = (channel, listener) => {
+    if (channel !== 'playlist-load-progress') return () => {};
+    progressListener = listener;
+    return () => {
+      removedProgressListener = true;
+      progressListener = null;
+    };
+  };
+  let completeLoad;
+  let loadingRequestId;
+  window.ipcApi.loadLikedTracks = (requestId) =>
+    new Promise((resolve) => {
+      completeLoad = resolve;
+      loadingRequestId = requestId;
+      progressListener({ requestId: 'obsolete', tracks: [demoTracks[1]], checked: 1, total: 2 });
+      progressListener({
+        requestId,
+        tracks: [{ ...demoTracks[0], like: 1 }],
+        checked: 1,
+        total: 2
+      });
+    });
+  await click(likedButton);
+  assert(
+    state.playlistTracks.length === 1 && state.playlistTracks[0].track_id === 'one',
+    'First checked batch was not displayed'
+  );
+  assert(
+    document.querySelector('.playlist-loading--progress')?.textContent.includes('1 of 2 checked'),
+    'Progress is missing while rows load'
+  );
+  const status = document.querySelector('.playlist-loading--progress');
+  const statusRect = status.getBoundingClientRect();
+  const listRect = document.querySelector('.results').getBoundingClientRect();
+  const spinnerRect = status.querySelector('.spinner-5').getBoundingClientRect();
+  assert(
+    statusRect.top >= listRect.top && statusRect.bottom <= listRect.bottom,
+    'Loading indicator is clipped outside the visible list'
+  );
+  assert(
+    spinnerRect.width >= 20 && spinnerRect.height >= 20,
+    'Loading spinner is too small to see'
+  );
+  assert(
+    document.querySelector('.playlist-list').getBoundingClientRect().top >= statusRect.bottom,
+    'Loading indicator covers playable rows'
+  );
+  assert(likedButton.disabled, 'Heart enabled before loading finished');
+  await act(async () => {
+    const result = await loadLikes();
+    progressListener({
+      requestId: loadingRequestId,
+      tracks: [result.tracks[1]],
+      checked: 2,
+      total: 2
+    });
+    completeLoad({ ...result, tracks: [], streamed: true });
+  });
+  assert(state.playlistTracks.length === 2, 'Completion lost tracks');
+  assert(
+    removedProgressListener && !document.querySelector('.playlist-loading'),
+    'Completed load retained its spinner or listener'
+  );
+  results.push(
+    'PASS checked batches appear before completion, show progress and ignore obsolete request events'
+  );
+  window.ipcApi.loadLikedTracks = loadLikes;
+  let finishLikes;
+  window.ipcApi.loadLikedTracks = () =>
+    new Promise((resolve) => {
+      finishLikes = resolve;
+    });
+  await click(likedButton);
+  await send({ type: 'load-playlist', playlistTracks: demoTracks });
+  await act(async () => finishLikes(await loadLikes()));
+  assert(state.playlistTracks === demoTracks, 'A stale likes response replaced a newer Playlist');
+  assert(!likedButton.disabled, 'Heart stayed disabled after a stale request');
+  window.ipcApi.loadLikedTracks = loadLikes;
+  await click(likedButton);
+  results.push('PASS a delayed liked-tracks result preserves a newer Playlist');
+  window.checkPlaylistActionsFit = () => {
+    const menu = document.querySelector('.media-menu'),
+      actions = document.querySelector('.playlist-actions');
+    const area = menu.getBoundingClientRect(),
+      controls = actions.getBoundingClientRect();
+    assert(
+      controls.left >= area.left && controls.right <= area.right && controls.bottom <= area.bottom,
+      'Playlist heart pushes actions outside the toolbar'
+    );
+    for (const tab of menu.querySelectorAll('.tab')) {
+      const bounds = tab.getBoundingClientRect();
+      assert(
+        bounds.left >= area.left && bounds.right <= area.right,
+        'Playlist heart pushes tabs outside the toolbar'
+      );
+      assert(
+        bounds.top >= controls.bottom || bounds.left >= controls.right,
+        'Playlist heart overlaps tabs'
+      );
+    }
+    return true;
+  };
+  window.checkPlaylistActionsFit();
+  window.setFullPlaylistPreview = async () => {
+    await send({ type: 'player-minimode', minimalmode: false, player: true, home: false });
+    await send({ type: 'mini-mode-playlist', miniModePlaylist: false, library: true });
+    await send({ type: 'set-list-type', listType: 'playlist' });
+    await frame();
+    await frame();
+  };
   window.setMiniPreview = async ({ expanded, info, landscape, theme = 'basic' }) => {
+    await send({ type: 'player-minimode', minimalmode: true, player: true, home: false });
     await send({ type: 'mini-mode-playlist', miniModePlaylist: expanded, library: expanded });
     await send({ type: 'set-main-theme', mainTheme: theme });
     await send({

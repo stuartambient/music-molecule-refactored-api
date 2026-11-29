@@ -306,12 +306,22 @@ export class MpvService extends EventEmitter {
           : queue.findIndex((track) => sameTrack(track, current.track));
         const nextIndex = index < 0 ? current.index : index + 1;
         const playing = playlist.findIndex((entry) => entry.id === currentId);
-        for (let i = playlist.length - 1; i > playing; i--) {
+        const tail = queue.slice(nextIndex);
+        let retainedTail = 0;
+        while (
+          retainedTail < tail.length &&
+          sameTrack(
+            this.entries.get(playlist[playing + 1 + retainedTail]?.id)?.track,
+            tail[retainedTail]
+          )
+        ) {
+          retainedTail++;
+        }
+        for (let i = playlist.length - 1; i > playing + retainedTail; i--) {
           await this.client.command(['playlist-remove', i]);
           if (!stillCurrent()) return { ok: false, cancelled: true };
         }
-        const tail = queue.slice(nextIndex);
-        for (const track of tail) {
+        for (const track of tail.slice(retainedTail)) {
           await this.client.command(['loadfile', track.audiotrack, 'append']);
           if (!stillCurrent()) return { ok: false, cancelled: true };
         }

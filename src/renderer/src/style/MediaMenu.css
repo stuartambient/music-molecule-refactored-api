@@ -260,3 +260,21 @@
 .container-mini-expanded .media-menu--minimal .tabs .tab span {
   margin: 0;
 }
+
+.playlist-actions .playlist-liked {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 1.75rem;
+  width: 1.75rem;
+  padding: 0.2rem;
+  color: var(--ui-accent);
+}
+.playlist-liked svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+.playlist-liked:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

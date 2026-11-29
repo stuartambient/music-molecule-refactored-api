@@ -129,7 +129,7 @@ const InfiniteList = () => {
     }
   }, [dispatch, state.flashDiv]);
 
-  const playlistLoading = usePlaylistDialog(
+  const { playlistLoading, playlistProgress } = usePlaylistDialog(
     playlistReq,
     state.playlistTracks,
     dispatch,
@@ -215,10 +215,12 @@ const InfiniteList = () => {
     switch (e.currentTarget.id) {
       case 'playlist-save':
         return setPlaylistReq('playlist-save');
-      case 'playlist-open': {
-        return setPlaylistReq('playlist-open');
+      case 'playlist-open':
+      case 'playlist-liked': {
+        return setPlaylistReq(e.currentTarget.id);
       }
       case 'playlist-clear': {
+        setPlaylistReq('');
         dispatch({
           type: 'playlist-clear',
           playlistTracks: [],
@@ -331,6 +333,7 @@ const InfiniteList = () => {
           tracksSearchField={tracksSearchDraftField}
           onTracksSearchFieldChange={setTracksSearchDraftField}
           handlePlaylistFiles={handlePlaylistFiles}
+          playlistLoading={playlistLoading}
           filesSortType={filesSortType}
           albumsSortType={albumsSortType}
           /* playlistShuffle={state.playlistShuffle} */
@@ -480,12 +483,19 @@ const InfiniteList = () => {
               <div className="playlist-empty">No current playlist</div>
             )}
             {playlistLoading && (
-              <div className="playlist-loading" role="status">
+              <div
+                className={`playlist-loading${playlistProgress ? ' playlist-loading--progress' : ''}`}
+                role="status"
+              >
                 <span aria-hidden="true">
                   <Loader />
                 </span>
                 <span>Loading playlist…</span>
-                <span className="playlist-loading-detail">Checking music files</span>
+                <span className="playlist-loading-detail">
+                  {playlistProgress
+                    ? `${playlistProgress.checked.toLocaleString()} of ${playlistProgress.total.toLocaleString()} checked`
+                    : 'Checking music files'}
+                </span>
               </div>
             )}
             <Virtuoso
@@ -493,7 +503,9 @@ const InfiniteList = () => {
               data={state.playlistTracks}
               className="playlist-list"
               totalCount={state.playlistTracks.length}
-              style={{ height: `${contSize.height}px` }}
+              style={{
+                height: `${Math.max(0, contSize.height - (playlistLoading && playlistProgress ? 36 : 0))}px`
+              }}
               itemContent={(index, item) => {
                 return (
                   <Item

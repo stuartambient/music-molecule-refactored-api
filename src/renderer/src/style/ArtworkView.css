@@ -168,3 +168,11 @@
   opacity: 0.4;
   cursor: default;
 }
+
+/* Match the regular transport icons while retaining the heart's liked color. */
+.artwork-transport button:not(:disabled):is(:hover, :focus-visible) svg {
+  fill: var(--controls-button-icon-hover);
+}
+.artwork-transport button[aria-pressed]:not(:disabled):is(:hover, :focus-visible) svg {
+  fill: var(--likedBtn);
+}

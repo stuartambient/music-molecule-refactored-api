@@ -576,3 +576,21 @@ div #minus path {
 .container-mini-expanded .results-minimal .album-track-number {
   font-size: 0.72rem;
 }
+
+/* Keep the growing list visible and usable while remaining batches are checked. */
+.playlist-loading--progress {
+  position: relative;
+  inset: auto;
+  height: 36px;
+  box-sizing: border-box;
+  flex-direction: row;
+  gap: 0.5rem;
+  padding: 0.4rem;
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+.playlist-loading--progress .spinner-5 {
+  width: 20px;
+  height: 20px;
+  --b: 3px;
+}

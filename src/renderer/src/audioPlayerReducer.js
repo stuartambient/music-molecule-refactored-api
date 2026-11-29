@@ -540,6 +540,40 @@ const audioPlayerReducer = (state, action) => {
       });
     }
 
+    case 'load-liked-playlist': {
+      const playlistTracks = action.playlistTracks;
+      if (!playlistTracks?.length) return state;
+      const next = {
+        ...state,
+        playlistTracks,
+        playlistShuffle: false,
+        playlistInOrder: playlistTracks
+      };
+      if (state.activeList !== 'playlistActive' || !state.playbackTrack) return next;
+      const index = playlistTracks.findIndex(
+        (track) =>
+          track.track_id === state.active && track.audiotrack === state.playbackTrack.audiotrack
+      );
+      if (index < 0 && action.partial) return next;
+      if (index < 0)
+        return audioPlayerReducer(next, {
+          type: 'reset',
+          pause: true,
+          selectionList: 'playlistActive'
+        });
+      return {
+        ...next,
+        newtrack: index,
+        isLiked: true,
+        nextTrack: playlistTracks[index + 1]?.track_id || '',
+        prevTrack: playlistTracks[index - 1]?.track_id || '',
+        listSelections: {
+          ...state.listSelections,
+          playlistActive: { ...state.listSelections?.playlistActive, index }
+        }
+      };
+    }
+
     case 'load-playlist': {
       return {
         ...state,

@@ -26,20 +26,34 @@ export async function requestMusicTracks(
   dispatch,
   title,
   isCurrent = () => true,
-  browsing = false
+  browsing = false,
+  onProgress
 ) {
   const id = crypto.randomUUID();
   dispatch({
     type: 'music-notice',
     notice: { id, title, message: 'Checking music files…', busy: true }
   });
+  let receivedTracks = false;
+  const streamedTracks = [];
+  const unsubscribe =
+    onProgress &&
+    window.ipcApi.on?.('playlist-load-progress', (progress) => {
+      if (progress.requestId !== id || !isCurrent()) return;
+      receivedTracks ||= progress.tracks.length > 0;
+      streamedTracks.push(...progress.tracks);
+      onProgress(progress);
+    });
+  const requestArgs = onProgress ? [id] : [];
   try {
     const operations = {
       'prepare-music-tracks': (...values) => window.ipcApi.prepareMusicTracks(...values),
-      'open-playlist': () => window.ipcApi.openPlaylist()
+      'open-playlist': () => window.ipcApi.openPlaylist(...requestArgs),
+      'load-liked-tracks': () => window.ipcApi.loadLikedTracks(...requestArgs)
     };
     if (!Object.hasOwn(operations, channel)) throw new Error('Unknown music request.');
     const result = await operations[channel](...args);
+    if (result?.streamed) result.tracks = streamedTracks;
     if (!isCurrent()) {
       dispatch({ type: 'music-notice-result', id, notice: null });
       return null;
@@ -51,7 +65,10 @@ export async function requestMusicTracks(
     dispatch({
       type: 'music-notice-result',
       id,
-      notice: availabilityNotice(result, title, browsing)
+      notice:
+        channel === 'load-liked-tracks' && result.requestedCount === 0
+          ? { title, message: 'No liked tracks were found. Your current Playlist was kept.' }
+          : availabilityNotice(result, title, browsing)
     });
     return browsing ? result.catalogTracks : result.tracks;
   } catch (error) {
@@ -61,12 +78,15 @@ export async function requestMusicTracks(
       notice: isCurrent()
         ? {
             title,
-            message:
-              'Music files could not be loaded. Your current Playlist was kept. Check that the drive and folders are available, then try again.',
+            message: receivedTracks
+              ? 'Loading stopped before completion. The tracks already loaded remain in your Playlist. Try loading again.'
+              : 'Music files could not be loaded. Your current Playlist was kept. Check that the drive and folders are available, then try again.',
             examples: [{ path: '', message: error.message }]
           }
         : null
     });
     return null;
+  } finally {
+    unsubscribe?.();
   }
 }

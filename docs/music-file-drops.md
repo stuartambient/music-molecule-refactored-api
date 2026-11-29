@@ -42,6 +42,29 @@ the catalog are checked, read and registered as temporary tracks in the new sess
 Catalog entries retain their likes; missing or unreadable entries are reported.
 Internal dragging/reordering of app rows is separate work.
 
+## Large playlists
+
+M3U playlists and liked tracks appear in checked batches of 250. The spinner and
+checked/total count stay visible while subsequent batches load. Rows remain usable;
+loading does not start playback. Original M3U order and repeated entries survive.
+If a load fails partway through, already loaded tracks remain and the notification
+explains that the load is incomplete. Clearing or replacing the Playlist prevents
+late batches from overwriting it. An empty or entirely unavailable load keeps the
+previous Playlist.
+
+## Load liked tracks
+
+In **Lists/Playlist**, the small heart beside **Save** loads all available liked
+tracks from the catalog into the Playlist. Hover over it for **Load liked tracks**.
+It replaces the current Playlist without starting new playback. If the current
+Playlist track is included, it keeps playing; otherwise Playlist playback stops.
+Playback from Lists/Tracks or Lists/Albums continues unchanged.
+
+Missing or unreadable files are skipped and reported. If there are no likes, or
+none are available, the existing Playlist stays in place. The loaded Playlist is
+a snapshot: click the heart again to include subsequent like changes. You can save
+it through the regular **Save** button.
+
 ## Verification
 
 `npm test` checks preload conversion, permissions, validation, temporary catalog

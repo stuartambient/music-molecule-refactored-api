@@ -97,6 +97,21 @@ try {
   );
   console.log('PASS expanded album plays one track; obsolete stop ignored');
 
+  await load('growing', 0, 'playlistActive', queue.slice(0, 2));
+  const beforeAppend = await service.get('playlist');
+  assert.equal((await service.updateQueue('growing', queue)).ok, true);
+  const afterAppend = await service.get('playlist');
+  assert.deepEqual(
+    afterAppend.slice(0, 2).map((entry) => entry.id),
+    beforeAppend.map((entry) => entry.id)
+  );
+  await service.control('growing', 'pause', false);
+  await wait(
+    () => service.state.trackId === 'track-2' && service.state.ready,
+    'newly appended successor'
+  );
+  console.log('PASS growing Playlist retains queued entries and plays newly loaded tracks');
+
   await load('edit');
   assert.equal((await service.updateQueue('edit', [queue[0], queue[2]])).ok, true);
   await service.control('edit', 'pause', false);

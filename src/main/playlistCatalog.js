@@ -29,8 +29,12 @@ export function serializePlaylist(tracks, platform = process.platform) {
     .join('\n');
 }
 
-export async function loadCatalogPlaylist(db, filename) {
+export async function loadCatalogPlaylist(db, filename, onProgress) {
   const entries = parsePlaylist(await fs.readFile(filename, 'utf8'), filename);
+  return loadInBatches(entries, (batch) => loadPlaylistEntries(db, batch), onProgress);
+}
+
+async function loadPlaylistEntries(db, entries) {
   if (!entries.length) return availableMusicTracks([]);
   // Keep the existing batched lookup rather than querying once for every track.
   const placeholders = entries.map(() => '?').join(',');
@@ -68,4 +72,39 @@ export async function loadCatalogPlaylist(db, filename) {
     unavailableCount: result.unavailableCount + missing.length,
     examples: [...result.examples, ...missing].slice(0, 5)
   };
+}
+
+export async function loadLikedTracks(db, onProgress) {
+  const tracks = db
+    .prepare(
+      `SELECT track_id, like, audiotrack, performers, title, album
+    FROM "audio-tracks" WHERE "like" = 1
+    ORDER BY birthtime DESC, track_id DESC, rowid DESC`
+    )
+    .all();
+  return loadInBatches(tracks, (batch) => availableMusicTracks(batch), onProgress);
+}
+
+// Each batch is fully checked before publication; order and M3U repeats survive.
+async function loadInBatches(entries, load, onProgress) {
+  const result = {
+    tracks: [],
+    requestedCount: entries.length,
+    unavailableCount: 0,
+    missingCatalogCount: 0,
+    examples: []
+  };
+  for (let offset = 0; offset < entries.length; offset += 250) {
+    const batch = await load(entries.slice(offset, offset + 250));
+    result.tracks.push(...batch.tracks);
+    result.unavailableCount += batch.unavailableCount;
+    result.missingCatalogCount += batch.missingCatalogCount;
+    result.examples = [...result.examples, ...batch.examples].slice(0, 5);
+    onProgress?.({
+      tracks: batch.tracks,
+      checked: Math.min(offset + 250, entries.length),
+      total: entries.length
+    });
+  }
+  return result;
 }

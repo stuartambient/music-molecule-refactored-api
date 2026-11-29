@@ -2,6 +2,7 @@ import { useAudioPlayer } from '../mainAudioContext';
 import SearchField from './SearchField';
 import GaplessToggle from './GaplessToggle';
 import { AiFillDownSquare } from 'react-icons/ai';
+import { FaHeart } from 'react-icons/fa';
 import { LuScrollText } from 'react-icons/lu';
 import '../style/MediaMenu.css';
 
@@ -13,6 +14,7 @@ const MediaMenu = ({
   tracksSearchField = 'metadata',
   onTracksSearchFieldChange,
   handlePlaylistFiles,
+  playlistLoading = false,
   filesSortType,
   albumsSortType
 }) => {
@@ -144,7 +146,7 @@ const MediaMenu = ({
           </div>
           <li className="playlist-dialogs">
             <GaplessToggle />
-            <span className="playlist-actions" role="group" aria-label="Playlist files">
+            <span className="playlist-actions" role="group" aria-label="Playlist actions">
               <button
                 type="button"
                 id="playlist-clear"
@@ -168,6 +170,17 @@ const MediaMenu = ({
                 title="Save playlist"
               >
                 Save
+              </button>
+              <button
+                type="button"
+                id="playlist-liked"
+                className="playlist-liked"
+                onClick={handlePlaylistFiles}
+                disabled={playlistLoading}
+                title="Load liked tracks"
+                aria-label="Load liked tracks"
+              >
+                <FaHeart aria-hidden="true" />
               </button>
             </span>
           </li>

@@ -46,6 +46,7 @@ export const ipcContracts = {
       'get-albums-by-root',
       'genres-stat',
       'open-playlist',
+      'load-liked-tracks',
       'save-playlist',
       'get-covers',
       'set-shuffled-tracks-array',
@@ -61,6 +62,7 @@ export const ipcContracts = {
     ],
     ['window-action', 'screen-mode', 'clear-table', 'show-context-menu', 'open-album-folder'],
     [
+      'playlist-load-progress',
       'mpv-state',
       'album-menu',
       'context-menu-command',

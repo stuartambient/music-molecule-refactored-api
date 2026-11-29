@@ -49,7 +49,8 @@ if (!process.versions.electron) {
             'style/MediaMenu.css',
             'style/SearchField.css',
             'style/InfiniteList.css',
-            'style/ArtworkView.css'
+            'style/ArtworkView.css',
+            'style/GaplessToggle.css'
           ]
             .map((file) => `@import './${file}';`)
             .join('\n'),
@@ -125,10 +126,18 @@ if (!process.versions.electron) {
       console.log(
         'PASS native mouse drags on artwork, volume and scrubber do not select or drag the image'
       );
+      win.setContentSize(660, 500);
+      await win.webContents.executeJavaScript('window.setFullPlaylistPreview()');
+      await win.webContents.executeJavaScript('window.checkPlaylistActionsFit()');
+      console.log('PASS liked-track button fits full-player and mini-player Playlist toolbars');
       const option = process.argv.indexOf('--screenshot-dir');
       if (option >= 0) {
         const output = process.argv[option + 1];
         fs.mkdirSync(output, { recursive: true });
+        fs.writeFileSync(
+          path.join(output, 'full-playlist.png'),
+          (await win.webContents.capturePage()).toPNG()
+        );
         for (const [name, expanded, info, landscape, theme] of [
           ['mini', false, false, false, 'basic'],
           ['mini-info', false, true, false, 'basic'],

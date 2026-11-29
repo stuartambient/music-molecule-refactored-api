@@ -218,6 +218,7 @@ const emptyChannels = [
   'clear-table',
   'genres-stat',
   'open-playlist',
+  'load-liked-tracks',
   'set-shuffled-tracks-array',
   'show-text-input-menu',
   'get-preferences',
@@ -228,11 +229,13 @@ const emptyChannels = [
 ];
 const validators = Object.fromEntries(emptyChannels.map((channel) => [channel, noArgs]));
 Object.assign(validators, {
+  'open-playlist': (args) => noArgs(args) || argsOf(id)(args),
+  'load-liked-tracks': (args) => noArgs(args) || argsOf(id)(args),
   'mpv-load': argsOf(
     (value) =>
       keys(value, ['sessionId', 'ids', 'index', 'source', 'gapless', 'startTime', 'volume']) &&
       id(value.sessionId) &&
-      list(value.ids, id, 10000) &&
+      list(value.ids, id) &&
       value.ids.length > 0 &&
       page(value.index) &&
       value.index < value.ids.length &&
@@ -245,8 +248,7 @@ Object.assign(validators, {
       value.volume <= 1
   ),
   'mpv-update-queue': argsOf(
-    (value) =>
-      keys(value, ['sessionId', 'ids']) && id(value.sessionId) && list(value.ids, id, 10000)
+    (value) => keys(value, ['sessionId', 'ids']) && id(value.sessionId) && list(value.ids, id)
   ),
   'mpv-control': argsOf(
     (value) =>
