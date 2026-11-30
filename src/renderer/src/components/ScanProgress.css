@@ -1,0 +1,68 @@
+.scan-progress {
+  position: fixed;
+  top: 42px;
+  right: 10px;
+  z-index: 1060;
+  width: min(360px, calc(100vw - 20px));
+  box-sizing: border-box;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+  box-shadow: 0 3px 12px #0005;
+  padding: 10px;
+  font-size: 0.8rem;
+  -webkit-app-region: no-drag;
+}
+.scan-progress-job + .scan-progress-job {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ui-border);
+}
+.scan-progress-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.scan-progress-heading > span,
+.scan-progress-estimate {
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+.scan-progress-line {
+  height: 3px;
+  background: var(--ui-border);
+  overflow: hidden;
+  margin: 6px 0;
+  border-radius: 2px;
+}
+.scan-progress-line > span {
+  display: block;
+  height: 100%;
+  background: var(--ui-accent);
+}
+.scan-progress-line--unknown > span {
+  width: 35%;
+  animation: scan-progress-slide 1s ease-in-out infinite alternate;
+}
+.scan-progress-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-bottom: 4px;
+}
+@keyframes scan-progress-slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(185%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-progress-line--unknown > span {
+    animation: none;
+    width: 100%;
+  }
+}

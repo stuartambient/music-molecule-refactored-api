@@ -261,3 +261,31 @@ test('renderer entrypoints compile in memory without path-capitalization warning
     []
   );
 });
+
+test('test profiles isolate every data path while normal installations stay compatible', () => {
+  for (const platform of ['win32', 'linux', 'darwin']) {
+    const base =
+      platform === 'win32'
+        ? {
+            ...inputs,
+            platform,
+            appData: 'C:/Users/listener/AppData/Roaming',
+            userData: 'C:/Users/listener/AppData/Roaming/music-molecule'
+          }
+        : { ...inputs, platform };
+    const normal = appPaths(base),
+      testPaths = appPaths({ ...base, testProfile: true });
+    for (const field of ['db', 'backups', 'preferences', 'playlists', 'logs', 'userData']) {
+      assert.notEqual(testPaths[field], normal[field]);
+      assert.ok(testPaths[field].startsWith(testPaths.local));
+    }
+    assert.equal(testPaths.resources, normal.resources);
+    assert.equal(testPaths.testProfile, true);
+    assert.equal(normal.testProfile, false);
+    if (platform === 'win32')
+      assert.equal(
+        testPaths.db,
+        'C:\\Users\\listener\\AppData\\Local\\Music Molecule Test\\music.db'
+      );
+  }
+});

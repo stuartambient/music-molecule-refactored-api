@@ -4,13 +4,15 @@ import { paths } from './paths.js';
 import Database from 'better-sqlite3';
 import { assertSupportedSchema } from './catalogMigrations.js';
 
-export const dbPath = import.meta.env.PROD
-  ? paths.db
-  : path.resolve(process.cwd(), import.meta.env.MAIN_VITE_DB_PATH_DEV || 'src/db/music.db');
+export const dbPath =
+  paths.testProfile || import.meta.env.PROD
+    ? paths.db
+    : path.resolve(process.cwd(), import.meta.env.MAIN_VITE_DB_PATH_DEV || 'src/db/music.db');
 
-export const backupDirectory = import.meta.env.PROD
-  ? paths.backups
-  : path.resolve(process.cwd(), import.meta.env.MAIN_VITE_DB_BACKUP_DEV || 'src/db', 'backups');
+export const backupDirectory =
+  paths.testProfile || import.meta.env.PROD
+    ? paths.backups
+    : path.resolve(process.cwd(), import.meta.env.MAIN_VITE_DB_BACKUP_DEV || 'src/db', 'backups');
 
 let db = null;
 

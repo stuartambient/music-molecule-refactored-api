@@ -126,7 +126,8 @@ RETURNING *`;
         /*  stmt.run(cleaned); */
 
         const updatedRow = stmt.get(cleaned);
-        if (!updatedRow) throw new Error(`Track no longer exists in the catalog: ${cleaned.track_id}`);
+        if (!updatedRow)
+          throw new Error(`Track no longer exists in the catalog: ${cleaned.track_id}`);
         updatedRows.push(updatedRow);
       }
     });
@@ -222,7 +223,7 @@ async function checkWriteStatus(file) {
   return null;
 }
 
-export async function parseMeta(files, op, findRoot) {
+export async function parseMeta(files, op, findRoot, onProgress = () => {}) {
   MpegAudioFileSettings.defaultTagTypes = TagTypes.Id3v2;
   FlacFileSettings.defaultTagTypes = TagTypes.Xiph;
   const filesMetadata = [];
@@ -231,6 +232,12 @@ export async function parseMeta(files, op, findRoot) {
     let myFile;
     try {
       const filePath = op === 'new' ? file : file.id;
+      onProgress({
+        phase: 'metadata',
+        processed: filesMetadata.length,
+        total: files.length,
+        currentFile: filePath
+      });
       myFile = await File.createFromPath(filePath);
 
       const mmInfo = await getTagInfo(filePath); // { warnings, tags: meta.native }
@@ -315,6 +322,7 @@ export async function parseMeta(files, op, findRoot) {
       });
     } finally {
       myFile?.dispose();
+      onProgress({ phase: 'metadata', processed: filesMetadata.length, total: files.length });
     }
   }
   return filesMetadata;

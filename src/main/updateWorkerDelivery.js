@@ -1,8 +1,10 @@
-export function runUpdateWorker(createWorker, workerData, target, kind, errorKind) {
+export function runUpdateWorker(createWorker, workerData, target, kind, errorKind, progress = {}) {
+  const progressId = progress.onStart?.(kind);
   let finished = false;
   const finish = (error, result) => {
     if (finished) return;
     finished = true;
+    progress.onFinish?.(progressId);
     if (!target || target.isDestroyed()) return;
     if (error)
       target.send('update-error', errorKind, {
@@ -14,6 +16,11 @@ export function runUpdateWorker(createWorker, workerData, target, kind, errorKin
   try {
     const worker = createWorker({ workerData });
     worker.on('message', (message) => {
+      if (finished) return;
+      if (message?.progress) {
+        progress.onProgress?.(progressId, message.progress);
+        return;
+      }
       if (message && Object.hasOwn(message, 'error'))
         finish(new Error(message.error || 'The update worker reported an error.'), message.report);
       else if (message?.result && typeof message.result === 'object') finish(null, message.result);

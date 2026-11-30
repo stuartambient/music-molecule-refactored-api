@@ -1,6 +1,15 @@
 import path from 'node:path';
 
-export function appPaths({ platform, env, home, appData, userData, logs, resources }) {
+export function appPaths({
+  platform,
+  env,
+  home,
+  appData,
+  userData,
+  logs,
+  resources,
+  testProfile = false
+}) {
   const paths = platform === 'win32' ? path.win32 : path.posix;
   const data =
     platform === 'win32'
@@ -13,7 +22,27 @@ export function appPaths({ platform, env, home, appData, userData, logs, resourc
             'music-molecule'
           )
         : paths.join(appData, 'Music Molecule Data');
+  if (testProfile) {
+    const testData =
+      platform === 'win32'
+        ? paths.join(appData, '..', 'Local', 'Music Molecule Test')
+        : platform === 'linux'
+          ? `${data}-test`
+          : paths.join(appData, 'Music Molecule Test');
+    return {
+      testProfile: true,
+      userData: paths.join(testData, 'profile'),
+      preferences: paths.join(testData, 'preferences.json'),
+      playlists: paths.join(testData, 'playlists'),
+      local: testData,
+      db: paths.join(testData, 'music.db'),
+      backups: paths.join(testData, 'backups'),
+      logs: paths.join(testData, 'logs'),
+      resources
+    };
+  }
   return {
+    testProfile: false,
     userData,
     preferences: paths.join(userData, 'preferences.json'),
     playlists: paths.join(userData, 'playlists'),

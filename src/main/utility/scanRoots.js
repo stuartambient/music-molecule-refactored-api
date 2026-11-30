@@ -20,13 +20,14 @@ export function findScanRoot(file, roots) {
     .sort((a, b) => pathKey(b).length - pathKey(a).length)[0];
 }
 
-export async function scanRoots(roots, listEntries) {
+export async function scanRoots(roots, listEntries, onRoot = () => {}) {
   const entries = new Map();
   const scannedRoots = new Set();
   const skippedRoots = [];
 
   for (const root of roots) {
     try {
+      onRoot(root, roots.indexOf(root) + 1, roots.length);
       for (const entry of await listEntries(root)) {
         entries.set(pathKey(entry), entry);
       }

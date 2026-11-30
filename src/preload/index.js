@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld(
   'initialMainTheme',
   argument ? argument.slice('--mainTheme='.length) : 'basic'
 );
+contextBridge.exposeInMainWorld('testProfile', process.argv.includes('--test-profile'));
 const role = process.argv.includes('--window-role=recovery') ? 'recovery' : 'main';
 contextBridge.exposeInMainWorld(
   'ipcApi',

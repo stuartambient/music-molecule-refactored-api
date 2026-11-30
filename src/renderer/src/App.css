@@ -99,3 +99,24 @@ textarea {
   grid-auto-rows: 0px;
   background: var(--update-container-background);
 }
+
+.test-profile-badge {
+  position: fixed;
+  top: 34px;
+  right: 8px;
+  z-index: 1100;
+  padding: 2px 6px;
+  border: 1px solid #f4c36a;
+  border-radius: 3px;
+  background: #2d2413;
+  color: #ffe2a4;
+  font:
+    600 10px/1.4 'Segoe UI',
+    sans-serif;
+  pointer-events: none;
+  user-select: none;
+  -webkit-app-region: no-drag;
+}
+.container.artwork-expanded > .test-profile-badge:not(.artwork-view):not(.playback-error) {
+  visibility: visible;
+}

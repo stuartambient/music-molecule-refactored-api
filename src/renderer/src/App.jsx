@@ -5,6 +5,7 @@ import useMusicDrop from './hooks/useMusicDrop';
 import useIpcEvent from './hooks/useIpcEvent';
 import { normalizeMainTheme } from '../../shared/themePreferences';
 
+import ScanProgress from './components/ScanProgress';
 import PlaybackError from './components/PlaybackError';
 import MusicNotice from './components/MusicNotice';
 import Player from './components/Player';
@@ -369,6 +370,11 @@ function App() {
       onDragLeave={musicDrop.onDragLeave}
       onDrop={musicDrop.onDrop}
     >
+      {window.testProfile && (
+        <div className="test-profile-badge" role="status">
+          TEST PROFILE
+        </div>
+      )}
       {state.player && !state.library && !state.minimalmode ? null : (
         <MainNav onClick={handleMainNav} />
       )}
@@ -394,6 +400,13 @@ function App() {
       ) : null}
       {artworkExpanded && <ArtworkView onExit={closeArtwork} onControl={handlePlayerControls} />}
       {/* Keep non-draggable notices after the window's draggable surfaces. */}
+      <ScanProgress
+        visible={
+          !state.minimalmode &&
+          !artworkExpanded &&
+          Boolean(state.library || state.home || state.update || state.tagEditor)
+        }
+      />
       <PlaybackError />
       <MusicNotice />
     </div>

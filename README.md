@@ -192,3 +192,53 @@ groups, prerequisites, failure reports, and optional UI/audio checks.
 - [Synthetic library scale measurements](docs/benchmarks/library-scale-2026-11-23.txt)
 - [Metadata search measurements](docs/benchmarks/metadata-search-2026-11-27.txt)
 - [Genre search behavior and measurements](docs/benchmarks/genre-search-2026-11-27.txt)
+
+
+## Isolated test profile
+
+Use `npm run dev:test` from the development checkout to try the test profile.
+Ordinary `npm run dev` continues to use the normal development catalog.
+
+The test profile starts with an empty catalog and fresh preferences, including no
+scheduled scans. It does not import production or development settings. On Windows
+its files live under `%LOCALAPPDATA%/Music Molecule Test/`: `music.db`,
+`preferences.json`, `backups/`, `playlists/`, `logs/`, and Electron's browser/session
+data under `profile/`. The window title and main player badge say **TEST PROFILE**.
+Subsequent test-profile launches reuse this same test data.
+
+A separately built executable enables it with:
+
+```powershell
+& "C:/path/to/test-package/music-molecule.exe" --test-profile
+```
+
+The process environment variable `MUSIC_MOLECULE_TEST_PROFILE=1` enables the same
+profile. Profile selection happens before opening the catalog or creating windows;
+it also takes priority over development `.env` catalog overrides. Without the flag
+or environment variable, packaged data locations retain their existing behavior.
+Launching a package from a different folder alone does not select the test profile.
+
+Use copied music files when testing tag writes: a separate catalog still edits the
+actual audio paths you add to it. A packaged build and its shortcut are a separate
+step; adding this profile does not build, install, or replace the production app.
+
+
+## Scan progress
+
+Track scans, album scans, and Catalog Report display a compact progress panel near
+the top-right of the main window, including scheduled scans. It stays available
+in Lists, Covers, Tags, and Settings. It is hidden in the player-only window,
+mini player (including mini Lists), and expanded artwork. Scans continue in the
+background; returning to a browsing view shows current progress. Each active job
+shows its phase and elapsed time.
+Directory discovery shows paths found in the current root; metadata and changed-file
+checks show processed/total counts. After enough work has been measured, an
+approximate **remaining time for the current stage** appears. Unknown later stages
+are not included in that estimate. Slow files/drives can change it.
+
+When no update arrives for 15 seconds, the panel says it is still working/waiting
+for the current file or drive; elapsed time continues. Progress is throttled to
+avoid sending an IPC message for every file. Completion or failure removes the
+active panel and retains the existing result/error notification behavior. Scans
+already running in an older app session cannot acquire this new reporting until
+the updated app starts a new scan.

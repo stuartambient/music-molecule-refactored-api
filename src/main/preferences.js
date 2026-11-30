@@ -5,7 +5,7 @@ import { paths } from './paths.js';
 
 const __dirname = path.resolve();
 const preferencesPath =
-  import.meta.env.MODE === 'development'
+  !paths.testProfile && import.meta.env.MODE === 'development'
     ? path.join(__dirname, 'src', 'main', 'preferences.json')
     : paths.preferences;
 

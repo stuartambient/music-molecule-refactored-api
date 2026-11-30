@@ -1,14 +1,39 @@
 import { app } from 'electron';
 import os from 'node:os';
+import fs from 'node:fs';
 import process from 'node:process';
 import { appPaths } from './appPaths.js';
 
+const testProfile =
+  process.argv.includes('--test-profile') || process.env.MUSIC_MOLECULE_TEST_PROFILE === '1';
+
 export const paths = appPaths({
   platform: process.platform,
+  testProfile,
   env: process.env,
   home: os.homedir(),
   appData: app.getPath('appData'),
   userData: app.getPath('userData'),
-  logs: app.getPath('logs'),
+  logs: testProfile ? undefined : app.getPath('logs'),
   resources: process.resourcesPath
 });
+
+// Configure Electron's storage before any windows or sessions are created.
+if (paths.testProfile) {
+  for (const folder of [paths.local, paths.userData, paths.logs, paths.playlists])
+    fs.mkdirSync(folder, { recursive: true });
+  app.setPath('userData', paths.userData);
+  app.setPath('sessionData', paths.userData);
+  app.setAppLogsPath(paths.logs);
+  // Never seed a test profile from a user's live preferences or scan schedule.
+  if (!fs.existsSync(paths.preferences))
+    fs.writeFileSync(paths.preferences, '{}\n', { flag: 'wx' });
+  app.on('browser-window-created', (_event, window) => {
+    const title = 'Music Molecule — TEST PROFILE';
+    window.setTitle(title);
+    window.on('page-title-updated', (event) => {
+      event.preventDefault();
+      window.setTitle(title);
+    });
+  });
+}

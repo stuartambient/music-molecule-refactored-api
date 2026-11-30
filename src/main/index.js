@@ -54,6 +54,7 @@ import {
 } from './ipcAccess.js';
 import { childDefinitions } from './childWindowDefinitions.js';
 import { runUpdateWorker } from './updateWorkerDelivery.js';
+import { createScanProgressHub } from './scanProgress.js';
 import { createScanCoordinator } from './scanCoordinator.js';
 import { createScanSchedule } from './scanSchedule.js';
 import { createCoverDownloads } from './coverDownloads.js';
@@ -157,8 +158,9 @@ function ensurePreferencesFile() {
 
 const mode = import.meta.env.MODE;
 
-const logDir =
-  mode === 'production'
+const logDir = paths.testProfile
+  ? paths.logs
+  : mode === 'production'
     ? path.join(app.getPath('userData'), 'logs')
     : path.join(app.getPath('documents'), 'Music-Molecule', 'logs');
 
@@ -298,7 +300,18 @@ async function changeSemicolonDelimeter() {
 }
 /* setTimeout(() => changeSemicolonDelimeter(), 3000); */
 
+const scanProgress = createScanProgressHub((snapshot) => {
+  if (mainWindow && !mainWindow.isDestroyed())
+    mainWindow.webContents.send('scan-progress', snapshot);
+});
+const scanProgressHooks = {
+  onStart: (kind) => scanProgress.start(kind),
+  onProgress: (id, detail) => scanProgress.update(id, detail),
+  onFinish: (id) => scanProgress.finish(id)
+};
+guardedIpc.handle('get-scan-progress', () => scanProgress.snapshot());
 const coordinateScan = createScanCoordinator({
+  ...scanProgressHooks,
   onChange: (kind) => {
     if (mainWindow && !mainWindow.isDestroyed())
       mainWindow.webContents.send('catalog-changed', kind);
@@ -367,7 +380,11 @@ export function createRecoveryWindow() {
     backgroundColor: 'rgba(0, 0, 0, 0.85)',
     webPreferences: {
       preload: path.join(__dirname, '../preload/index.js'),
-      additionalArguments: [`--mainTheme=${mainTheme}`, '--window-role=recovery'],
+      additionalArguments: [
+        `--mainTheme=${mainTheme}`,
+        '--window-role=recovery',
+        ...(paths.testProfile ? ['--test-profile'] : [])
+      ],
       sandbox: true,
       webSecurity: true,
       contextIsolation: true,
@@ -424,7 +441,11 @@ function createWindow() {
       : {}),
     webPreferences: {
       preload: path.join(__dirname, '../preload/index.js'),
-      additionalArguments: [`--mainTheme=${mainTheme}`, '--window-role=main'],
+      additionalArguments: [
+        `--mainTheme=${mainTheme}`,
+        '--window-role=main',
+        ...(paths.testProfile ? ['--test-profile'] : [])
+      ],
       sandbox: true,
       webSecurity: true,
       contextIsolation: true,
@@ -663,7 +684,8 @@ guardedIpc.handle('update-meta', () => {
     dbPath,
     mainWindow?.webContents,
     'metadata',
-    'meta-error'
+    'meta-error',
+    scanProgressHooks
   );
 });
 

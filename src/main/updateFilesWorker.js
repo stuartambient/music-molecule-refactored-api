@@ -9,10 +9,12 @@ import Database from 'better-sqlite3';
 import { fileExtensions } from '../constant/constants.js';
 import { insertFiles, parseMeta } from './utility/utils.js';
 import { findScanRoot, scanRoots } from './utility/scanRoots.js';
+import { createScanReporter } from './scanProgress.js';
 import { commitScanChanges } from './utility/scanWrites.js';
 
 // The main process resolves dev/packaged paths and passes the catalog explicitly.
 const dbPath = workerData;
+const report = createScanReporter((progress) => parentPort.postMessage({ progress }));
 
 const db = new Database(dbPath, { fileMustExist: true });
 assertSupportedSchema(db);
@@ -37,7 +39,7 @@ const getFiles = () => {
 };
 
 async function listFiles(root) {
-  const files = await fg(`**/*.${fileExtensions}`, {
+  const stream = fg.stream(`**/*.${fileExtensions}`, {
     cwd: root,
     caseSensitiveMatch: false,
     dot: true,
@@ -51,14 +53,24 @@ async function listFiles(root) {
       }
     }
   });
-  return files.map((file) => path.join(root, file).split(path.sep).join('/'));
+  const files = [];
+  for await (const file of stream) {
+    files.push(path.join(root, file).split(path.sep).join('/'));
+    report({ phase: 'discovering', root, processed: files.length, total: null });
+  }
+  report({ phase: 'discovering', root, processed: files.length, total: null });
+  return files;
 }
 
 async function processFiles() {
-  const scan = await scanRoots(newestRoots, listFiles);
+  const scan = await scanRoots(newestRoots, listFiles, (root, rootIndex, rootCount) =>
+    report({ phase: 'discovering', root, rootIndex, rootCount, processed: 0, total: null })
+  );
+  report({ phase: 'comparing', processed: 0, total: null });
   const { added, missing } = scan.compare(getFiles().map((row) => row.audiotrack));
 
-  const parsed = added.length ? await parseMeta(added, 'new', findRoot) : [];
+  const parsed = added.length ? await parseMeta(added, 'new', findRoot, report) : [];
+  report({ phase: 'saving', processed: 0, total: null });
   const committed = commitScanChanges(db, 'files', parsed, missing, (rows) => {
     const result = insertFiles(db, rows);
     if (!result.success) throw new Error(result.message);

@@ -28,7 +28,7 @@ const isMissing = (error) =>
   ['ENOENT', 'ENOTDIR'].includes(error.code) ||
   /^(?:Error: )?(?:ENOENT|ENOTDIR):/.test(error.error || '');
 
-export async function updateChangedMetadata(tracks, { stat, parse, save }) {
+export async function updateChangedMetadata(tracks, { stat, parse, save, onProgress = () => {} }) {
   const changed = [];
   const details = { missing: [], bad: [], modified: [] };
   const addFailure = (file) => details[isMissing(file) ? 'missing' : 'bad'].push(file);
@@ -42,7 +42,15 @@ export async function updateChangedMetadata(tracks, { stat, parse, save }) {
       details
     };
   };
+  let processed = 0;
+  onProgress({ phase: 'checking', processed, total: tracks.length });
   for (const track of tracks) {
+    onProgress({
+      phase: 'checking',
+      processed,
+      total: tracks.length,
+      currentFile: track.audiotrack
+    });
     try {
       const stats = await stat(track.audiotrack);
       if (stats.mtimeMs > track.modified) changed.push({ ...track, id: track.audiotrack });
@@ -62,6 +70,8 @@ export async function updateChangedMetadata(tracks, { stat, parse, save }) {
         code: error.code,
         error: error.message || String(error)
       });
+    } finally {
+      onProgress({ phase: 'checking', processed: ++processed, total: tracks.length });
     }
   }
   try {

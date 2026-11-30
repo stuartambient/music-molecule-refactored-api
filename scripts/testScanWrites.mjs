@@ -278,7 +278,10 @@ test(
           }
         ]
       });
-      const coordinate = createScanCoordinator();
+      const progressEvents = [];
+      const coordinate = createScanCoordinator({
+        onProgress: (_id, progress) => progressEvents.push(progress)
+      });
       const run = (kind) =>
         coordinate({
           kind,
@@ -296,6 +299,21 @@ test(
       assert.equal(run('folders'), folders);
       assert.equal(workers.length, 2);
       const [fileResult, folderResult] = await Promise.all([files, folders]);
+      assert.ok(
+        progressEvents.some((progress) => progress.phase === 'discovering'),
+        'Workers did not report directory discovery'
+      );
+      assert.ok(
+        progressEvents.some(
+          (progress) =>
+            progress.phase === 'metadata' && progress.processed === 1 && progress.total === 1
+        ),
+        'Track metadata completion was not reported'
+      );
+      assert.ok(
+        progressEvents.some((progress) => progress.phase === 'saving'),
+        'Database phase was not reported'
+      );
       assert.deepEqual(fileResult.new, [normalize(path.join(firstAlbum, 'new.mp3'))]);
       assert.deepEqual(fileResult.deleted, []);
       assert.equal(folderResult.new, 1);

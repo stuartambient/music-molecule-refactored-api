@@ -5,7 +5,10 @@ import fs from 'fs';
 import process from 'node:process';
 import { updateFiles, parseMeta } from './utility/utils.js';
 import Database from 'better-sqlite3';
+import { createScanReporter } from './scanProgress.js';
 import { updateChangedMetadata } from './metadataRefresh.js';
+
+const report = createScanReporter((progress) => parentPort.postMessage({ progress }));
 
 const db = new Database(workerData, { fileMustExist: true });
 assertSupportedSchema(db);
@@ -38,8 +41,12 @@ const allTracks = () => {
 const run = () =>
   updateChangedMetadata(allTracks(), {
     stat: (file) => fs.promises.stat(file),
-    parse: (files) => parseMeta(files, 'mod', findRoot),
-    save: (files) => updateFiles(db, files)
+    parse: (files) => parseMeta(files, 'mod', findRoot, report),
+    onProgress: report,
+    save: (files) => {
+      report({ phase: 'saving', processed: 0, total: null });
+      return updateFiles(db, files);
+    }
   });
 
 if (!parentPort) throw Error('IllegalState');

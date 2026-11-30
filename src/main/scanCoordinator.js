@@ -1,5 +1,10 @@
 // Share one scan of each kind per catalog, retaining ownership until its worker exits.
-export function createScanCoordinator({ onChange = () => {} } = {}) {
+export function createScanCoordinator({
+  onChange = () => {},
+  onStart = () => {},
+  onProgress = () => {},
+  onFinish = () => {}
+} = {}) {
   const active = new Map();
   return function runScan({
     kind,
@@ -19,13 +24,14 @@ export function createScanCoordinator({ onChange = () => {} } = {}) {
       resolve = done;
       reject = fail;
     });
-    const job = { promise, targets: new Set(target ? [target] : []) };
+    const job = { progressId: onStart(kind), promise, targets: new Set(target ? [target] : []) };
     active.set(key, job);
     let finished = false;
     const finish = (error, result) => {
       if (finished) return;
       finished = true;
       active.delete(key);
+      onFinish(job.progressId);
       let formatted;
       if (!error) {
         try {
@@ -59,6 +65,10 @@ export function createScanCoordinator({ onChange = () => {} } = {}) {
       worker = createWorker({ workerData });
       worker.on('message', (message) => {
         if (outcome) return;
+        if (message?.progress) {
+          onProgress(job.progressId, message.progress);
+          return;
+        }
         if (message && Object.hasOwn(message, 'error')) {
           outcome = { error: new Error(message.error || 'The scan worker reported an error.') };
         } else if (message?.result && typeof message.result === 'object') {

@@ -210,6 +210,7 @@ const emptyChannels = [
   'pick-folder',
   'update-folders',
   'update-files',
+  'get-scan-progress',
   'update-meta',
   'update-covers',
   'total-tracks-stat',
