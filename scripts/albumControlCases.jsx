@@ -1,3 +1,5 @@
+/* global document, window, requestAnimationFrame, Event, getComputedStyle, setTimeout */
+/* eslint-disable react-refresh/only-export-components -- Disposable renderer fixture. */
 import React, { act, useReducer } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MainAudioContext } from '../src/renderer/src/mainAudioContext';
@@ -640,6 +642,62 @@ window.albumTests = (async () => {
   }
   {
     fixture();
+    albumRows = Array.from({ length: 150 }, (_, index) => ({
+      id: `browse-${index}`,
+      foldername: `Browse Album ${index}`,
+      fullpath: `C:/Music/Browse ${index}`
+    }));
+    const dispose = await mount();
+    const tab = (name) =>
+      [...document.querySelectorAll('.tabs .tab')].find((element) => element.textContent === name);
+    const waitForScroll = async (expected) => {
+      for (let attempt = 0; attempt < 40; attempt++) {
+        await act(async () => {
+          await frame();
+        });
+        if (Math.abs(document.querySelector('.albums-list').scrollTop - expected) < 3) return;
+      }
+      throw new Error(
+        `Albums lost browsing position: expected ${expected}, got ${document.querySelector('.albums-list').scrollTop}`
+      );
+    };
+    for (
+      let attempt = 0;
+      attempt < 40 && document.querySelector('.albums-list').scrollHeight < 2400;
+      attempt++
+    ) {
+      await act(async () => {
+        await frame();
+      });
+    }
+    await act(async () => {
+      const scroller = document.querySelector('.albums-list');
+      scroller.scrollTop = 1800;
+      scroller.dispatchEvent(new Event('scroll'));
+      await frame();
+      await frame();
+    });
+    const position = document.querySelector('.albums-list').scrollTop;
+    assert(position > 1000, 'Browsing test did not scroll');
+    for (const destination of ['tracks', 'playlist', 'tracks']) {
+      await click(tab(destination));
+      await click(tab('albums'));
+      await waitForScroll(position);
+    }
+    await act(async () => {
+      dispatch({ type: 'library' });
+    });
+    await act(async () => {
+      dispatch({ type: 'library' });
+    });
+    await waitForScroll(position);
+    await dispose();
+    results.push(
+      'PASS: Albums preserves plain browsing position across Tracks, Playlist and hidden Lists without a playing or unfolded album'
+    );
+  }
+  {
+    fixture();
     albumRows = [
       album,
       other,
@@ -672,13 +730,9 @@ window.albumTests = (async () => {
         await act(async () => {
           await frame();
         });
-        if (
-          document.querySelector('#album-a') &&
-          document.querySelector('.albums-list').scrollTop < 3
-        )
-          return;
+        if (Math.abs(document.querySelector('.albums-list').scrollTop - 1800) < 3) return;
       }
-      throw new Error('Albums did not return to the last unfolded album');
+      throw new Error('Previously unfolded album displaced the saved browsing position');
     };
     await waitForPosition();
     await act(async () => {
@@ -704,7 +758,7 @@ window.albumTests = (async () => {
     );
     await dispose();
     results.push(
-      'PASS: Albums returns to the last unfolded album across tabs and hidden views, and new searches start at the top'
+      'PASS: Albums preserves browsing beyond an unfolded album across tabs and hidden views, and new searches start at the top'
     );
   }
   {

@@ -153,7 +153,11 @@ const InfiniteList = () => {
     : rememberedAlbum
       ? albumSelection.trackId
       : undefined;
-  const returnAlbumPath = returnAlbum?.fullpath || expandedAlbums.at(-1);
+  // A playing/unfinished track wins; otherwise keep where the user browsed.
+  // The last unfolded album is only a fallback before a view has a snapshot.
+  const hasAlbumSnapshot = albumSnapshot.current?.key === albumViewKey;
+  const returnAlbumPath =
+    returnAlbum?.fullpath || (!hasAlbumSnapshot ? expandedAlbums.at(-1) : undefined);
   const returnAlbumIndex = state.albums.findIndex((album) => album.fullpath === returnAlbumPath);
   const selectedFile = selectedTrackIndex(state, 'tracklistActive', state.tracks);
   const selectedPlaylistTrack = selectedTrackIndex(state, 'playlistActive', state.playlistTracks);

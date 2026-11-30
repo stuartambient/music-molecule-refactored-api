@@ -69,17 +69,31 @@ export default function RememberedList({
         memory.current = { key: memoryKey, snapshot: { ...snapshot, scrollTop } };
     });
   }, [memory, memoryKey]);
-  useLayoutEffect(() => () => save(), [save]);
+  // Virtuoso owns its scroller's onScroll prop. Listen on the actual element so
+  // plain browsing is saved even when the visible row range has not changed.
+  useLayoutEffect(() => {
+    if (!scrollElement) return;
+    scrollElement.addEventListener('scroll', save, { passive: true });
+    return () => {
+      save();
+      scrollElement.removeEventListener('scroll', save);
+    };
+  }, [scrollElement, save]);
+  // Omit the initial index entirely when restoring: even undefined overrides
+  // Virtuoso's saved offset.
+  const initialPosition = restore
+    ? {}
+    : {
+        initialTopMostItemIndex:
+          destination.targetIndex >= 0 ? { index: destination.targetIndex, align: 'start' } : 0
+      };
   return (
     <Virtuoso
       {...props}
       ref={handle}
       restoreStateFrom={restore}
-      initialTopMostItemIndex={
-        destination.targetIndex >= 0 ? { index: destination.targetIndex, align: 'start' } : 0
-      }
+      {...initialPosition}
       scrollerRef={attachScroller}
-      onScroll={save}
       rangeChanged={save}
     />
   );
