@@ -24,9 +24,9 @@ const tableStatus = async () => {
   return false;
 };
 
-export const TotalMedia = () => {
+export const TotalMedia = ({ revision = 0 }) => {
   const [totalTracks, setTotalTracks] = useState();
-  useTotalTracksStat(setTotalTracks);
+  useTotalTracksStat(setTotalTracks, revision);
   return (
     <>
       {totalTracks ? (
@@ -97,8 +97,8 @@ const useTrackLoader = (type, value, reset) => {
   });
 };
 
-export const TopHundredArtists = ({ dimensions }) => {
-  const { topHundredArtists } = useTopHundredArtistsStat();
+export const TopHundredArtists = ({ dimensions, revision = 0 }) => {
+  const { topHundredArtists } = useTopHundredArtistsStat(revision);
   const [selectedArtist, setSelectedArtist] = useState(null);
 
   /* console.log('artistsList: ', artistsList); */
@@ -127,10 +127,10 @@ export const TopHundredArtists = ({ dimensions }) => {
   );
 };
 
-export const Genres = ({ dimensions }) => {
+export const Genres = ({ dimensions, revision = 0 }) => {
   const [genres, setGenres] = useState([]);
   const [selectedGenre, setSelectedGenre] = useState(null);
-  useGenres(setGenres);
+  useGenres(setGenres, revision);
   //useGenre(genre, setGenre);
   useTrackLoader('genre', selectedGenre, setSelectedGenre);
 
@@ -202,14 +202,33 @@ export const AlbumsByRoot = ({ albums, amountLoaded, dimensions }) => {
   );
 };
 
-export const TracksByRoot = ({ selectedRoot, setSelectedRoot }) => {
-  const [error, setError] = useState(null);
-
-  useTrackLoader('root', selectedRoot, setSelectedRoot);
-
-  if (error) {
-    return <div>Error: {error}</div>;
-  }
-
+export const TracksByRoot = ({ request, onComplete, onError }) => {
+  useEffect(() => {
+    let current = true;
+    const load = async () => {
+      try {
+        const open = await tableStatus();
+        if (!current) return;
+        if (!open) await initTable('root-tracks');
+        if (!current) return;
+        window.ipcApi.clearTable();
+        const result = await window.ipcApi.getTracksByCategory({
+          listType: 'root-tracks',
+          value: request.root,
+          requestId: request.id
+        });
+        if (!current) return;
+        if (!result?.ok)
+          throw new Error(result?.message || 'The directory tracks could not be loaded.');
+        onComplete(request);
+      } catch (error) {
+        if (current) onError(request, error.message);
+      }
+    };
+    load();
+    return () => {
+      current = false;
+    };
+  }, [request, onComplete, onError]);
   return null;
 };

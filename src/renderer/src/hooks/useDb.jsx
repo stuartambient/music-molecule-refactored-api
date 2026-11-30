@@ -86,7 +86,7 @@ const useAlbumTracks = (pattern, dispatch, cache) => {
   return { albumTracks, setAlbumTracks, error };
 };
 
-const useTopHundredArtistsStat = () => {
+const useTopHundredArtistsStat = (revision = 0) => {
   const [topHundredArtists, setTopHundredArtists] = useState([]);
   useEffect(() => {
     let subscribed = true;
@@ -101,11 +101,11 @@ const useTopHundredArtistsStat = () => {
     };
     getTopHundredArtists();
     return () => (subscribed = false);
-  }, []);
+  }, [revision]);
   return { topHundredArtists };
 };
 
-const useGenres = (setGenres) => {
+const useGenres = (setGenres, revision = 0) => {
   /* const [genres, setGenres] = useState([]); */
   useEffect(() => {
     let subscribed = true;
@@ -119,7 +119,7 @@ const useGenres = (setGenres) => {
     };
     getGenres();
     return () => (subscribed = false);
-  }, [setGenres]);
+  }, [setGenres, revision]);
   /* return genres; */
 };
 
@@ -242,7 +242,7 @@ const usePlaylistDialog = (req, playlistTracks, dispatch, setPlaylistReq) => {
   return { playlistLoading, playlistProgress };
 };
 
-const useDistinctDirectories = (setDirectories) => {
+const useDistinctDirectories = (setDirectories, revision = 0) => {
   useEffect(() => {
     let subscribed = true;
     const getDistinctDirectories = async () => {
@@ -255,10 +255,10 @@ const useDistinctDirectories = (setDirectories) => {
       getDistinctDirectories();
     }
     return () => (subscribed = false);
-  }, [setDirectories]);
+  }, [setDirectories, revision]);
 };
 
-const useTotalTracksStat = (setTotalTracks) => {
+const useTotalTracksStat = (setTotalTracks, revision = 0) => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -283,7 +283,7 @@ const useTotalTracksStat = (setTotalTracks) => {
     return () => {
       isSubscribed = false;
     };
-  }, [setTotalTracks]);
+  }, [setTotalTracks, revision]);
 
   return { error };
 };

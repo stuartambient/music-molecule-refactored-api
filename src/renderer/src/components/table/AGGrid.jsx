@@ -20,6 +20,7 @@ import PlayButtonRenderer from './PlayButtonRenderer';
 import RescanButtonRenderer from './RescanButtonRenderer';
 import { reconcileTagSaveResult } from '../../utility/tagSaveResults.js';
 import { debounce } from './helper';
+import { createEditorLoadReceipt } from '../../utility/editorLoadReceipt';
 import './styles/AGGrid.css';
 import { useTheme } from '../../editorThemeContext';
 
@@ -43,6 +44,13 @@ const AGGrid = () => {
   const [pendingPictureEdit, setPendingPictureEdit] = useState({});
 
   const gridRef = useRef(null);
+  const loadReceipt = useRef(null);
+  if (!loadReceipt.current)
+    loadReceipt.current = createEditorLoadReceipt(
+      (requestId) => window.tagEditApi.tagDataLoaded(requestId),
+      (callback) => requestAnimationFrame(callback)
+    );
+  useEffect(() => () => loadReceipt.current.reset(), []);
   const submittedUndos = useRef(new Set());
   const tagSaveInProgress = useRef(false);
   const [undos, setUndos] = useState([]);
@@ -102,10 +110,13 @@ const AGGrid = () => {
 
   const handleSendToChild = (e) => {
     setLoading(false);
-    insertData(Array.isArray(e.results) ? e.results : []);
+    const rows = Array.isArray(e.results) ? e.results : [];
+    loadReceipt.current.receive(e.requestId, rows);
+    insertData(rows);
   };
 
   const handleClearTable = () => {
+    loadReceipt.current.reset();
     setRowData([]);
     setLoading(true);
   };
@@ -774,6 +785,9 @@ const AGGrid = () => {
           getRowId={getRowId}
           theme={myTheme}
           onGridReady={onGridReady}
+          onRowDataUpdated={(event) =>
+            loadReceipt.current.applied(event.api.getGridOption('rowData'))
+          }
           rowSelection={rowSelectionConfig}
           autoSizeStrategy="fitCellContents"
           onCellValueChanged={handleCellValueChanged}

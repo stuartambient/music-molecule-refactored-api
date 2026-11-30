@@ -229,6 +229,7 @@ const emptyChannels = [
 ];
 const validators = Object.fromEntries(emptyChannels.map((channel) => [channel, noArgs]));
 Object.assign(validators, {
+  'tag-data-loaded': argsOf(id),
   'open-playlist': (args) => noArgs(args) || argsOf(id)(args),
   'load-liked-tracks': (args) => noArgs(args) || argsOf(id)(args),
   'mpv-load': argsOf(
@@ -290,7 +291,11 @@ Object.assign(validators, {
   'is-liked': argsOf(id),
   'get-tracks-by-category': argsOf(
     (value) =>
-      keys(value, ['listType', 'value']) && category(value.listType) && strings(value.value)
+      keys(value, ['listType', 'value', 'requestId']) &&
+      category(value.listType) &&
+      strings(value.value) &&
+      optional(id)(value.requestId) &&
+      (value.requestId === undefined || value.listType === 'root-tracks')
   ),
   'check-for-open-table': argsOf(oneOf('table-data')),
   'get-albums-by-root': argsOf(strings),

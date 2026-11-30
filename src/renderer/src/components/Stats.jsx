@@ -1,5 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
-import { v4 as uuidv4 } from 'uuid';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useAudioPlayer } from '../mainAudioContext';
 import {
   TotalMedia,
@@ -15,34 +14,39 @@ import '../style/Stats.css';
 const Stats = () => {
   const { state /* dispatch */ } = useAudioPlayer();
   const [statReq, setStatReq] = useState('totalmedia');
-  const [key, setKey] = useState('');
+  const [revision, setRevision] = useState(0);
+  const [catalogRevision, setCatalogRevision] = useState(0);
   const [isSubmenuOpen, setIsSubmenuOpen] = useState(false);
   const [directories, setDirectories] = useState([]);
   const [reqDirectories, setReqDirectories] = useState([]);
   const [albumsByRoot, setAlbumsByRoot] = useState([]);
   const [selectedRoot, setSelectedRoot] = useState(null);
+  const [rootLoadError, setRootLoadError] = useState(null);
   const [navRootHighlight, setNavRootHighlight] = useState(null);
   const resultsRef = useRef(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
-  useDistinctDirectories(setDirectories);
-
-  const getKey = () => uuidv4();
+  useDistinctDirectories(setDirectories, revision);
 
   const handleWindowClosed = () => {
     console.log('handleWindowClosed');
     setSelectedRoot(null);
     setNavRootHighlight(null);
+    setRootLoadError(null);
   };
 
   useIpcEvent('window-closed', handleWindowClosed);
 
   const handleRefresh = (msg) => {
     if (msg === 'updated-tags') {
-      setKey(getKey());
+      setRevision((value) => value + 1);
     }
   };
 
   useIpcEvent('updated-tags', handleRefresh);
+  useIpcEvent('catalog-changed', () => {
+    setRevision((value) => value + 1);
+    setCatalogRevision((value) => value + 1);
+  });
 
   useEffect(() => {
     if (isSubmenuOpen && reqDirectories.length > 0) {
@@ -95,29 +99,31 @@ const Stats = () => {
     handleStatReq(event);
   };
 
-  const addRoot = (item) => {
-    const rootItems = async (item) => {
-      const results = await window.ipcApi.getAlbumsByRoot(item);
-      setAlbumsByRoot((prevItems) => [...prevItems, ...results]);
-    };
-    if (!reqDirectories.includes(item)) {
-      rootItems(item);
+  // Requery the selected roots together. Late replies cannot restore an unchecked
+  // root or replace a newer catalog revision, and the editor selection is untouched.
+  useEffect(() => {
+    let current = true;
+    if (!reqDirectories.length) {
+      setAlbumsByRoot([]);
+      return;
     }
-  };
-
-  const removeRoot = (item) => {
-    setReqDirectories((prevItems) => prevItems.filter((i) => i !== item));
-    setAlbumsByRoot((prevItems) => prevItems.filter((i) => i.rootlocation !== item));
-  };
+    Promise.all(reqDirectories.map((root) => window.ipcApi.getAlbumsByRoot(root)))
+      .then((results) => {
+        if (current) setAlbumsByRoot(results.flat());
+      })
+      .catch((error) => console.error('Error refreshing directory albums:', error));
+    return () => {
+      current = false;
+    };
+  }, [reqDirectories, revision]);
 
   const handleCheckboxChange = (event, item) => {
     event.stopPropagation();
     if (event.target.checked) {
-      setReqDirectories([...reqDirectories, item]);
-      addRoot(item);
+      setReqDirectories((previous) => (previous.includes(item) ? previous : [...previous, item]));
     } else {
-      setReqDirectories(reqDirectories.filter((directory) => directory !== item));
-      removeRoot(item);
+      setReqDirectories((previous) => previous.filter((directory) => directory !== item));
+      setAlbumsByRoot((previous) => previous.filter((album) => album.rootlocation !== item));
     }
   };
 
@@ -130,16 +136,20 @@ const Stats = () => {
   };
 
   const handleOpenFolder = (e) => {
-    setSelectedRoot(null);
+    const root = e.currentTarget.id;
     setNavRootHighlight(null);
-
-    const newRoot = e.target.id;
-    if (newRoot !== selectedRoot) {
-      console.log(`Updating root from ${selectedRoot} to ${newRoot}`);
-      setSelectedRoot(newRoot);
-      setNavRootHighlight(newRoot);
-    }
+    setRootLoadError(null);
+    setSelectedRoot({ root, id: crypto.randomUUID() });
   };
+
+  const handleRootLoaded = useCallback((request) => {
+    setNavRootHighlight(request.root);
+    setSelectedRoot(null);
+  }, []);
+  const handleRootLoadError = useCallback((request, message) => {
+    setRootLoadError({ root: request.root, message });
+    setSelectedRoot(null);
+  }, []);
 
   return (
     <>
@@ -180,6 +190,7 @@ const Stats = () => {
                   <input
                     type="checkbox"
                     id={item}
+                    checked={reqDirectories.includes(item)}
                     onChange={(e) => handleCheckboxChange(e, item)}
                   />
                   <p
@@ -191,6 +202,25 @@ const Stats = () => {
                   >
                     {item}
                   </p>
+                  {selectedRoot?.root === item && (
+                    <span
+                      className="directory-loading"
+                      role="status"
+                      aria-label={`Loading tracks from ${item}`}
+                      title="Loading tracks into the tag editor"
+                    >
+                      <span aria-hidden="true" />
+                    </span>
+                  )}
+                  {rootLoadError?.root === item && (
+                    <span
+                      className="directory-load-error"
+                      role="status"
+                      title={rootLoadError.message}
+                    >
+                      Load failed
+                    </span>
+                  )}
                   {/*    <span>
                     <FaMeta key={item} id={item} onClick={handleOpenFolder} />
                   </span> */}
@@ -215,14 +245,18 @@ const Stats = () => {
       </ul>
       {/* </div> */}
       <div className="stats--results" ref={resultsRef}>
-        {statReq === 'totalmedia' && <TotalMedia />}
+        {statReq === 'totalmedia' && <TotalMedia revision={catalogRevision} />}
         {statReq === 'genres' && (
           <>
-            <Genres dimensions={dimensions} key={key} />
+            <Genres dimensions={dimensions} revision={revision} />
           </>
         )}
         {selectedRoot && (
-          <TracksByRoot selectedRoot={selectedRoot} setSelectedRoot={setSelectedRoot} />
+          <TracksByRoot
+            request={selectedRoot}
+            onComplete={handleRootLoaded}
+            onError={handleRootLoadError}
+          />
         )}
         {/* {root && <StatsLoader />} */}
         {statReq === 'directories' && albumsByRoot.length > 0 && (
@@ -236,7 +270,7 @@ const Stats = () => {
         )}
         {statReq === 'topArtists' && (
           <>
-            <TopHundredArtists dimensions={dimensions} />
+            <TopHundredArtists dimensions={dimensions} revision={revision} />
           </>
         )}
       </div>

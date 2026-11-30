@@ -218,3 +218,38 @@
   background: var(--root-highlight);
   color: var(--root-highlight-color);
 }
+
+.directories .directory-loading {
+  display: inline-block;
+  flex: 0 0 2.5rem;
+  height: 3px;
+  margin-left: 0.4rem;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--ui-border);
+}
+.directory-loading > span {
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: var(--ui-accent);
+  animation: directory-loading-slide 0.8s ease-in-out infinite alternate;
+}
+@keyframes directory-loading-slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(150%);
+  }
+}
+.directories .directory-load-error {
+  margin-left: 0.4rem;
+  font-size: 0.75rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .directory-loading > span {
+    animation: none;
+    width: 100%;
+  }
+}
