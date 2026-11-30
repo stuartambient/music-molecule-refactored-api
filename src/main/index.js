@@ -761,14 +761,46 @@ guardedIpc.handle('artists-by-num-tracks', async () => {
   return artistList; /* .slice(1); */
 });
 
-function openWindowAndSendData(queryResults, listType) {
-  if (!sendToChild('table-data', { listType, results: queryResults })) {
-    console.error('The metadata editor window is not open.');
+const editorLoadReceipts = new Map();
+guardedIpc.on('tag-data-loaded', (event, requestId) => {
+  const pending = editorLoadReceipts.get(requestId);
+  if (pending?.editor.webContents === event.sender) pending.resolve();
+});
+
+function waitForEditorRows(requestId, editor) {
+  let timer, closed;
+  const ready = new Promise((resolve, reject) => {
+    editorLoadReceipts.set(requestId, { editor, resolve, reject });
+    closed = () => reject(new Error('The tag editor closed before loading finished.'));
+    editor.once('closed', closed);
+    timer = setTimeout(
+      () => reject(new Error('The tag editor did not finish loading. Please try again.')),
+      300000
+    );
+  });
+  return ready.finally(() => {
+    clearTimeout(timer);
+    editor.removeListener('closed', closed);
+    editorLoadReceipts.delete(requestId);
+  });
+}
+
+function openWindowAndSendData(queryResults, listType, requestId) {
+  if (
+    !sendToChild('table-data', {
+      listType,
+      results: queryResults,
+      ...(requestId ? { requestId } : {})
+    })
+  ) {
+    throw new Error('The metadata editor window is not open.');
   }
 }
 
 guardedIpc.handle('get-tracks-by-category', async (event, obj) => {
-  const { listType, value } = obj;
+  const { listType, value, requestId } = obj;
+  for (const pending of editorLoadReceipts.values())
+    pending.reject(new Error('A newer editor selection replaced this load.'));
   /*  console.log('-----> ', listType, value); */
   try {
     let tracks;
@@ -792,16 +824,15 @@ guardedIpc.handle('get-tracks-by-category', async (event, obj) => {
       default:
         return;
     }
-    if (tracks && tracks.length > 0) {
-      /* console.log('tracks: ', tracks); */
-      await openWindowAndSendData(tracks, listType);
-      return event.sender.send('tracks-loaded', `${listType}-loaded`);
-    } else {
-      await openWindowAndSendData([], listType);
-      return event.sender.send('tracks-loaded', `${listType}-loaded`);
-    }
+    const editor = getWindow('table-data');
+    if (!editor || editor.isDestroyed()) throw new Error('The tag editor is not open.');
+    openWindowAndSendData(tracks || [], listType, requestId);
+    if (requestId) await waitForEditorRows(requestId, editor);
+    if (!event.sender.isDestroyed()) event.sender.send('tracks-loaded', `${listType}-loaded`);
+    return { ok: true };
   } catch (err) {
     console.error(err.message);
+    return { ok: false, message: err.message };
   }
 });
 

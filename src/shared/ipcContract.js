@@ -96,7 +96,7 @@ export const ipcContracts = {
       'rescan-track-error',
       'select-image-from-folder'
     ],
-    ['child-ready', 'show-context-menu'],
+    ['child-ready', 'tag-data-loaded', 'show-context-menu'],
     [
       'context-menu-command',
       'for-submit-form',
