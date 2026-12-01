@@ -23,12 +23,16 @@ export function appPaths({
           )
         : paths.join(appData, 'Music Molecule Data');
   if (testProfile) {
+    const override = env.MUSIC_MOLECULE_TEST_DATA_DIR;
+    if (override && !paths.isAbsolute(override))
+      throw new Error('The test data directory must be an absolute path.');
     const testData =
-      platform === 'win32'
+      override ||
+      (platform === 'win32'
         ? paths.join(appData, '..', 'Local', 'Music Molecule Test')
         : platform === 'linux'
           ? `${data}-test`
-          : paths.join(appData, 'Music Molecule Test');
+          : paths.join(appData, 'Music Molecule Test'));
     return {
       testProfile: true,
       userData: paths.join(testData, 'profile'),

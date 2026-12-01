@@ -14,6 +14,7 @@
     "dev:test": "node scripts/runTestProfile.cjs",
     "build": "electron-vite build",
     "postinstall": "electron-builder install-app-deps",
+    "build:test": "node scripts/buildTestPackage.cjs",
     "build:unpack": "npm run build && electron-builder --dir",
     "build:win": "npm run build && electron-builder --win",
     "build:mac": "npm run build && electron-builder --mac",
@@ -24,6 +25,7 @@
     "test:catalog": "node scripts/runTests.mjs catalog",
     "test:ui": "node scripts/runTests.mjs ui",
     "test:audio": "node scripts/runTests.mjs audio",
+    "test:package": "node scripts/smokeTestPackage.cjs",
     "test:mpv": "node scripts/runTests.mjs mpv",
     "test:all": "node scripts/runTests.mjs all",
     "test:list": "node scripts/runTests.mjs --list"

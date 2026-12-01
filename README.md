@@ -270,3 +270,22 @@ paused). Stop ends playback and clears that album track's playback selection whi
 leaving the album unfolded. The control returns to Play; selecting it starts from
 the beginning. Completed tracks return to Play, and failed tracks retain Retry.
 Tracks playing from another list keep their own playback controls.
+
+
+## Separate Windows test package
+
+Run `npm run build:test` in the development checkout. It compiles to `out-test/`
+and creates an unpacked Windows x64 application under `dist-test/win-unpacked/`.
+Double-click `dist-test/Start Music Molecule Test.cmd`. Keep all supporting files
+with the executable; this is a folder package, not an installer.
+
+The test build is compiled to always enable the isolated test profile, including
+when its EXE is launched directly. Ordinary `out/`, `dist/`, installed executables,
+and production data are not replaced. The package includes fresh default settings
+rather than personal development preferences, and bundles the existing mpv runtime.
+Rebuilding replaces generated test output; close the packaged test app first.
+
+Automated package smoke checks may set `MUSIC_MOLECULE_TEST_DATA_DIR` to an absolute
+disposable directory. This override is honored only with the test profile enabled;
+normal runtime data paths ignore it. Ordinary test launches continue to use
+`%LOCALAPPDATA%/Music Molecule Test/`.

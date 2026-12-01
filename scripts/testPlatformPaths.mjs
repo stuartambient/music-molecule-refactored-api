@@ -289,3 +289,18 @@ test('test profiles isolate every data path while normal installations stay comp
       );
   }
 });
+
+test('a disposable test-data override applies only to test profiles and must be absolute', () => {
+  const override = '/tmp/music-molecule-smoke';
+  const environment = { ...inputs.env, MUSIC_MOLECULE_TEST_DATA_DIR: override };
+  assert.equal(
+    appPaths({ ...inputs, env: environment, testProfile: true }).db,
+    '/tmp/music-molecule-smoke/music.db'
+  );
+  assert.equal(appPaths({ ...inputs, env: environment }).db, appPaths(inputs).db);
+  assert.throws(
+    () =>
+      appPaths({ ...inputs, testProfile: true, env: { MUSIC_MOLECULE_TEST_DATA_DIR: 'relative' } }),
+    /absolute/
+  );
+});

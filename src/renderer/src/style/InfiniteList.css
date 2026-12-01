@@ -29,6 +29,7 @@
 }
 
 .results {
+  position: relative;
   grid-column: 2 / 3;
   grid-row: 3 / 4;
   overflow: hidden;

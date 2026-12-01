@@ -11,6 +11,7 @@ import { Virtuoso } from 'react-virtuoso';
 import MediaMenu from './MediaMenu';
 import Item from './Item';
 import Loader from './Loader';
+import SearchLoading from './SearchLoading';
 import { useTracks, useAlbums, useAlbumTracks, usePlaylistDialog } from '../hooks/useDb';
 import '../style/InfiniteList.css';
 
@@ -52,24 +53,26 @@ const InfiniteList = () => {
   const [albumsResetKey, setAlbumsResetKey] = useState('');
   const [playlistReq, setPlaylistReq] = useState('');
 
-  const { tracksLoading, hasMoreTracks, tracksError } = useTracks(
-    state.tracksPageNumber,
-    tracksSearchTerm,
-    filesSortType,
-    resetKey,
-    state,
-    dispatch,
-    state.tracksShuffle,
-    tracksSearchField
-  );
-  const { albumsLoading, hasMoreAlbums, albumsError } = useAlbums(
-    state.albumsPageNumber,
-    albumsSearchTerm,
-    albumsSortType,
-    albumsResetKey,
-    dispatch,
-    state.albumsRevision || 0
-  );
+  const { tracksLoading, tracksInitialLoading, tracksRequestKey, hasMoreTracks, tracksError } =
+    useTracks(
+      state.tracksPageNumber,
+      tracksSearchTerm,
+      filesSortType,
+      resetKey,
+      state,
+      dispatch,
+      state.tracksShuffle,
+      tracksSearchField
+    );
+  const { albumsLoading, albumsInitialLoading, albumsRequestKey, hasMoreAlbums, albumsError } =
+    useAlbums(
+      state.albumsPageNumber,
+      albumsSearchTerm,
+      albumsSortType,
+      albumsResetKey,
+      dispatch,
+      state.albumsRevision || 0
+    );
 
   const [contSize, setContSize] = useState(0);
 
@@ -343,11 +346,39 @@ const InfiniteList = () => {
           /* playlistShuffle={state.playlistShuffle} */
         />
       ) : null}
-      <div className={listClassNames()} ref={resultsRef}>
-        {state.listType === 'files' && !state.tracks.length && !tracksLoading ? (
+      <div
+        className={listClassNames()}
+        ref={resultsRef}
+        aria-busy={
+          state.listType === 'files'
+            ? tracksLoading
+            : state.listType === 'albums'
+              ? albumsLoading
+              : playlistLoading
+        }
+      >
+        <SearchLoading
+          loading={
+            !!state.library &&
+            (state.listType === 'files'
+              ? tracksInitialLoading
+              : state.listType === 'albums'
+                ? albumsInitialLoading
+                : false)
+          }
+          requestKey={state.listType === 'files' ? tracksRequestKey : albumsRequestKey}
+          label={
+            (state.listType === 'files' ? tracksSearchTerm : albumsSearchTerm)
+              ? 'Searching…'
+              : state.listType === 'files'
+                ? 'Loading tracks…'
+                : 'Loading albums…'
+          }
+        />
+        {state.listType === 'files' && !state.tracks.length && !tracksLoading && !tracksError ? (
           <div className="noresults">No results</div>
         ) : null}
-        {state.listType === 'albums' && !state.albums.length && !albumsLoading ? (
+        {state.listType === 'albums' && !state.albums.length && !albumsLoading && !albumsError ? (
           <div className="noresults">No results</div>
         ) : null}
         <>
@@ -362,6 +393,7 @@ const InfiniteList = () => {
               endReached={loadMoreTracks}
               components={{
                 Footer: () => {
+                  if (tracksInitialLoading) return null;
                   if (tracksLoading) {
                     return <div className="item itemloading">Loading...</div>;
                   }
@@ -439,6 +471,7 @@ const InfiniteList = () => {
                 endReached={loadMoreAlbums}
                 components={{
                   Footer: () => {
+                    if (albumsInitialLoading) return null;
                     if (albumsLoading) {
                       return <div className="item itemloading">Loading...</div>;
                     }

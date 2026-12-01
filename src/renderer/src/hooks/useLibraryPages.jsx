@@ -15,6 +15,18 @@ export default function useLibraryPages(
   missing = 'not-requested',
   searchField = 'metadata'
 ) {
+  const requestKey = JSON.stringify([
+    kind,
+    pageNumber,
+    term,
+    sort,
+    resetKey,
+    revision,
+    shuffle,
+    missing,
+    searchField
+  ]);
+  const [settledKey, setSettledKey] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [hasMore, setHasMore] = useState(false);
@@ -89,9 +101,11 @@ export default function useLibraryPages(
           setHasMore(more);
           if (!more) break;
         }
+        setSettledKey(requestKey);
         setLoading(false);
       } catch (failure) {
         if (!current) return;
+        setSettledKey(requestKey);
         setLoading(false);
         setError(failure.message);
         if (kind === 'tracks')
@@ -109,6 +123,25 @@ export default function useLibraryPages(
     return () => {
       current = false;
     };
-  }, [kind, pageNumber, term, sort, resetKey, dispatch, revision, shuffle, missing, searchField]);
-  return { loading, error, hasMore };
+  }, [
+    kind,
+    pageNumber,
+    term,
+    sort,
+    resetKey,
+    dispatch,
+    revision,
+    shuffle,
+    missing,
+    searchField,
+    requestKey
+  ]);
+  const pending = loading || settledKey !== requestKey;
+  return {
+    loading: pending,
+    initialLoading: pending && pageNumber === 0,
+    requestKey,
+    error: settledKey === requestKey ? error : false,
+    hasMore
+  };
 }

@@ -1,6 +1,7 @@
 import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import classNames from 'classnames';
 import AlbumCoverChooser from './AlbumCoverChooser';
+import SearchLoading from './SearchLoading';
 import { albumCoverUrl } from '../../../shared/albumCoverUrl.js';
 import { LazyLoadImage } from 'react-lazy-load-image-component';
 import { useAudioPlayer } from '../mainAudioContext';
@@ -25,17 +26,18 @@ const AlbumsCoverView = ({ /* resetKey,  */ coverSize, className }) => {
   const [currentAlbum, setCurrentAlbum] = useState('');
 
   /* const [isScrolling, setIsScrolling] = useState(false); */ // State to control scrolling
-  const { coversLoading, hasMoreCovers, coversError } = useAllAlbumsCovers(
-    state.coversPageNumber,
-    state.coversSearchTerm,
-    state.coversDateSort,
-    state.coversMissingReq,
-    dispatch,
-    /* resetKey, */
-    state.covers.length,
-    state.coversRevision || 0,
-    state.coversSearchField || 'metadata'
-  );
+  const { coversLoading, coversInitialLoading, coversRequestKey, hasMoreCovers, coversError } =
+    useAllAlbumsCovers(
+      state.coversPageNumber,
+      state.coversSearchTerm,
+      state.coversDateSort,
+      state.coversMissingReq,
+      dispatch,
+      /* resetKey, */
+      state.covers.length,
+      state.coversRevision || 0,
+      state.coversSearchField || 'metadata'
+    );
 
   const parentRef = useRef(null);
   const coversObserver = useRef();
@@ -329,122 +331,139 @@ const AlbumsCoverView = ({ /* resetKey,  */ coverSize, className }) => {
         />
       )}
       <div
-        ref={parentRef}
         className={className}
-        style={{
-          width: '100%',
-          overflowY: 'auto',
-          overflowX: 'hidden',
-          maxHeight: '100vh',
-          maxWidth: '100vw'
-        }}
+        style={{ position: 'relative', minHeight: 0 }}
+        aria-busy={coversLoading}
       >
+        <SearchLoading
+          loading={!!state.home && coversInitialLoading}
+          requestKey={coversRequestKey}
+          label={state.coversSearchTerm ? 'Searching…' : 'Loading covers…'}
+        />
+        {!coversLoading && !state.covers.length && (
+          <div className="noresults">
+            {coversError ? 'Could not load covers. Try searching again.' : 'No results'}
+          </div>
+        )}
         <div
+          ref={parentRef}
+          className="covers-scroller"
           style={{
-            height: `${rowVirtualizer.getTotalSize()}px`,
             width: '100%',
-            position: 'relative'
+            height: '100%',
+            overflowY: 'auto',
+            overflowX: 'hidden',
+            maxHeight: '100vh',
+            maxWidth: '100vw'
           }}
         >
-          {rowVirtualizer.getVirtualItems().map((virtualRow) => (
-            <div
-              key={virtualRow.index}
-              data-index={virtualRow.index}
-              ref={virtualRow.index === rows - 1 ? lastCoverElement : null}
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                width: '100%',
-                height: `${virtualRow.size}px`,
-                transform: `translateY(${virtualRow.start}px)`
-              }}
-            >
+          <div
+            style={{
+              height: `${rowVirtualizer.getTotalSize()}px`,
+              width: '100%',
+              position: 'relative'
+            }}
+          >
+            {rowVirtualizer.getVirtualItems().map((virtualRow) => (
               <div
+                key={virtualRow.index}
+                data-index={virtualRow.index}
+                ref={virtualRow.index === rows - 1 ? lastCoverElement : null}
                 style={{
-                  display: 'grid',
-                  gridTemplateColumns: `repeat(${columns}, ${estimatedSize}px)`,
-                  gap: `${gap}px`,
-                  justifyContent: 'center'
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  width: '100%',
+                  height: `${virtualRow.size}px`,
+                  transform: `translateY(${virtualRow.start}px)`
                 }}
               >
-                {Array.from({ length: columns }).map((_, columnIndex) => {
-                  const itemIndex = virtualRow.index * columns + columnIndex;
-                  const item = state.covers[itemIndex];
-                  if (!item) return;
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: `repeat(${columns}, ${estimatedSize}px)`,
+                    gap: `${gap}px`,
+                    justifyContent: 'center'
+                  }}
+                >
+                  {Array.from({ length: columns }).map((_, columnIndex) => {
+                    const itemIndex = virtualRow.index * columns + columnIndex;
+                    const item = state.covers[itemIndex];
+                    if (!item) return;
 
-                  return (
+                    return (
+                      <div
+                        className="imagediv"
+                        id={item.id}
+                        key={itemIndex}
+                        style={{
+                          width: `${estimatedSize}px`,
+                          height: `${estimatedSize}px`,
+                          position: 'relative'
+                        }}
+                      >
+                        {item.img ? (
+                          <LazyLoadImage
+                            src={albumCoverUrl(item.img)}
+                            alt={item.foldername || 'Album cover'}
+                            onError={({ currentTarget: image }) => {
+                              if (image.getAttribute('src') === NoImage) return;
+                              image.setAttribute('src', NoImage);
+                              image.alt = 'Cover unavailable';
+                              image.title =
+                                'Cover image unavailable. Refresh Covers after restoring the folder.';
+                            }}
+                            width={`${estimatedSize}px`}
+                            height={`${estimatedSize}px`}
+                          />
+                        ) : (
+                          <img className={coverImageSize} src={NoImage} alt="" />
+                        )}
+                        <Overlay
+                          //className={currentAlbum !== item.id ? 'overlay' : 'overlay active-album'}
+                          coverTextSize={coverTextSize}
+                          id={item.fullpath}
+                          album={item.foldername}
+                          currentAlbum={currentAlbum}
+                          fullpath={item.fullpath}
+                        />
+                      </div>
+                    );
+                  })}
+                  {coversLoading && !coversInitialLoading && hasMoreCovers && (
                     <div
-                      className="imagediv"
-                      id={item.id}
-                      key={itemIndex}
                       style={{
                         width: `${estimatedSize}px`,
                         height: `${estimatedSize}px`,
-                        position: 'relative'
+                        zIndex: '100',
+                        backgroundColor: 'var(--covers-loading)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
                       }}
                     >
-                      {item.img ? (
-                        <LazyLoadImage
-                          src={albumCoverUrl(item.img)}
-                          alt={item.foldername || 'Album cover'}
-                          onError={({ currentTarget: image }) => {
-                            if (image.getAttribute('src') === NoImage) return;
-                            image.setAttribute('src', NoImage);
-                            image.alt = 'Cover unavailable';
-                            image.title =
-                              'Cover image unavailable. Refresh Covers after restoring the folder.';
-                          }}
-                          width={`${estimatedSize}px`}
-                          height={`${estimatedSize}px`}
-                        />
-                      ) : (
-                        <img className={coverImageSize} src={NoImage} alt="" />
-                      )}
-                      <Overlay
-                        //className={currentAlbum !== item.id ? 'overlay' : 'overlay active-album'}
-                        coverTextSize={coverTextSize}
-                        id={item.fullpath}
-                        album={item.foldername}
-                        currentAlbum={currentAlbum}
-                        fullpath={item.fullpath}
-                      />
+                      Loading
                     </div>
-                  );
-                })}
-                {coversLoading && hasMoreCovers && (
-                  <div
-                    style={{
-                      width: `${estimatedSize}px`,
-                      height: `${estimatedSize}px`,
-                      zIndex: '100',
-                      backgroundColor: 'var(--covers-loading)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                  >
-                    Loading
-                  </div>
-                )}
-                {coversError && (
-                  <div
-                    style={{
-                      width: `${estimatedSize}px`,
-                      height: `${estimatedSize}px`,
-                      zIndex: '100',
-                      backgroundColor: 'red',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                  >
-                    Errors loading covers
-                  </div>
-                )}
+                  )}
+                  {coversError && (
+                    <div
+                      style={{
+                        width: `${estimatedSize}px`,
+                        height: `${estimatedSize}px`,
+                        zIndex: '100',
+                        backgroundColor: 'red',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                    >
+                      Errors loading covers
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </>

@@ -28,6 +28,8 @@ const useTracks = (
   );
   return {
     tracksLoading: result.loading,
+    tracksInitialLoading: result.initialLoading,
+    tracksRequestKey: result.requestKey,
     tracksError: result.error,
     hasMoreTracks: result.hasMore,
     tracksShuffle: shuffle,
@@ -38,6 +40,8 @@ const useAlbums = (page, term, sort, resetKey, dispatch, revision = 0) => {
   const result = useLibraryPages('albums', page, term, sort, resetKey, dispatch, revision);
   return {
     albumsLoading: result.loading,
+    albumsInitialLoading: result.initialLoading,
+    albumsRequestKey: result.requestKey,
     albumsError: result.error,
     hasMoreAlbums: result.hasMore
   };
@@ -147,6 +151,8 @@ const useAllAlbumsCovers = (
   );
   return {
     coversLoading: result.loading,
+    coversInitialLoading: result.initialLoading,
+    coversRequestKey: result.requestKey,
     coversError: result.error,
     hasMoreCovers: result.hasMore
   };

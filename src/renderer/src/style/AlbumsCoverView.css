@@ -11,33 +11,33 @@
   z-index: -2;
 }
 
-.albums-coverview::-webkit-scrollbar {
+.covers-scroller::-webkit-scrollbar {
   background: var(--covers-scrollbar);
   width: 15px;
   margin-top: 10px;
   border-radius: 5px;
 }
 
-.albums-coverview::-webkit-scrollbar-thumb {
+.covers-scroller::-webkit-scrollbar-thumb {
   background: var(--covers-scrollbar-thumb);
   height: 30px;
   /* border-radius: 5px; */
 }
 
-.albums-coverview::-webkit-scrollbar-button:increment,
-.albums-coverview::-webkit-scrollbar-button:decrement {
+.covers-scroller::-webkit-scrollbar-button:increment,
+.covers-scroller::-webkit-scrollbar-button:decrement {
   background-color: var(--covers-scrollbar-buttons);
 }
 
-.albums-coverview::-webkit-scrollbar-button:increment {
+.covers-scroller::-webkit-scrollbar-button:increment {
   border-top-left-radius: -10px;
 }
 
-.albums-coverview::-webkit-scrollbar-button:horizontal {
+.covers-scroller::-webkit-scrollbar-button:horizontal {
   height: 16px;
 }
 
-.albums-coverview::-webkit-scrollbar-button:vertical {
+.covers-scroller::-webkit-scrollbar-button:vertical {
   width: 16px;
 }
 

@@ -1,10 +1,12 @@
-/* global window, document, Event */
+/* global window, document, Event, setTimeout */
 import { act, useState, useReducer } from 'react';
 import { createRoot } from 'react-dom/client';
 import MediaMenu from '../src/renderer/src/components/MediaMenu.jsx';
 import { MainAudioContext } from '../src/renderer/src/mainAudioContext.js';
 import Home from '../src/renderer/src/components/Home.jsx';
 import reducer from '../src/renderer/src/audioPlayerReducer.js';
+import SearchLoading from '../src/renderer/src/components/SearchLoading.jsx';
+import useLibraryPages from '../src/renderer/src/hooks/useLibraryPages.jsx';
 import { useTracks } from '../src/renderer/src/hooks/useDb.jsx';
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const assert = (value, message) => {
@@ -159,6 +161,123 @@ window.genreTests = (async () => {
     'Refresh did not reset folder mode'
   );
   results.push('PASS Covers Folder/Genre submission, missing filter and refresh reset');
+  let finishCoverSearch;
+  window.ipcApi = {
+    on: () => () => {},
+    getCovers: () =>
+      new Promise((resolve) => {
+        finishCoverSearch = resolve;
+      })
+  };
+  host.style.cssText =
+    'display:grid;grid-template-rows:40px 90px minmax(0,1fr);width:900px;height:600px';
+  await act(async () => {
+    root.render(null);
+  });
+  await act(async () => {
+    root.render(<CoversFixture />);
+  });
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 230));
+  });
+  const coverArea = host.querySelector('.albums-coverview');
+  const loaderArea = coverArea.querySelector('[role="status"]');
+  assert(loaderArea, 'Actual Covers view did not show pending loader');
+  const areaBounds = coverArea.getBoundingClientRect();
+  const loaderBounds = loaderArea.getBoundingClientRect();
+  assert(
+    areaBounds.height > 200 && Math.abs(areaBounds.height - loaderBounds.height) < 2,
+    'Covers loader did not fill results area'
+  );
+  assert(Math.abs(areaBounds.top - loaderBounds.top) < 2, 'Covers loader covered search controls');
+  await act(async () => {
+    finishCoverSearch({ items: [], nextCursor: null });
+  });
+  assert(
+    !coverArea.querySelector('[role="status"]') && coverArea.textContent.includes('No results'),
+    'Actual Covers empty result did not clear loader'
+  );
+  results.push('PASS actual Covers loader fills results area and clears on empty completion');
+  host.style.cssText = 'max-width:900px;margin:60px auto;color:var(--ui-text);';
+  // Exercise delayed initial-page feedback against the actual shared query hook.
+  for (const kind of ['tracks', 'albums', 'covers']) {
+    const pending = [];
+    const send = () => {};
+    window.ipcApi = Object.fromEntries(
+      ['getTracks', 'getAlbums', 'getCovers'].map((method) => [
+        method,
+        () => new Promise((resolve, reject) => pending.push({ resolve, reject }))
+      ])
+    );
+    function LoadingQuery({ term, page = 0 }) {
+      const query = useLibraryPages(kind, page, term, 'DESC', '', send);
+      return (
+        <div aria-busy={query.loading}>
+          <SearchLoading loading={query.initialLoading} requestKey={query.requestKey} />
+          {!query.loading && <span>{query.error || 'Complete'}</span>}
+        </div>
+      );
+    }
+    await act(async () => {
+      root.render(<LoadingQuery term="slow" />);
+    });
+    assert(!host.querySelector('[role="status"]'), `${kind}: loader flashed immediately`);
+    assert(host.querySelector('[aria-busy="true"]'), `${kind}: missing pending state`);
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 230));
+    });
+    assert(host.querySelector('[role="status"]'), `${kind}: slow query missing loader`);
+    await act(async () => {
+      root.render(<LoadingQuery term="newer" />);
+    });
+    assert(!host.querySelector('[role="status"]'), `${kind}: newer query inherited old timer`);
+    await act(async () => {
+      pending[0].resolve({ items: [], nextCursor: null });
+    });
+    assert(host.querySelector('[aria-busy="true"]'), `${kind}: stale response cleared pending`);
+    await act(async () => {
+      pending[1].resolve({ items: [], nextCursor: { id: 'next' } });
+    });
+    assert(
+      !host.querySelector('[role="status"]') && host.textContent === 'Complete',
+      `${kind}: fast query did not finish cleanly`
+    );
+    await act(async () => {
+      root.render(<LoadingQuery term="newer" page={1} />);
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 230));
+    });
+    assert(
+      !host.querySelector('[role="status"]') && host.querySelector('[aria-busy="true"]'),
+      `${kind}: later page blocked results`
+    );
+    await act(async () => {
+      pending[2].resolve({ items: [], nextCursor: null });
+    });
+    await act(async () => {
+      root.render(<LoadingQuery term="failure" />);
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 230));
+    });
+    assert(host.querySelector('[role="status"]'), `${kind}: pending failure missing loader`);
+    await act(async () => {
+      pending[3].reject(new Error('Query failed'));
+    });
+    assert(
+      !host.querySelector('[role="status"]') && host.textContent === 'Query failed',
+      `${kind}: error left loader active`
+    );
+    await act(async () => {
+      root.render(null);
+    });
+    results.push(
+      `PASS ${kind} delayed search loader, replacement queries, errors and later-page feedback`
+    );
+  }
+  window.ipcApi = { on: () => () => {}, getCovers: async () => ({ items: [], nextCursor: null }) };
+
   await act(async () => {
     root.render(<Menu />);
   });

@@ -1,3 +1,4 @@
+/* global __MUSIC_MOLECULE_TEST_BUILD__ */
 import { app } from 'electron';
 import os from 'node:os';
 import fs from 'node:fs';
@@ -5,7 +6,10 @@ import process from 'node:process';
 import { appPaths } from './appPaths.js';
 
 const testProfile =
-  process.argv.includes('--test-profile') || process.env.MUSIC_MOLECULE_TEST_PROFILE === '1';
+  (typeof __MUSIC_MOLECULE_TEST_BUILD__ !== 'undefined' &&
+    __MUSIC_MOLECULE_TEST_BUILD__ === true) ||
+  process.argv.includes('--test-profile') ||
+  process.env.MUSIC_MOLECULE_TEST_PROFILE === '1';
 
 export const paths = appPaths({
   platform: process.platform,
