@@ -177,6 +177,27 @@ window.mpvTests = (async () => {
     results.push(
       'PASS removing a preceding Playlist row retains selection, position, pause and transport'
     );
+    await send({ type: 'set-mpv-audio-device', device: 'wasapi/unavailable-fixture' });
+    await wait(
+      () => state.delay && facade.transport.kind === 'mpv',
+      'output change did not reload mpv'
+    );
+    assert(
+      state.pause && Math.abs(facade.currentTime - 1.5) < 0.2,
+      'Output change lost paused state or position'
+    );
+    assert(
+      !state.playbackError && state.musicNotice?.title === 'Audio output',
+      'Missing output was treated as a bad track or not reported'
+    );
+    await send({ type: 'set-mpv-audio-device', device: 'auto' });
+    await wait(
+      () => state.delay && facade.transport.kind === 'mpv',
+      'System default did not restore'
+    );
+    results.push(
+      'PASS output selection preserves paused position, reports missing-output fallback, and restores System default'
+    );
     await send({ type: 'set-playback-backend', backend: 'builtin' });
     assert(
       facade.transport.kind !== 'mpv' && engine.disposed,
@@ -241,6 +262,34 @@ window.mpvTests = (async () => {
     );
     results.push(
       'PASS actual decoder failure marked across all track lists, retained while browsing, and cleared after repairing/retrying the file'
+    );
+    await send({ type: 'reset', pause: true });
+    await send({ type: 'load-playlist', playlistTracks: queue.slice(0, 2) });
+    const albumControl = (action) =>
+      element.querySelector(`.albumtracks button[aria-label="${action} ${queue[0].title}"]`);
+    await act(async () => albumControl('Play').click());
+    await wait(
+      () => state.activeList === 'albumTracksActive' && state.delay,
+      'Album button did not start mpv'
+    );
+    const albumFacade = state.audioRef.current;
+    const albumEngine = albumFacade.transport;
+    assert(albumControl('Stop'), 'Playing album track has no Stop button');
+    await act(async () => albumControl('Stop').click());
+    assert(
+      !state.playbackTrack && state.pause && albumEngine.disposed,
+      'Album Stop did not release native playback'
+    );
+    assert(
+      albumControl('Play') && state.playlistTracks.length === 2,
+      'Album Stop removed controls or Playlist entries'
+    );
+    await act(async () => albumControl('Play').click());
+    await wait(() => state.delay && !state.pause, 'Album Play after Stop did not restart');
+    assert(albumFacade.currentTime < 0.5, 'Album Play after Stop resumed instead of restarting');
+    await send({ type: 'reset', pause: true });
+    results.push(
+      'PASS album Play/Stop controls release native mpv playback and restart at the beginning'
     );
     for (const mini of [false, true]) {
       const playlist = queue.slice(0, 2);

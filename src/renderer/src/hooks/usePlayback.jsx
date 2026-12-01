@@ -96,6 +96,7 @@ export default function usePlayback(state, dispatch, playbackSnapshot) {
           index: getPlaybackPosition(latestState.current),
           queue: getPlaybackQueue(latestState.current),
           source: latestState.current.activeList,
+          audioDevice: latestState.current.mpvAudioDevice || 'auto',
           volume: audio.volume,
           gapless,
           startTime,

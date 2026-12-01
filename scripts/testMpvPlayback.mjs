@@ -96,6 +96,39 @@ try {
     'old stop must not stop newer source'
   );
   console.log('PASS expanded album plays one track; obsolete stop ignored');
+  const audioDevices = await service.listAudioDevices();
+  assert.equal(audioDevices[0].name, 'auto');
+  assert.ok(
+    audioDevices.every(
+      (device) => typeof device.name === 'string' && typeof device.description === 'string'
+    )
+  );
+  const notices = [];
+  service.on('audio-output-notice', (notice) => notices.push(notice));
+  assert.equal(
+    (
+      await service.load(
+        {
+          sessionId: 'missing-output',
+          index: 0,
+          source: 'playlistActive',
+          gapless: true,
+          startTime: 0.2,
+          volume: 0.25,
+          audioDevice: 'wasapi/definitely-not-a-real-device'
+        },
+        queue
+      )
+    ).ok,
+    true
+  );
+  assert.equal(service.outputDevice, 'auto');
+  assert.equal(await service.get('audio-device'), 'auto');
+  assert.equal(service.session.audioDevice, 'wasapi/definitely-not-a-real-device');
+  assert.ok(notices.length > 0);
+  console.log(
+    'PASS real mpv output enumeration and unavailable saved-device fallback preserve the chosen output ID'
+  );
 
   await load('growing', 0, 'playlistActive', queue.slice(0, 2));
   const beforeAppend = await service.get('playlist');

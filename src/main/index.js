@@ -108,6 +108,16 @@ app.on('before-quit', (event) => {
 });
 const droppedMusic = createDroppedMusic({ getCatalog: getDB });
 
+mpvService.on('audio-devices', (devices) => {
+  if (mainWindow && !mainWindow.isDestroyed())
+    mainWindow.webContents.send('mpv-audio-devices-changed', devices);
+});
+mpvService.on('audio-output-notice', (notice) => {
+  if (mainWindow && !mainWindow.isDestroyed())
+    mainWindow.webContents.send('mpv-output-notice', notice);
+});
+guardedIpc.handle('mpv-audio-devices', () => mpvService.listAudioDevices());
+
 guardedIpc.handle('mpv-status', () => mpvRuntimeStatus(mpvPath));
 guardedIpc.handle('mpv-load', (_event, config) =>
   mpvService.load(config, droppedMusic.resolve(config.ids))

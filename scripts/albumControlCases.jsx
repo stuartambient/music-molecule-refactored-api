@@ -193,7 +193,9 @@ const expand = async () => {
   });
 };
 const play = (title) =>
-  document.querySelector(`#album-a .albumtracks button[aria-label="Play ${title}"]`);
+  document.querySelector(
+    `#album-a .albumtracks button[aria-label="Play ${title}"], #album-a .albumtracks button[aria-label="Stop ${title}"]`
+  );
 const add = (title) =>
   document.querySelector(`.albumtracks button[aria-label="Add ${title} to playlist"]`);
 const available = (entries) => ({
@@ -446,6 +448,29 @@ window.albumTests = (async () => {
       state.active === 'one' && !state.pause,
       'Album track play action did not select and play'
     );
+    const stopButton = document.querySelector(
+      `#album-a button[aria-label="Stop ${tracks[0].title}"]`
+    );
+    assert(stopButton, 'Playing album track did not become a Stop control');
+    await click(stopButton);
+    assert(
+      !state.playbackTrack && state.pause && state.playbackStartTime === 0,
+      'Stop did not end playback and reset the position'
+    );
+    assert(
+      document.querySelectorAll('#album-a .albumtrack').length === 2,
+      'Stopping collapsed the album'
+    );
+    assert(
+      document.querySelector(`#album-a button[aria-label="Play ${tracks[0].title}"]`),
+      'Stopped track did not return to Play'
+    );
+    await click(play(tracks[0].title));
+    assert(
+      state.active === 'one' && !state.pause && state.playbackStartTime === 0,
+      'Play after Stop did not restart from the beginning'
+    );
+
     assert(
       document.querySelector('#album-a')?.classList.contains('album-playing'),
       'Playing album was not highlighted'

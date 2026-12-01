@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { normalizeAudioDevice } from '../../../shared/audioOutput.js';
 
 const gaplessValue = (value) => value === true;
 const backendValue = (value) => (value === 'mpv' ? 'mpv' : 'builtin');
@@ -44,6 +45,18 @@ function useSavedPreference({ key, value, revision, hydrate, field, normalize, t
 }
 
 export default function usePlaybackPreferences(state, dispatch) {
+  useSavedPreference(
+    {
+      key: 'mpvAudioDevice',
+      value: state.mpvAudioDevice || 'auto',
+      revision: state.outputPreferenceRevision || 0,
+      hydrate: 'hydrate-mpv-audio-device',
+      field: 'device',
+      normalize: normalizeAudioDevice,
+      title: 'Audio output setting'
+    },
+    dispatch
+  );
   useSavedPreference(
     {
       key: 'playlistGapless',

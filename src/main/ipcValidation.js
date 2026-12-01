@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { isAudioDeviceId } from '../shared/audioOutput.js';
 import { isLibraryCursor } from '../shared/libraryCursor.js';
 import { childDefinitions } from './childWindowDefinitions.js';
 
@@ -104,7 +105,7 @@ function preferences(value, role) {
       value,
       role === 'editor'
         ? ['theme', 'editorTheme', 'grids']
-        : ['mainTheme', 'schedule', 'playlistGapless', 'playbackBackend']
+        : ['mainTheme', 'schedule', 'playlistGapless', 'playbackBackend', 'mpvAudioDevice']
     )
   )
     return false;
@@ -112,6 +113,8 @@ function preferences(value, role) {
     'playbackBackend' in value &&
     (role !== 'main' || !oneOf('builtin', 'mpv')(value.playbackBackend))
   )
+    return false;
+  if ('mpvAudioDevice' in value && (role !== 'main' || !isAudioDeviceId(value.mpvAudioDevice)))
     return false;
   if ('playlistGapless' in value && (role !== 'main' || !bool(value.playlistGapless))) return false;
   if ('theme' in value && !oneOf('light', 'dark')(value.theme)) return false;
@@ -202,6 +205,7 @@ function childRequest(value, role) {
 const emptyChannels = [
   'db-check',
   'mpv-status',
+  'mpv-audio-devices',
   'db-repair',
   'db-restore',
   'recovery-complete',
@@ -235,7 +239,17 @@ Object.assign(validators, {
   'load-liked-tracks': (args) => noArgs(args) || argsOf(id)(args),
   'mpv-load': argsOf(
     (value) =>
-      keys(value, ['sessionId', 'ids', 'index', 'source', 'gapless', 'startTime', 'volume']) &&
+      keys(value, [
+        'sessionId',
+        'ids',
+        'index',
+        'source',
+        'gapless',
+        'startTime',
+        'volume',
+        'audioDevice'
+      ]) &&
+      optional(isAudioDeviceId)(value.audioDevice) &&
       id(value.sessionId) &&
       list(value.ids, id) &&
       value.ids.length > 0 &&

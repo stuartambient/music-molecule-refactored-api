@@ -25,3 +25,22 @@
   background: var(--ui-raised);
   cursor: pointer;
 }
+
+.audio-output-settings {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.audio-output-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.audio-output-controls select {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.audio-output-settings p {
+  margin: 0.2rem 0;
+}

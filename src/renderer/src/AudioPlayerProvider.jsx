@@ -17,6 +17,8 @@ export const AudioPlayerProvider = ({ children }) => {
     playbackTrack: null,
     playbackStartTime: 0,
     playbackBackend: 'builtin',
+    mpvAudioDevice: 'auto',
+    outputPreferenceRevision: 0,
     backendPreferenceRevision: 0,
     playlistGapless: false,
     gaplessPreferenceRevision: 0,
@@ -101,6 +103,8 @@ export const AudioPlayerProvider = ({ children }) => {
         'playback-error',
         'toggle-playlist-gapless',
         'hydrate-playlist-gapless',
+        'set-mpv-audio-device',
+        'hydrate-mpv-audio-device',
         'set-playback-backend',
         'hydrate-playback-backend'
       ].includes(action.type)
@@ -110,6 +114,9 @@ export const AudioPlayerProvider = ({ children }) => {
       send(action);
     }
   }, []);
+  useIpcEvent('mpv-output-notice', (notice) =>
+    dispatch({ type: 'music-notice', notice: { title: 'Audio output', message: notice.message } })
+  );
   useIpcEvent('catalog-changed', (kind) => dispatch({ type: 'catalog-changed', kind }));
   usePlayback(state, dispatch, playbackSnapshot);
   usePlaybackPreferences(state, dispatch);

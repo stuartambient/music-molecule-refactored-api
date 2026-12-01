@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
+import { normalizeAudioDevices } from '../../../shared/audioOutput.js';
+import useIpcEvent from '../hooks/useIpcEvent';
 import { useAudioPlayer } from '../mainAudioContext';
 import '../style/PlaybackPreferences.css';
 
@@ -6,6 +8,44 @@ export default function PlaybackPreferences() {
   const { state, dispatch } = useAudioPlayer();
   const [status, setStatus] = useState(null);
   const [reload, setReload] = useState(0);
+  const [devices, setDevices] = useState(null);
+  const [deviceError, setDeviceError] = useState('');
+  const [deviceLoading, setDeviceLoading] = useState(false);
+  const [deviceReload, setDeviceReload] = useState(0);
+  const device = state.mpvAudioDevice || 'auto';
+  const deviceVersion = useRef(0);
+  useIpcEvent('mpv-audio-devices-changed', (entries) => {
+    deviceVersion.current++;
+    setDevices(normalizeAudioDevices(entries));
+    setDeviceError('');
+  });
+  useEffect(() => {
+    if (state.playbackBackend !== 'mpv' || !status?.available) return;
+    let current = true;
+    const version = deviceVersion.current;
+    setDeviceLoading(true);
+    setDeviceError('');
+    Promise.resolve()
+      .then(() => window.ipcApi.mpvAudioDevices())
+      .then((entries) => {
+        if (current && version === deviceVersion.current)
+          setDevices(normalizeAudioDevices(entries));
+      })
+      .catch(() => {
+        if (current && version === deviceVersion.current) {
+          setDeviceError('Could not list audio outputs. Try refreshing the list.');
+          setDevices(normalizeAudioDevices([]));
+        }
+      })
+      .finally(() => {
+        if (current) setDeviceLoading(false);
+      });
+    return () => {
+      current = false;
+    };
+  }, [state.playbackBackend, status?.available, deviceReload]);
+  const savedOutputMissing =
+    device !== 'auto' && devices && !devices.some((entry) => entry.name === device);
   useEffect(() => {
     let current = true;
     Promise.resolve(window.ipcApi.mpvStatus?.())
@@ -34,6 +74,50 @@ export default function PlaybackPreferences() {
           mpv (experimental)
         </option>
       </select>
+      {state.playbackBackend === 'mpv' && status?.available && (
+        <div className="audio-output-settings">
+          <label htmlFor="mpv-audio-output">Audio output</label>
+          <div className="audio-output-controls">
+            <select
+              id="mpv-audio-output"
+              value={device}
+              disabled={deviceLoading}
+              onChange={(event) =>
+                dispatch({ type: 'set-mpv-audio-device', device: event.target.value })
+              }
+            >
+              {(devices || normalizeAudioDevices([])).map((entry) => (
+                <option key={entry.name} value={entry.name}>
+                  {entry.description}
+                </option>
+              ))}
+              {device !== 'auto' && (!devices || savedOutputMissing) && (
+                <option value={device} disabled>
+                  Saved output (currently unavailable)
+                </option>
+              )}
+            </select>
+            <button
+              type="button"
+              disabled={deviceLoading}
+              onClick={() => setDeviceReload((value) => value + 1)}
+            >
+              Refresh outputs
+            </button>
+          </div>
+          {deviceLoading && <p role="status">Finding audio outputs…</p>}
+          {deviceError && <p role="status">{deviceError}</p>}
+          {!deviceLoading && !deviceError && savedOutputMissing && (
+            <p role="status">
+              Your saved output is unavailable. Playback will use System default for now.
+            </p>
+          )}
+          <p>
+            Choose where mpv plays audio. System default follows your operating system’s output
+            selection.
+          </p>
+        </div>
+      )}
       <p>
         mpv streams large tracks without loading whole songs into memory. The Playlist Gapless
         option controls continuous transitions.

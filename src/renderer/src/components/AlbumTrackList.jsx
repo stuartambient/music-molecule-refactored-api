@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { GiPlayButton } from 'react-icons/gi';
+import { FaStop } from 'react-icons/fa';
 import { HiPlusSm, HiCheck } from 'react-icons/hi';
 import { useAudioPlayer } from '../mainAudioContext';
 import { requestMusicTracks } from '../utility/musicRequests';
@@ -23,6 +24,7 @@ function AlbumTrack({ track, index, tracks, albumPath }) {
   const selection = state.listSelections?.albumTracksActive;
   const current =
     active && !selection?.completed && state.playbackTrack?.track_id === track.track_id;
+  const canStop = current && !state.playbackError;
   const selected =
     !selection?.completed &&
     selection?.albumPath === albumPath &&
@@ -67,23 +69,30 @@ function AlbumTrack({ track, index, tracks, albumPath }) {
       <button
         type="button"
         className={`album-track-play${selected && !active ? ' selection-play' : ''}`}
-        title={`Play ${title}`}
-        aria-label={`${problem ? 'Retry' : 'Play'} ${title}`}
+        title={`${canStop ? 'Stop' : problem ? 'Retry' : 'Play'} ${title}`}
+        aria-label={`${canStop ? 'Stop' : problem ? 'Retry' : 'Play'} ${title}`}
         aria-current={current ? 'true' : undefined}
         onClick={() =>
-          dispatch({
-            type: 'select-track',
-            track,
-            index,
-            queue: tracks,
-            list: 'albumTracksActive',
-            albumPath,
-            play: true,
-            resume: selected && !active
-          })
+          canStop
+            ? dispatch({
+                type: 'stop-album-track',
+                trackId: track.track_id,
+                albumPath,
+                request: state.playbackRequest
+              })
+            : dispatch({
+                type: 'select-track',
+                track,
+                index,
+                queue: tracks,
+                list: 'albumTracksActive',
+                albumPath,
+                play: true,
+                resume: selected && !active
+              })
         }
       >
-        <GiPlayButton aria-hidden="true" />
+        {canStop ? <FaStop aria-hidden="true" /> : <GiPlayButton aria-hidden="true" />}
         <span className="album-track-label">
           <span className="album-track-title">{title}</span>
           <TrackProblemBadge track={track} />

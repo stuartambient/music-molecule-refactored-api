@@ -98,6 +98,7 @@ if (!process.versions.electron) {
         'get-cover': () => null,
         'check-track-availability': () => ({ available: true }),
         'mpv-status': () => ({ available: true }),
+        'mpv-audio-devices': () => service.listAudioDevices(),
         'mpv-load': (config) => service.load(config, resolveIds(config.ids)),
         'mpv-control': (c) => service.control(c.sessionId, c.operation, c.value),
         'mpv-update-queue': (c) => service.updateQueue(c.sessionId, resolveIds(c.ids)),
@@ -122,6 +123,12 @@ if (!process.versions.electron) {
         width: 850,
         height: 400,
         webPreferences: { preload, sandbox: true, backgroundThrottling: false }
+      });
+      service.on('audio-output-notice', (notice) => {
+        if (!window.isDestroyed()) window.webContents.send('mpv-output-notice', notice);
+      });
+      service.on('audio-devices', (devices) => {
+        if (!window.isDestroyed()) window.webContents.send('mpv-audio-devices-changed', devices);
       });
       service.on('state', (s) => {
         if (!window.isDestroyed()) window.webContents.send('mpv-state', s);

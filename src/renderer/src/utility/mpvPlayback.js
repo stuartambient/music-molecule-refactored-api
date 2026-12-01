@@ -7,6 +7,7 @@ export class MpvPlayback extends EventTarget {
     queue,
     source,
     gapless,
+    audioDevice = 'auto',
     startTime = 0,
     volume = 1,
     callbacks,
@@ -36,6 +37,7 @@ export class MpvPlayback extends EventTarget {
         index,
         source,
         gapless: !!gapless,
+        audioDevice,
         startTime,
         volume: this.level
       })
@@ -43,11 +45,15 @@ export class MpvPlayback extends EventTarget {
       .then((result) => {
         if (this.disposed) return;
         if (!result?.ok && !result?.cancelled)
-          throw new Error(result?.error?.message || 'mpv could not load this track.');
+          throw Object.assign(
+            new Error(result?.error?.message || 'mpv could not load this track.'),
+            { kind: result?.error?.kind }
+          );
         this.loaded = !!result?.ok;
       })
       .catch((error) => {
-        if (!this.disposed) this.fail({ message: error.message });
+        if (!this.disposed)
+          this.fail({ message: error.message, ...(error.kind ? { kind: error.kind } : {}) });
       });
   }
   emit(name) {

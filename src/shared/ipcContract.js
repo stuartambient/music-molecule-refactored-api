@@ -16,6 +16,7 @@ export const ipcContracts = {
     [
       'db-check',
       'mpv-status',
+      'mpv-audio-devices',
       'mpv-load',
       'mpv-control',
       'mpv-update-queue',
@@ -65,6 +66,8 @@ export const ipcContracts = {
     [
       'playlist-load-progress',
       'mpv-state',
+      'mpv-audio-devices-changed',
+      'mpv-output-notice',
       'album-menu',
       'context-menu-command',
       'hamburger-menu-command',

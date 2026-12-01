@@ -242,3 +242,31 @@ avoid sending an IPC message for every file. Completion or failure removes the
 active panel and retains the existing result/error notification behavior. Scans
 already running in an older app session cannot acquire this new reporting until
 the updated app starts a new scan.
+
+
+## mpv audio output
+
+In **Settings → Playback**, select **mpv** to show **Audio output**. The initial
+choice is **System default**. Available devices use mpv's descriptions; **Refresh
+outputs** checks for connected devices again. Choosing an output saves its device
+ID independently of the playback engine, and restores it on later launches.
+Changing it during mpv playback preserves the track, position, and play/pause state.
+This first selector applies to mpv; built-in playback and tag-editor previews use
+their existing output routing. Exclusive mode is not enabled by this feature.
+
+If a saved device is missing when playback starts, mpv uses System default and
+shows a notice while retaining the saved choice. Device-removal notifications from
+mpv also trigger fallback during playback. Reconnect and refresh the list to see
+that device again; the saved choice is retried when playback is next loaded or restarted. Device
+errors are kept separate from track-read errors so an output failure does not mark
+a good file as unreadable. Testing physical output changes and unplug/replug behavior
+on the intended hardware remains part of the manual playback check.
+
+
+## Album track controls
+
+In **Lists → Albums**, an active track's Play control becomes Stop (also while
+paused). Stop ends playback and clears that album track's playback selection while
+leaving the album unfolded. The control returns to Play; selecting it starts from
+the beginning. Completed tracks return to Play, and failed tracks retain Retry.
+Tracks playing from another list keep their own playback controls.

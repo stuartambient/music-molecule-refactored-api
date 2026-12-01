@@ -7,6 +7,7 @@ import {
   getPlaybackQueue,
   getPlaybackPosition
 } from './utility/playbackState.js';
+import { normalizeAudioDevice } from '../../shared/audioOutput.js';
 import { recordTrackProblem, clearTrackProblem } from './utility/trackProblems.js';
 import { withoutListSelection } from './utility/listSelection.js';
 
@@ -56,6 +57,8 @@ const audioPlayerReducer = (state, action) => {
       'playback-error',
       'toggle-playlist-gapless',
       'hydrate-playlist-gapless',
+      'set-mpv-audio-device',
+      'hydrate-mpv-audio-device',
       'set-playback-backend',
       'hydrate-playback-backend'
     ].includes(action.type) &&
@@ -117,6 +120,31 @@ const audioPlayerReducer = (state, action) => {
           ? {
               playbackStartTime: rememberedPlaybackTime(state),
               playbackRequest: state.playbackRequest + 1,
+              playbackError: null,
+              duration: '',
+              delay: false
+            }
+          : {})
+      };
+    }
+    case 'set-mpv-audio-device':
+    case 'hydrate-mpv-audio-device': {
+      if (action.type === 'hydrate-mpv-audio-device' && state.outputPreferenceRevision)
+        return state;
+      const device = normalizeAudioDevice(action.device);
+      if (device === (state.mpvAudioDevice || 'auto')) return state;
+      return {
+        ...state,
+        mpvAudioDevice: device,
+        outputPreferenceRevision:
+          action.type === 'set-mpv-audio-device'
+            ? (state.outputPreferenceRevision || 0) + 1
+            : state.outputPreferenceRevision || 0,
+        ...(state.playbackBackend === 'mpv' && state.playbackTrack
+          ? {
+              playbackStartTime: rememberedPlaybackTime(state),
+              playbackRequest: state.playbackRequest + 1,
+              mpvTransition: null,
               playbackError: null,
               duration: '',
               delay: false
@@ -223,6 +251,19 @@ const audioPlayerReducer = (state, action) => {
         pendingAdvance: state.pendingAdvance ? { play: state.pause } : null
       };
     }
+    case 'stop-album-track':
+      if (
+        state.activeList !== 'albumTracksActive' ||
+        state.playbackAlbumPath !== action.albumPath ||
+        state.playbackTrack?.track_id !== action.trackId ||
+        state.playbackRequest !== action.request
+      )
+        return state;
+      return audioPlayerReducer(state, {
+        type: 'reset',
+        pause: true,
+        selectionList: 'albumTracksActive'
+      });
     case 'select-track':
       return selectPlaybackTrack(state, action);
     case 'select-album': {
@@ -250,7 +291,10 @@ const audioPlayerReducer = (state, action) => {
         ? {
             ...state,
             playbackError: action.error,
-            trackProblems: recordTrackProblem(state, action.error),
+            trackProblems:
+              action.error?.kind === 'audio-output'
+                ? state.trackProblems
+                : recordTrackProblem(state, action.error),
             pause: true,
             delay: false,
             seeking: false

@@ -1,3 +1,4 @@
+import { normalizeAudioDevice, normalizeAudioDevices } from '../shared/audioOutput.js';
 import { EventEmitter } from 'node:events';
 import { MpvClient } from './mpvClient.js';
 import { createMusicAvailabilityCheck } from './musicAvailability.js';
@@ -14,9 +15,12 @@ export class MpvService extends EventEmitter {
     this.session = null;
     this.entries = new Map();
     this.observing = null;
+    this.devicesObserving = null;
+    this.outputDevice = 'auto';
     this.client.on('event', (event) => this.onEvent(event));
     this.client.on('failure', (error) => {
       this.observing = null;
+      this.devicesObserving = null;
       if (this.session) {
         this.halted = true;
         this.loading = false;
@@ -48,6 +52,77 @@ export class MpvService extends EventEmitter {
       this.observing = null;
       throw error;
     }
+  }
+  async readAudioDevices() {
+    await this.client.start();
+    if (!this.devicesObserving)
+      this.devicesObserving = this.client
+        .command(['observe_property', 1000, 'audio-device-list'])
+        .catch((error) => {
+          this.devicesObserving = null;
+          throw error;
+        });
+    await this.devicesObserving;
+    return normalizeAudioDevices(await this.client.command(['get_property', 'audio-device-list']));
+  }
+  listAudioDevices() {
+    return this.enqueue(() => this.readAudioDevices());
+  }
+  async selectAudioOutput(requested) {
+    let device = normalizeAudioDevice(requested),
+      fallback = false;
+    if (device !== 'auto') {
+      let devices;
+      try {
+        devices = await this.readAudioDevices();
+      } catch {
+        devices = [];
+      }
+      if (!devices.some((entry) => entry.name === device)) {
+        device = 'auto';
+        fallback = true;
+      }
+    }
+    try {
+      await this.client.command(['set_property', 'audio-device', device]);
+    } catch (error) {
+      if (device === 'auto') throw Object.assign(error, { kind: 'audio-output' });
+      try {
+        await this.client.command(['set_property', 'audio-device', 'auto']);
+      } catch (failure) {
+        throw Object.assign(failure, { kind: 'audio-output' });
+      }
+      device = 'auto';
+      fallback = true;
+    }
+    this.outputDevice = device;
+    return fallback;
+  }
+  fallbackAudioOutput(sessionId) {
+    if (this.fallbackPending) return;
+    const device = this.outputDevice;
+    this.fallbackPending = true;
+    void this.enqueue(async () => {
+      if (this.session?.sessionId !== sessionId || this.outputDevice !== device) return;
+      await this.client.command(['set_property', 'audio-device', 'auto']);
+      this.outputDevice = 'auto';
+      this.emit('audio-output-notice', {
+        message:
+          'The selected audio output disconnected. Using System default. Your saved output choice has been kept.'
+      });
+    })
+      .catch((error) => {
+        if (this.session?.sessionId === sessionId)
+          this.publish('error', {
+            error: {
+              kind: 'audio-output',
+              message: `The audio output could not be opened. ${error.message}`
+            }
+          });
+      })
+      .finally(() => {
+        this.fallbackPending = false;
+      });
   }
   async load(config, queue) {
     const revision = ++this.revision;
@@ -92,6 +167,13 @@ export class MpvService extends EventEmitter {
         await this.client.command(['set_property', 'pause', true]);
         await this.client.command(['stop']);
         await this.client.command(['playlist-clear']);
+        const outputFallback = await this.selectAudioOutput(config.audioDevice);
+        if (revision !== this.revision) return { ok: false, cancelled: true };
+        if (outputFallback)
+          this.emit('audio-output-notice', {
+            message:
+              'The selected audio output is unavailable. Using System default. Your saved output choice has been kept.'
+          });
         await this.client.command(['set_property', 'gapless-audio', config.gapless ? 'yes' : 'no']);
         await this.client.command(['set_property', 'volume', config.volume * 100]);
         const tail =
@@ -120,9 +202,14 @@ export class MpvService extends EventEmitter {
         if (revision === this.revision) {
           this.loading = false;
           this.halted = true;
-          this.publish('error', { error: { message: error.message } });
+          this.publish('error', {
+            error: { message: error.message, ...(error.kind ? { kind: error.kind } : {}) }
+          });
         }
-        return { ok: false, error: { message: error.message } };
+        return {
+          ok: false,
+          error: { message: error.message, ...(error.kind ? { kind: error.kind } : {}) }
+        };
       }
     });
   }
@@ -170,6 +257,22 @@ export class MpvService extends EventEmitter {
     });
   }
   onEvent(event) {
+    if (
+      event.event === 'property-change' &&
+      event.name === 'audio-device-list' &&
+      Array.isArray(event.data)
+    ) {
+      const devices = normalizeAudioDevices(event.data);
+      this.emit('audio-devices', devices);
+      if (
+        this.session &&
+        !this.loading &&
+        this.outputDevice !== 'auto' &&
+        !devices.some((device) => device.name === this.outputDevice)
+      )
+        this.fallbackAudioOutput(this.session.sessionId);
+      return;
+    }
     if (event.event === 'start-file') this.entryRevision = (this.entryRevision || 0) + 1;
     if (!this.session || this.halted) return;
     if (this.loading) {
@@ -217,6 +320,9 @@ export class MpvService extends EventEmitter {
     } else if (event.event === 'end-file') {
       if (event.reason === 'error') {
         const failed = this.entries.get(event.playlist_entry_id);
+        const outputFailure = /audio output|audio device|audio.*initializ/i.test(
+          event.file_error || event.error || ''
+        );
         this.halted = true;
         void this.client
           .command(['set_property', 'pause', true])
@@ -232,8 +338,10 @@ export class MpvService extends EventEmitter {
             : {}),
           paused: true,
           error: {
-            message:
-              'mpv could not read or decode this track. Check that its drive and file are available.',
+            message: outputFailure
+              ? 'mpv could not open the audio output. Check the selected device in Settings → Playback.'
+              : 'mpv could not read or decode this track. Check that its drive and file are available.',
+            ...(outputFailure ? { kind: 'audio-output' } : {}),
             detail: event.file_error || event.error || ''
           }
         });
