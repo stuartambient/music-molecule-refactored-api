@@ -1,4 +1,4 @@
-export function trayPopupBounds(anchor, area, width = 352, height = 220) {
+export function trayPopupBounds(anchor, area, width = 320, height = 200) {
   width = Math.min(width, area.width);
   height = Math.min(height, area.height);
   const x = Math.max(

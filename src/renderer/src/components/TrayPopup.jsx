@@ -8,6 +8,7 @@ import {
   FaVolumeMute,
   FaVolumeUp
 } from 'react-icons/fa';
+import TrayTrackText from './TrayTrackText';
 import { normalizeMainTheme } from '../../../shared/themePreferences.js';
 import '../appstyles/mainThemes.css';
 import '../style/TrayPopup.css';
@@ -100,10 +101,10 @@ export default function TrayPopup() {
               }[state.status]}
         </span>
       </header>
-      <h1 title={state.title}>{state.title || 'No current track'}</h1>
-      <p className="tray-artist" title={state.artist}>
+      <TrayTrackText as="h1">{state.title || 'No current track'}</TrayTrackText>
+      <TrayTrackText className="tray-artist">
         {state.artist || (active ? 'Unknown artist' : 'Choose music in the player')}
-      </p>
+      </TrayTrackText>
       <div className="tray-controls">
         <button
           aria-label="Previous track"

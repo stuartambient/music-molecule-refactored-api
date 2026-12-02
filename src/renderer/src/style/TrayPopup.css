@@ -166,3 +166,54 @@ body {
 .tray-volume input:hover::-webkit-slider-thumb {
   background: var(--ui-focus);
 }
+
+/* Center short metadata; reveal long lines only on hover or keyboard focus. */
+.tray-text {
+  position: relative;
+  text-align: center;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.tray-text > span {
+  display: inline-block;
+  white-space: nowrap;
+  vertical-align: top;
+}
+.tray-text[data-overflow='true'] {
+  text-align: left;
+  text-overflow: clip;
+}
+.tray-text[data-overflow='true']::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 16px;
+  background: linear-gradient(to right, transparent, var(--ui-surface));
+  pointer-events: none;
+}
+.tray-text[data-overflow='true']:hover::after,
+.tray-text[data-overflow='true']:focus-visible::after {
+  opacity: 0;
+}
+.tray-text[data-overflow='true']:hover > span,
+.tray-text[data-overflow='true']:focus-visible > span {
+  animation: tray-text-scroll var(--text-duration) ease-in-out infinite alternate;
+}
+@keyframes tray-text-scroll {
+  0%,
+  15% {
+    transform: translateX(0);
+  }
+  85%,
+  100% {
+    transform: translateX(var(--text-shift));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tray-text[data-overflow='true']:hover > span,
+  .tray-text[data-overflow='true']:focus-visible > span {
+    animation: none;
+  }
+}

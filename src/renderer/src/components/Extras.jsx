@@ -19,8 +19,8 @@ const Extras = ({ handlePlayerControls }) => {
       <li
         className="btn"
         id="miniplayer"
-        title="Mini player"
-        aria-label="Mini player"
+        title="Compact player"
+        aria-label="Compact player"
         onClick={handlePlayerControls}
       >
         <HiMiniBolt />

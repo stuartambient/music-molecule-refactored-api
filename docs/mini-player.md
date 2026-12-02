@@ -1,6 +1,9 @@
-# Mini-player controls and artwork
+# Compact player controls and artwork
 
-The hamburger menu is unchanged. In mini-player mode, the second top-left icon
+The app labels this mode **Compact** in the navigation and **Compact player** in
+tooltips. Its window sizes, artwork controls, and optional Lists view are unchanged.
+
+The hamburger menu is unchanged. In compact player mode, the second top-left icon
 returns to the full player: its tooltip is **Full player**, or **Full player and
 Lists** when Lists are open. The third icon has **Show Lists** / **Hide Lists**
 tooltips. The separate information icon has been removed.
@@ -16,16 +19,16 @@ cropped background. Square, landscape and portrait images keep their proportions
 the complete image fits within the same artwork area with or without Lists.
 There can be space around the image when its aspect ratio differs from that area.
 Window sizes and the main player's layout are unchanged. The title bar remains
-available for dragging the mini-player window.
+available for dragging the compact player window.
 
 ## Check in the dev app
 
-- Enter Mini player and hover the second and third top-left icons.
+- Enter Compact player and hover the second and third top-left icons.
 - Click the artwork to show information, then click it again to hide it.
 - Seek or adjust volume while information is open; playback controls should work
   without hiding the information.
 - Toggle Lists and try square and nonsquare artwork. The whole image should fit.
-- Use the corner expansion button and return; it should retain mini-player mode.
+- Use the corner expansion button and return; it should retain compact player mode.
 - Return to the full player, with and without Lists, and check the normal layout.
 
 `npm run test:ui` includes `testMiniPlayer.cjs`, using a disposable Electron profile,

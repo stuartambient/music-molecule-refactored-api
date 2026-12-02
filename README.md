@@ -183,7 +183,7 @@ groups, prerequisites, failure reports, and optional UI/audio checks.
 ## Further notes
 
 - [Catalog schema upgrades and safety snapshots](docs/catalog-schema-versioning.md)
-- [Mini-player controls and artwork](docs/mini-player.md)
+- [Compact player controls and artwork](docs/mini-player.md)
 - [Dragging music files into the player or Playlist](docs/music-file-drops.md)
 - [Window dependency cleanup and manual checks](docs/window-maintainability.md)
 - [Tag-save recovery](docs/tag-save-recovery.md)
@@ -228,7 +228,7 @@ step; adding this profile does not build, install, or replace the production app
 Track scans, album scans, and Catalog Report display a compact progress panel near
 the top-right of the main window, including scheduled scans. It stays available
 in Lists, Covers, Tags, and Settings. It is hidden in the player-only window,
-mini player (including mini Lists), and expanded artwork. Scans continue in the
+compact player (including its Lists view), and expanded artwork. Scans continue in the
 background; returning to a browsing view shows current progress. Each active job
 shows its phase and elapsed time.
 Directory discovery shows paths found in the current root; metadata and changed-file
@@ -295,10 +295,12 @@ normal runtime data paths ignore it. Ordinary test launches continue to use
 
 Music Molecule keeps its own molecule icon near the system clock while running.
 On Windows, the popup is available only while the main window is minimized.
-Hover over the icon briefly to open a compact player showing the current artist and
+Hover over the icon briefly to open a small popup showing the current artist and
 track, Previous, Stop, Play/Pause, Next, mute, and volume. The popup stays open
 while the pointer is over it or while a volume drag is in progress. It follows
-the main app theme and does not take focus when appearing.
+the main app theme and does not take focus when appearing. Titles and artists
+are centered; long lines scroll on hover or keyboard focus. Reduced-motion
+preferences leave text still, with the full value available in its tooltip.
 
 The controls use the main player's existing playback engine and queue. Mute
 remembers the last nonzero volume. Previous and Next move between tracks;

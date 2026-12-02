@@ -32,8 +32,8 @@ if (!process.versions.electron) {
   app.disableHardwareAcceleration();
   app.whenReady().then(async () => {
     const win = new BrowserWindow({
-      width: 352,
-      height: 220,
+      width: 320,
+      height: 200,
       frame: false,
       show: false,
       webPreferences: { sandbox: true, backgroundThrottling: false }
@@ -63,6 +63,10 @@ if (!process.versions.electron) {
         define: { 'process.env.NODE_ENV': '"development"' }
       });
       await win.loadURL('about:blank');
+      win.webContents.debugger.attach('1.3');
+      await win.webContents.debugger.sendCommand('Emulation.setFocusEmulationEnabled', {
+        enabled: true
+      });
       const css = result.outputFiles.find((file) => file.path.endsWith('.css'));
       if (css)
         await win.webContents.executeJavaScript(

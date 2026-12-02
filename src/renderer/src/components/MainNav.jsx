@@ -220,7 +220,7 @@ const MainNav = ({ onClick }) => {
               <span>Lists</span>
             </li>
             <li onClick={onClick} id="mini-mode" className="endline main-nav-inactive">
-              <span>Miniplayer</span>
+              <span>Compact</span>
             </li>
             <li
               onClick={onClick}

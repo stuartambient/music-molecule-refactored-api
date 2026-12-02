@@ -160,9 +160,48 @@ window.trayTests = (async () => {
     'Popup did not use current light and dark theme colors'
   );
   await act(async () => popupListener(popupState));
+  const heading = popupHost.querySelector('h1');
+  assert(
+    window.getComputedStyle(heading).textAlign === 'center' && !heading.dataset.overflow,
+    'Short title should be centered without scrolling'
+  );
+  await act(async () =>
+    popupListener({
+      ...popupState,
+      title:
+        'An exceptionally long track title that needs room to show every word in the compact tray popup',
+      artist:
+        'An artist name with several performers and a long ensemble name that exceeds this window'
+    })
+  );
+  assert(
+    heading.dataset.overflow === 'true' && heading.tabIndex === 0,
+    'Long title did not enable accessible scrolling'
+  );
+  assert(
+    popupHost.querySelector('.tray-artist').dataset.overflow === 'true',
+    'Long artist line did not enable scrolling'
+  );
+  heading.focus();
+  const animation = window.getComputedStyle(heading.querySelector('span')).animationName;
+  assert(
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? animation === 'none'
+      : animation === 'tray-text-scroll',
+    `Focused long text did not use the appropriate motion preference: ${animation}, focused=${heading === document.activeElement}, visibleFocus=${heading.matches(':focus-visible')}`
+  );
+  heading.blur();
+  assert(
+    window.getComputedStyle(heading.querySelector('span')).animationName === 'none',
+    'Long text kept moving after focus left'
+  );
+  await act(async () => popupListener(popupState));
+  const popupBounds = popupElement.getBoundingClientRect();
+  const volumeBounds = popupHost.querySelector('.tray-volume').getBoundingClientRect();
+  assert(volumeBounds.bottom <= popupBounds.bottom, 'Smaller popup clipped volume controls');
   window.popupPreviewReady = true;
   return [
     'PASS tray metadata, stale commands, transport volume and subscription cleanup',
-    'PASS actual popup controls, live light/dark theme colors, volume, session IDs and idle state'
+    'PASS actual popup controls, live themes, centered text, overflow scrolling and reduced motion'
   ];
 })();

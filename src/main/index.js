@@ -377,8 +377,8 @@ const trayPopup = createTrayPopup({
   canShow: () => !!mainWindow && !mainWindow.isDestroyed() && mainWindow.isMinimized(),
   createWindow: () =>
     new BrowserWindow({
-      width: 352,
-      height: 220,
+      width: 320,
+      height: 200,
       frame: false,
       show: false,
       resizable: false,
