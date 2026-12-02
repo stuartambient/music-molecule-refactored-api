@@ -17,6 +17,8 @@ export const AudioPlayerProvider = ({ children }) => {
     playbackTrack: null,
     playbackStartTime: 0,
     playbackBackend: 'builtin',
+    trayPopupKeepOpen: false,
+    trayPopupPreferenceRevision: 0,
     mpvAudioDevice: 'auto',
     outputPreferenceRevision: 0,
     backendPreferenceRevision: 0,

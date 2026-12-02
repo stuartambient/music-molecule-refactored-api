@@ -137,8 +137,7 @@ test('only the main window can send bounded tray presentation data', () => {
 
 test('tray clicks and dynamic Show Hide menu control only the popup', () => {
   const tray = new EventEmitter();
-  let available = true,
-    pinned = false;
+  let available = true;
   let visible = false,
     menu,
     opened = 0,
@@ -160,10 +159,6 @@ test('tray clicks and dynamic Show Hide menu control only the popup', () => {
     },
     isVisible: () => visible,
     canShow: () => available,
-    isPinned: () => pinned,
-    setPinned: (value) => {
-      pinned = value;
-    },
     beginMenu: () => {},
     endMenu: () => {},
     trayHover: () => {},
@@ -192,13 +187,13 @@ test('tray clicks and dynamic Show Hide menu control only the popup', () => {
   tray.emit('click');
   assert.equal(opened, 2);
   tray.emit('right-click');
-  menu.items.find((item) => item.label === 'Keep popup open').click({ checked: true });
-  tray.emit('right-click');
-  assert.equal(menu.items.find((item) => item.label === 'Keep popup open').checked, true);
+  assert.ok(
+    !menu.items.some((item) => item.label === 'Keep popup open'),
+    'Preference should live in Settings'
+  );
   available = false;
   tray.emit('right-click');
   assert.equal(menu.items[0].enabled, false);
-  assert.equal(menu.items.find((item) => item.label === 'Keep popup open').enabled, false);
   menu.items.find((item) => item.label === 'Quit').click();
   assert.equal(quit, 1);
   controller.destroy();

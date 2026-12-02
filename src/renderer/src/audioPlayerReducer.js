@@ -230,6 +230,14 @@ const audioPlayerReducer = (state, action) => {
       return state.musicNotice?.id === action.id ? { ...state, musicNotice: action.notice } : state;
     case 'dismiss-music-notice':
       return { ...state, musicNotice: null };
+    case 'set-tray-popup-keep-open':
+      return {
+        ...state,
+        trayPopupKeepOpen: action.enabled === true,
+        trayPopupPreferenceRevision: (state.trayPopupPreferenceRevision || 0) + 1
+      };
+    case 'hydrate-tray-popup-keep-open':
+      return { ...state, trayPopupKeepOpen: action.enabled === true };
     case 'library': {
       return { ...state, library: !state.library };
     }
@@ -880,6 +888,7 @@ const audioPlayerReducer = (state, action) => {
       };
 
     case 'update-like':
+      if (action.trackId !== undefined && action.trackId !== state.active) return state;
       if (action.request !== undefined && action.request !== state.playbackRequest) return state;
       return {
         ...state,

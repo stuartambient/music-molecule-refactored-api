@@ -105,7 +105,14 @@ function preferences(value, role) {
       value,
       role === 'editor'
         ? ['theme', 'editorTheme', 'grids']
-        : ['mainTheme', 'schedule', 'playlistGapless', 'playbackBackend', 'mpvAudioDevice']
+        : [
+            'mainTheme',
+            'schedule',
+            'playlistGapless',
+            'playbackBackend',
+            'mpvAudioDevice',
+            'trayPopupKeepOpen'
+          ]
     )
   )
     return false;
@@ -115,6 +122,8 @@ function preferences(value, role) {
   )
     return false;
   if ('mpvAudioDevice' in value && (role !== 'main' || !isAudioDeviceId(value.mpvAudioDevice)))
+    return false;
+  if ('trayPopupKeepOpen' in value && (role !== 'main' || !bool(value.trayPopupKeepOpen)))
     return false;
   if ('playlistGapless' in value && (role !== 'main' || !bool(value.playlistGapless))) return false;
   if ('theme' in value && !oneOf('light', 'dark')(value.theme)) return false;
@@ -290,7 +299,10 @@ Object.assign(validators, {
         'volume',
         'canPrevious',
         'canNext',
-        'theme'
+        'theme',
+        'keepOpen',
+        'canLike',
+        'isLiked'
       ]) &&
       text(value.title, 8192) &&
       text(value.artist, 8192) &&
@@ -300,7 +312,10 @@ Object.assign(validators, {
       optional((v) => Number.isFinite(v) && v >= 0 && v <= 1)(value.volume) &&
       optional(bool)(value.canPrevious) &&
       optional(bool)(value.canNext) &&
-      optional((v) => text(v, 32))(value.theme)
+      optional((v) => text(v, 32))(value.theme) &&
+      optional(bool)(value.keepOpen) &&
+      optional(bool)(value.canLike) &&
+      optional(bool)(value.isLiked)
   ),
   'get-tray-playback': noArgs,
   'tray-popup-hover': argsOf(bool),
@@ -311,8 +326,14 @@ Object.assign(validators, {
       text(value.trackId, 256) &&
       (value.operation === 'volume'
         ? Number.isFinite(value.value) && value.value >= 0 && value.value <= 1
-        : oneOf('toggle-play', 'stop', 'previous', 'next', 'mute')(value.operation) &&
-          value.value === undefined)
+        : oneOf(
+            'toggle-play',
+            'stop',
+            'previous',
+            'next',
+            'mute',
+            'toggle-like'
+          )(value.operation) && value.value === undefined)
   ),
   'window-action': argsOf(oneOf('close', 'minimize', 'maximize')),
   'screen-mode': argsOf(oneOf('default', 'player', 'player-library', 'mini', 'mini-expanded')),

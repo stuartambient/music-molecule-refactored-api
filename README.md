@@ -309,10 +309,13 @@ Stop has the same behavior as the full player's Stop control.
 Click the tray icon to open and focus the compact popup. This dismisses the
 Windows hidden-icons panel without restoring the full player. Right-click
 for Show popup or Hide popup, depending on its visibility, and Quit.
-The full player remains available from its taskbar button. Keep popup open
-in the tray menu pins the popup until Hide popup or restoring the player.
-Restoring the player hides the popup and clears its pin. The minus button still
-minimizes to the taskbar, and closing the main window still quits the app. No tray preference is needed. Windows may put
+The full player remains available from its taskbar button. Enable **Keep tray popup
+open when minimized** in Settings → Playback to automatically show and keep the
+popup open on each minimize. Restoring the player hides it without changing the
+saved setting. Hide popup dismisses it until the next minimize. The popup heart
+adds or removes a like for the current catalog track; temporary tracks cannot be liked.
+The minus button still minimizes to the taskbar, and closing the main window still
+quits the app. Windows may put
 the icon behind the tray's hidden-icons chevron. Native Linux tray behavior
 remains part of the deferred Linux trial; Electron does not expose the same
 tray-hover events there.

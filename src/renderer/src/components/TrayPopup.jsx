@@ -6,7 +6,8 @@ import {
   FaPause,
   FaStop,
   FaVolumeMute,
-  FaVolumeUp
+  FaVolumeUp,
+  FaHeart
 } from 'react-icons/fa';
 import TrayTrackText from './TrayTrackText';
 import { normalizeMainTheme } from '../../../shared/themePreferences.js';
@@ -106,6 +107,22 @@ export default function TrayPopup() {
         {state.artist || (active ? 'Unknown artist' : 'Choose music in the player')}
       </TrayTrackText>
       <div className="tray-controls">
+        <button
+          className="tray-like"
+          aria-label={state.isLiked ? 'Unlike track' : 'Like track'}
+          aria-pressed={!!state.isLiked}
+          title={
+            !state.canLike && active
+              ? 'Add this track to the catalog to like it'
+              : state.isLiked
+                ? 'Unlike track'
+                : 'Like track'
+          }
+          disabled={!active || !state.canLike}
+          onClick={() => send('toggle-like')}
+        >
+          <FaHeart />
+        </button>
         <button
           aria-label="Previous track"
           title="Previous track"

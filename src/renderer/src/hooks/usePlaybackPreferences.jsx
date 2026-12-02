@@ -47,6 +47,18 @@ function useSavedPreference({ key, value, revision, hydrate, field, normalize, t
 export default function usePlaybackPreferences(state, dispatch) {
   useSavedPreference(
     {
+      key: 'trayPopupKeepOpen',
+      value: state.trayPopupKeepOpen === true,
+      revision: state.trayPopupPreferenceRevision || 0,
+      hydrate: 'hydrate-tray-popup-keep-open',
+      field: 'enabled',
+      normalize: gaplessValue,
+      title: 'Tray popup setting'
+    },
+    dispatch
+  );
+  useSavedPreference(
+    {
       key: 'mpvAudioDevice',
       value: state.mpvAudioDevice || 'auto',
       revision: state.outputPreferenceRevision || 0,

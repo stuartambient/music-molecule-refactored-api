@@ -44,3 +44,23 @@
 .audio-output-settings p {
   margin: 0.2rem 0;
 }
+
+.tray-popup-preference {
+  margin-top: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ui-border);
+}
+.tray-popup-preference label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.tray-popup-preference input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--ui-accent);
+}
+.tray-popup-preference p {
+  margin: 0.6rem 0 0;
+  font-size: 0.9rem;
+}

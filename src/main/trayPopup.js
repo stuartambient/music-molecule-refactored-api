@@ -21,12 +21,15 @@ export function createTrayPopup({
   timers = { setTimeout, clearTimeout }
 }) {
   let window, loading, showTimer, hideTimer;
+  let visibilityRevision = 0;
   let trayInside = false,
     popupInside = false,
     disposed = false,
     sticky = false,
     menuOpen = false,
-    hoverSuppressed = false;
+    hoverSuppressed = false,
+    keepOpen = false,
+    dismissedForMinimize = false;
   let snapshot = {
     title: '',
     artist: '',
@@ -43,6 +46,7 @@ export function createTrayPopup({
     timers.clearTimeout(hideTimer);
   };
   const hide = () => {
+    visibilityRevision++;
     clear();
     trayInside = false;
     popupInside = false;
@@ -56,7 +60,8 @@ export function createTrayPopup({
       if (window && !window.isDestroyed()) window.hide();
     }, 450);
   }
-  async function show() {
+  async function show(focus = false) {
+    const revision = visibilityRevision;
     try {
       if (disposed || !canShow()) return;
       if (!window || window.isDestroyed()) {
@@ -71,7 +76,8 @@ export function createTrayPopup({
       if (
         disposed ||
         !canShow() ||
-        (!trayInside && !popupInside && !sticky) ||
+        revision !== visibilityRevision ||
+        (!focus && !trayInside && !popupInside && !sticky) ||
         window.isDestroyed()
       )
         return;
@@ -79,7 +85,7 @@ export function createTrayPopup({
       const display = screen.getDisplayMatching(anchor);
       window.setBounds(trayPopupBounds(anchor, display.workArea), false);
       window.webContents.send('tray-playback-state', snapshot);
-      if (sticky) {
+      if (focus) {
         window.show();
         window.focus();
       } else window.showInactive();
@@ -95,12 +101,22 @@ export function createTrayPopup({
   function open() {
     if (disposed || !canShow()) return;
     clear();
-    sticky = true;
+    sticky = keepOpen;
+    dismissedForMinimize = false;
     hoverSuppressed = false;
-    void show();
+    void show(true);
+  }
+  function setKeepOpen(enabled) {
+    if (keepOpen === enabled) return;
+    keepOpen = enabled === true;
+    if (!canShow()) return;
+    sticky = keepOpen && !dismissedForMinimize;
+    if (sticky) void show();
+    else if (!trayInside && !popupInside) scheduleHide();
   }
   return {
     update(value) {
+      if (typeof value?.keepOpen === 'boolean') setKeepOpen(value.keepOpen);
       snapshot = { ...snapshot, ...value };
       if (window && !window.isDestroyed()) window.webContents.send('tray-playback-state', snapshot);
     },
@@ -113,7 +129,7 @@ export function createTrayPopup({
         return;
       }
       if (!inside) hoverSuppressed = false;
-      else if (hoverSuppressed) return;
+      else if (hoverSuppressed || (keepOpen && dismissedForMinimize)) return;
       trayInside = inside;
       timers.clearTimeout(showTimer);
       if (inside) {
@@ -131,14 +147,18 @@ export function createTrayPopup({
     open,
     canShow,
     isPinned: () => sticky,
-    setPinned(enabled) {
-      if (enabled) open();
-      else {
-        sticky = false;
-        if (!trayInside && !popupInside) scheduleHide();
+    setKeepOpen,
+    onMinimize() {
+      hide();
+      hoverSuppressed = false;
+      dismissedForMinimize = false;
+      if (keepOpen && canShow()) {
+        sticky = true;
+        void show();
       }
     },
     dismiss() {
+      dismissedForMinimize = true;
       hoverSuppressed = true;
       hide();
     },

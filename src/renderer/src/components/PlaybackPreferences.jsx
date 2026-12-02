@@ -131,6 +131,23 @@ export default function PlaybackPreferences() {
         </div>
       )}
       {status?.available && <p role="status">mpv is available.</p>}
+      <div className="tray-popup-preference">
+        <label htmlFor="tray-popup-keep-open">
+          <input
+            id="tray-popup-keep-open"
+            type="checkbox"
+            checked={state.trayPopupKeepOpen === true}
+            onChange={(event) =>
+              dispatch({ type: 'set-tray-popup-keep-open', enabled: event.target.checked })
+            }
+          />
+          Keep tray popup open when minimized
+        </label>
+        <p>
+          Show the popup automatically each time you minimize the player. Restoring the player hides
+          it. Hide popup in the tray menu dismisses it until the next minimize.
+        </p>
+      </div>
     </div>
   );
 }

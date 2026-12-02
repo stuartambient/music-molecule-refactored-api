@@ -87,6 +87,7 @@ function App() {
     console.log('track like removed', id);
     dispatch({
       type: 'update-like',
+      trackId: id,
       isLiked: 0
     });
     dispatch({
@@ -103,6 +104,7 @@ function App() {
     console.log('track liked', id);
     dispatch({
       type: 'update-like',
+      trackId: id,
       isLiked: 1
     });
     dispatch({

@@ -406,7 +406,8 @@ const trayPopup = createTrayPopup({
   getAnchor: () => {
     const bounds = appTray.getBounds();
     if (bounds?.width && bounds?.height) return bounds;
-    return { ...screen.getCursorScreenPoint(), width: 1, height: 1 };
+    const area = screen.getPrimaryDisplay().workArea;
+    return { x: area.x + area.width - 24, y: area.y + area.height, width: 20, height: 20 };
   },
   screen,
   onError: (error) => console.error('Unable to show tray playback:', error.message)
@@ -547,6 +548,7 @@ function createWindow() {
     appTray.destroy();
     app.quit();
   });
+  mainWindow.on('minimize', () => trayPopup.onMinimize());
   mainWindow.on('restore', () => trayPopup.hide());
   mainWindow.on('show', () => {
     if (!mainWindow.isMinimized()) trayPopup.hide();

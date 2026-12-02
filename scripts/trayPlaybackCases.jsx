@@ -8,8 +8,10 @@ const root = createRoot(document.createElement('div'));
 const sent = [];
 const listeners = new Map();
 const dispatched = [];
+const likes = [];
 const dispatch = (action) => dispatched.push(action);
 window.ipcApi = {
+  updateLike: async (id) => likes.push(id),
   updateTrayPlayback: (value) => sent.push(value),
   on: (channel, handler) => {
     listeners.set(channel, handler);
@@ -67,11 +69,25 @@ window.trayTests = (async () => {
   await act(async () => root.render(<Fixture state={{ ...controls, volume: 0 }} />));
   command('mute');
   assert(audio.volume === 0.4 && dispatched.at(-1).volume === 0.4, 'Unmute lost volume');
+  command('toggle-like');
+  assert(likes.at(-1) === 'a', 'Tray heart did not use catalog like operation');
+  await act(async () => root.render(<Fixture state={{ ...controls, isLiked: true }} />));
+  assert(sent.at(-1).isLiked && sent.at(-1).canLike, 'Like status not projected');
+  await act(async () =>
+    root.render(
+      <Fixture state={{ ...controls, playbackTrack: { ...base.playbackTrack, temporary: true } }} />
+    )
+  );
+  command('toggle-like');
+  assert(likes.length === 1 && !sent.at(-1).canLike, 'Temporary track could be liked');
+  await act(async () => root.render(<Fixture state={controls} />));
   command('next');
   assert(dispatched.at(-1).direction === 1, 'Next missing');
   command('stop');
   assert(dispatched.at(-1).type === 'reset', 'Stop missing');
   const count = dispatched.length;
+  listeners.get('tray-playback-command')({ operation: 'toggle-like', request: 4, trackId: 'a' });
+  assert(likes.length === 1, 'Stale heart affected a newer playback request');
   listeners.get('tray-playback-command')({ operation: 'stop', request: 4, trackId: 'a' });
   assert(dispatched.length === count, 'Stale control affected current track');
   await act(async () => root.unmount());
@@ -90,6 +106,8 @@ window.trayTests = (async () => {
     trackId: 'a',
     canPrevious: false,
     canNext: true,
+    canLike: true,
+    isLiked: false,
     theme: 'basic'
   };
   window.trayApi = {
@@ -107,6 +125,18 @@ window.trayTests = (async () => {
     button('Previous track').disabled && !button('Pause').disabled,
     'Popup availability wrong'
   );
+  await act(async () => button('Like track').click());
+  assert(popupCommands.at(-1).operation === 'toggle-like', 'Heart command missing');
+  await act(async () => popupListener({ ...popupState, isLiked: true }));
+  assert(
+    button('Unlike track').getAttribute('aria-pressed') === 'true',
+    'Heart did not reflect saved like'
+  );
+  await act(async () => button('Unlike track').click());
+  assert(popupCommands.at(-1).operation === 'toggle-like', 'Unlike command missing');
+  await act(async () => popupListener({ ...popupState, canLike: false }));
+  assert(button('Like track').disabled, 'Temporary track heart enabled');
+  await act(async () => popupListener(popupState));
   await act(async () => button('Pause').click());
   assert(
     popupCommands.at(-1).operation === 'toggle-play' && popupCommands.at(-1).request === 5,

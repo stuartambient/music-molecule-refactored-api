@@ -38,17 +38,6 @@ export function createAppTray({
               enabled: available,
               click: () => (popup ? (showing ? popup.dismiss() : popup.open()) : restore())
             },
-            ...(popup
-              ? [
-                  {
-                    label: 'Keep popup open',
-                    type: 'checkbox',
-                    checked: !!popup.isPinned?.(),
-                    enabled: available,
-                    click: (item) => popup.setPinned(item.checked)
-                  }
-                ]
-              : []),
             { type: 'separator' },
             { label: 'Quit', click: quit }
           ]);

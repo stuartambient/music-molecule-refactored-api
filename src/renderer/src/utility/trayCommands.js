@@ -11,6 +11,8 @@ export function trayCommandAction(state, command, previousVolume = 1) {
       : null;
   }
   if (!state.active || !state.playbackTrack) return null;
+  if (command.operation === 'toggle-like')
+    return state.playbackTrack.temporary ? null : { type: 'toggle-like', trackId: state.active };
   if (command.operation === 'stop') return { type: 'reset', pause: true };
   if (command.operation === 'previous' || command.operation === 'next')
     return { type: 'advance-track', direction: command.operation === 'next' ? 1 : -1 };

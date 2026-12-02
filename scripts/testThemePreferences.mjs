@@ -80,19 +80,33 @@ test('concurrent theme, playback and grid saves all persist before their callers
         savePreferences({ mainTheme: 'theme-1' }),
         savePreferences({ editorTheme: 'follow' }),
         savePreferences({ playlistGapless: true }),
+        savePreferences({ trayPopupKeepOpen: true }),
         savePreferences({ grids: { tagEdit: { columns: [{ colId: 'title', width: 240 }] } } })
       ]),
-      [true, true, true, true]
+      [true, true, true, true, true]
     );
     const saved = JSON.parse(readFileSync(file));
     assert.equal(saved.unrelated, 'preserved');
     assert.equal(saved.mainTheme, 'theme-1');
     assert.equal(saved.editorTheme, 'follow');
     assert.equal(saved.playlistGapless, true);
+    assert.equal(saved.trayPopupKeepOpen, true);
     assert.equal(saved.grids.tagEdit.columns[0].width, 240);
   } finally {
     hooks.deregister();
     unlinkSync(file);
     rmdirSync(directory);
   }
+});
+
+test('tray popup preference is a main-window boolean setting', () => {
+  for (const value of [true, false])
+    validateIpcArguments('save-preferences', [{ trayPopupKeepOpen: value }], 'main');
+  for (const value of ['true', 1, null])
+    assert.throws(() =>
+      validateIpcArguments('save-preferences', [{ trayPopupKeepOpen: value }], 'main')
+    );
+  assert.throws(() =>
+    validateIpcArguments('save-preferences', [{ trayPopupKeepOpen: true }], 'editor')
+  );
 });

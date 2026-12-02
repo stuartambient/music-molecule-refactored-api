@@ -59,7 +59,7 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 17px;
+  gap: 12px;
   margin-bottom: 10px;
 }
 .tray-popup button {
@@ -216,4 +216,8 @@ body {
   .tray-text[data-overflow='true']:focus-visible > span {
     animation: none;
   }
+}
+
+.tray-controls .tray-like[aria-pressed='true'] {
+  color: var(--ui-focus);
 }

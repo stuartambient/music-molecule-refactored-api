@@ -96,6 +96,7 @@ test('hover delay bridges tray to popup, never focuses the main player and clean
   popup.popupHover(false);
   await run(450);
   assert.equal(visible, false);
+  popup.setKeepOpen(true);
   popup.open();
   await run(0);
   assert.equal(visible, true, 'Explicit Show did not open popup');
@@ -113,6 +114,7 @@ test('hover delay bridges tray to popup, never focuses the main player and clean
   await run(200);
   assert.equal(visible, false, 'Hide immediately reopened from tray hover');
   popup.trayHover(false);
+  popup.onMinimize();
   popup.trayHover(true);
   await run(200);
   assert.equal(visible, true);
@@ -122,6 +124,7 @@ test('hover delay bridges tray to popup, never focuses the main player and clean
   popup.trayHover(true);
   await run(200);
   popup.trayHover(false);
+  popup.setKeepOpen(false);
   popupWindow.emit('blur');
   assert.equal(visible, false);
   popup.trayHover(true);
@@ -275,7 +278,7 @@ test('popup is available only while minimized and pinned display survives blur u
   await tick(0);
   assert.equal(visible, false, 'Late load reopened popup after restore');
   allowed = true;
-  popup.setPinned(true);
+  popup.setKeepOpen(true);
   await tick(0);
   assert.ok(visible && popup.isPinned());
   popup.trayHover(false);
@@ -283,7 +286,7 @@ test('popup is available only while minimized and pinned display survives blur u
   native.emit('blur');
   await tick(450);
   assert.ok(visible, 'Pinned popup disappeared on blur');
-  popup.setPinned(false);
+  popup.setKeepOpen(false);
   await tick(450);
   assert.equal(visible, false);
   popup.open();
@@ -295,5 +298,78 @@ test('popup is available only while minimized and pinned display survives blur u
   popup.open();
   await tick(0);
   assert.equal(visible, false);
+  popup.destroy();
+});
+
+test('saved keep-open policy reopens on every minimize while Hide lasts only for that minimize', async () => {
+  let minimized = false,
+    visible = false,
+    focused = 0;
+  const win = new EventEmitter();
+  Object.assign(win, {
+    isDestroyed: () => false,
+    isVisible: () => visible,
+    hide: () => {
+      visible = false;
+    },
+    destroy: () => {},
+    show: () => {
+      visible = true;
+    },
+    showInactive: () => {
+      visible = true;
+    },
+    focus: () => {
+      focused++;
+    },
+    setBounds: () => {},
+    webContents: { send: () => {} }
+  });
+  const popup = createTrayPopup({
+    canShow: () => minimized,
+    createWindow: () => win,
+    registerWindow: () => {},
+    loadWindow: async () => {},
+    getAnchor: () => ({ x: 700, y: 600, width: 20, height: 20 }),
+    screen: { getDisplayMatching: () => ({ workArea: { x: 0, y: 0, width: 800, height: 600 } }) }
+  });
+  const settle = async () => {
+    await Promise.resolve();
+    await Promise.resolve();
+  };
+  popup.update({ keepOpen: true });
+  assert.equal(visible, false);
+  minimized = true;
+  popup.onMinimize();
+  await settle();
+  assert.ok(visible && popup.isPinned());
+  assert.equal(focused, 0, 'Auto-open stole focus');
+  minimized = false;
+  popup.hide();
+  assert.equal(visible, false);
+  minimized = true;
+  popup.onMinimize();
+  await settle();
+  assert.equal(visible, true, 'Saved preference was lost after restore');
+  popup.dismiss();
+  popup.update({ keepOpen: true, title: 'Next track' });
+  popup.trayHover(false);
+  popup.trayHover(true);
+  await settle();
+  assert.equal(visible, false, 'Current minimize Hide was overridden');
+  minimized = false;
+  popup.hide();
+  minimized = true;
+  popup.onMinimize();
+  await settle();
+  assert.equal(visible, true, 'Hide incorrectly erased saved preference');
+  popup.update({ keepOpen: false });
+  popup.hide();
+  minimized = false;
+  popup.hide();
+  minimized = true;
+  popup.onMinimize();
+  await settle();
+  assert.equal(visible, false, 'Disabled auto-open still opened popup');
   popup.destroy();
 });

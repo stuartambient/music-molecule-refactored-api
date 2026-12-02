@@ -22,6 +22,9 @@ export default function useTrayPlayback(state, dispatch) {
     !!getAdjacentTrack(queueState, 1) ||
     (!!state.active && state.activeList === 'tracklistActive' && !!state.tracksHasMore);
   const theme = state.mainTheme || 'basic';
+  const keepOpen = state.trayPopupKeepOpen === true;
+  const canLike = !!state.active && !!state.playbackTrack && !state.playbackTrack.temporary;
+  const isLiked = canLike && !!state.isLiked;
   useEffect(() => {
     window.ipcApi.updateTrayPlayback?.({
       title,
@@ -32,14 +35,44 @@ export default function useTrayPlayback(state, dispatch) {
       volume,
       canPrevious,
       canNext,
-      theme
+      theme,
+      keepOpen,
+      canLike,
+      isLiked
     });
-  }, [title, artist, status, request, trackId, volume, canPrevious, canNext, theme]);
+  }, [
+    title,
+    artist,
+    status,
+    request,
+    trackId,
+    volume,
+    canPrevious,
+    canNext,
+    theme,
+    keepOpen,
+    canLike,
+    isLiked
+  ]);
   useEffect(() => {
     if (!dispatch || !window.ipcApi.on) return;
     return window.ipcApi.on('tray-playback-command', (command) => {
       const action = trayCommandAction(current.current, command, previousVolume.current);
       if (!action) return;
+      if (action.type === 'toggle-like') {
+        void window.ipcApi
+          .updateLike(action.trackId)
+          .catch(() =>
+            dispatch({
+              type: 'music-notice',
+              notice: {
+                title: 'Like track',
+                message: 'Could not update this track’s like. Please try again.'
+              }
+            })
+          );
+        return;
+      }
       if (action.type === 'set-volume' && current.current.audioRef?.current)
         current.current.audioRef.current.volume = action.volume;
       dispatch(action);
