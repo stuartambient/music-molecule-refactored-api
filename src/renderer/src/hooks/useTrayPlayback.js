@@ -1,0 +1,48 @@
+import { useEffect, useRef } from 'react';
+import { trayPlayback } from '../../../shared/trayPlayback.js';
+import { getAdjacentTrack } from '../utility/playbackState.js';
+import { trayCommandAction } from '../utility/trayCommands.js';
+
+export default function useTrayPlayback(state, dispatch) {
+  const current = useRef(state);
+  current.current = state;
+  const previousVolume = useRef(1);
+  if (state.volume > 0) previousVolume.current = state.volume;
+  const { title, artist, status } = trayPlayback(state);
+  const request = state.playbackRequest || 0;
+  const trackId = state.active || '';
+  const volume = Number.isFinite(state.volume) ? state.volume : 1;
+  const queueState = {
+    ...state,
+    tracks: state.tracks || [],
+    playlistTracks: state.playlistTracks || []
+  };
+  const canPrevious = !!getAdjacentTrack(queueState, -1);
+  const canNext =
+    !!getAdjacentTrack(queueState, 1) ||
+    (!!state.active && state.activeList === 'tracklistActive' && !!state.tracksHasMore);
+  const theme = state.mainTheme || 'basic';
+  useEffect(() => {
+    window.ipcApi.updateTrayPlayback?.({
+      title,
+      artist,
+      status,
+      request,
+      trackId,
+      volume,
+      canPrevious,
+      canNext,
+      theme
+    });
+  }, [title, artist, status, request, trackId, volume, canPrevious, canNext, theme]);
+  useEffect(() => {
+    if (!dispatch || !window.ipcApi.on) return;
+    return window.ipcApi.on('tray-playback-command', (command) => {
+      const action = trayCommandAction(current.current, command, previousVolume.current);
+      if (!action) return;
+      if (action.type === 'set-volume' && current.current.audioRef?.current)
+        current.current.audioRef.current.volume = action.volume;
+      dispatch(action);
+    });
+  }, [dispatch]);
+}

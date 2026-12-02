@@ -62,10 +62,18 @@ export const ipcContracts = {
       'get-preferences',
       'save-preferences'
     ],
-    ['window-action', 'screen-mode', 'clear-table', 'show-context-menu', 'open-album-folder'],
+    [
+      'window-action',
+      'screen-mode',
+      'clear-table',
+      'show-context-menu',
+      'open-album-folder',
+      'update-tray-playback'
+    ],
     [
       'playlist-load-progress',
       'mpv-state',
+      'tray-playback-command',
       'mpv-audio-devices-changed',
       'mpv-output-notice',
       'album-menu',
@@ -82,6 +90,11 @@ export const ipcContracts = {
       'updated-tags',
       'window-closed'
     ]
+  ),
+  tray: contract(
+    ['get-tray-playback'],
+    ['tray-playback-command', 'tray-popup-hover'],
+    ['tray-playback-state']
   ),
   recovery: contract(
     ['db-check', 'db-repair', 'db-restore'],

@@ -22,7 +22,7 @@ const previousUrl = process.env.ELECTRON_RENDERER_URL;
 
 test('renderer loading and authorization share the same entry locations', async (suite) => {
   try {
-    for (const entry of ['index', 'splash', 'metadataEditing', 'coverSearchAlt']) {
+    for (const entry of ['index', 'splash', 'metadataEditing', 'coverSearchAlt', 'trayPopup']) {
       await suite.test(`packaged ${entry} ignores a leftover development URL`, async () => {
         toolkit.dev = false;
         process.env.ELECTRON_RENDERER_URL = 'http://localhost:5173/';
@@ -89,7 +89,7 @@ test('renderer loading and authorization share the same entry locations', async 
         platform: 'node',
         format: 'esm',
         packages: 'external',
-        external: ['*?nodeWorker'],
+        external: ['*?nodeWorker', '*?asset'],
         metafile: true,
         logLevel: 'silent'
       });

@@ -31,7 +31,7 @@ const __dirname = dirname(__filename);
 // Sandboxed preloads cannot require local shared chunks. Keep each entry's imports separate.
 function isolatedPreloadImports() {
   const entries = new Set(
-    ['index', 'metadataEditing', 'coverSearchAlt'].map((name) =>
+    ['index', 'metadataEditing', 'coverSearchAlt', 'trayPopup'].map((name) =>
       resolve(__dirname, `src/preload/${name}.js`).replaceAll('\\', '/')
     )
   );
@@ -81,6 +81,7 @@ export default defineConfig({
       rollupOptions: {
         input: {
           index: resolve(__dirname, 'src/preload/index.js'),
+          trayPopup: resolve(__dirname, 'src/preload/trayPopup.js'),
           metadataEditing: resolve(__dirname, 'src/preload/metadataEditing.js'),
           coverSearchAlt: resolve(__dirname, 'src/preload/coverSearchAlt.js')
         },
@@ -99,6 +100,7 @@ export default defineConfig({
       rollupOptions: {
         input: {
           main: resolve(__dirname, 'src/renderer/index.html'),
+          trayPopup: resolve(__dirname, 'src/renderer/trayPopup.html'),
           metadataEditing: resolve(__dirname, 'src/renderer/metadataEditing.html'),
           splash: resolve(__dirname, 'src/renderer/splash.html'),
           coverSearchAlt: resolve(__dirname, 'src/renderer/coverSearchAlt.html')

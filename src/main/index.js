@@ -6,7 +6,10 @@ import {
   /* Notification, */
   Menu,
   dialog,
-  protocol
+  protocol,
+  Tray,
+  nativeImage,
+  screen
 } from 'electron';
 import * as path from 'path';
 import crypto from 'node:crypto';
@@ -21,6 +24,9 @@ import { createDroppedMusic } from './droppedMusic.js';
 import { MpvService } from './mpvService.js';
 import { mpvExecutable, mpvRuntimeStatus } from './mpvRuntime.js';
 import { createWindowManager } from './windowManager.js';
+import { createAppTray } from './appTray.js';
+import { createTrayPopup } from './trayPopup.js';
+import trayIcon from './assets/tray.png?asset';
 import { loadWindowRenderer } from './rendererLocation.js';
 import { normalizeMainTheme, normalizeEditorTheme } from '../shared/themePreferences.js';
 import mime from 'mime-types';
@@ -103,6 +109,7 @@ app.on('before-quit', (event) => {
   if (closingMpv) return;
   closingMpv = true;
   scanSchedule.close();
+  appTray.destroy();
   event.preventDefault();
   void mpvService.close().finally(() => app.quit());
 });
@@ -366,6 +373,64 @@ const {
   getThemePreferences: () => ({ theme, mainTheme, editorTheme })
 });
 const windowPresentation = createWindowPresentation(() => mainWindow);
+const trayPopup = createTrayPopup({
+  canShow: () => !!mainWindow && !mainWindow.isDestroyed() && mainWindow.isMinimized(),
+  createWindow: () =>
+    new BrowserWindow({
+      width: 352,
+      height: 220,
+      frame: false,
+      show: false,
+      resizable: false,
+      maximizable: false,
+      minimizable: false,
+      skipTaskbar: true,
+      alwaysOnTop: true,
+      backgroundColor: '#101418',
+      autoHideMenuBar: true,
+      webPreferences: {
+        preload: path.join(__dirname, '../preload/trayPopup.js'),
+        sandbox: true,
+        contextIsolation: true,
+        nodeIntegration: false,
+        webSecurity: true,
+        backgroundThrottling: false
+      }
+    }),
+  loadWindow: (window) => loadWindowRenderer(window, 'trayPopup'),
+  registerWindow: (window) => {
+    window.setAlwaysOnTop(true, process.platform === 'win32' ? 'pop-up-menu' : 'floating');
+    registerWindowAccess(window, 'tray', rendererEntryUrl('trayPopup'));
+    window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  },
+  getAnchor: () => {
+    const bounds = appTray.getBounds();
+    if (bounds?.width && bounds?.height) return bounds;
+    return { ...screen.getCursorScreenPoint(), width: 1, height: 1 };
+  },
+  screen,
+  onError: (error) => console.error('Unable to show tray playback:', error.message)
+});
+const appTray = createAppTray({
+  createTray: () =>
+    new Tray(nativeImage.createFromPath(trayIcon).resize({ width: 20, height: 20 })),
+  getWindow: () => mainWindow,
+  popup: trayPopup,
+  platform: process.platform,
+  createMenu: (items) => Menu.buildFromTemplate(items),
+  quit: () => app.quit(),
+  name: paths.testProfile ? 'Music Molecule — TEST PROFILE' : 'Music Molecule',
+  onError: (error) => console.error('Unable to create tray icon:', error.message)
+});
+guardedIpc.on('update-tray-playback', (_event, snapshot) => appTray.update(snapshot));
+guardedIpc.handle('get-tray-playback', () => trayPopup.getSnapshot());
+guardedIpc.on('tray-popup-hover', (event, inside) => {
+  if (trayPopup.owns(event.sender)) trayPopup.popupHover(inside);
+});
+guardedIpc.on('tray-playback-command', (event, command) => {
+  if (trayPopup.owns(event.sender) && mainWindow && !mainWindow.isDestroyed())
+    mainWindow.webContents.send('tray-playback-command', command);
+});
 let recWindow;
 let startupWindow;
 
@@ -469,12 +534,24 @@ function createWindow() {
   showWhenReady(mainWindow);
   // The independent editor and cover-search windows belong to this app session.
   mainWindow.webContents.on('did-start-navigation', (_event, _url, inPlace, mainFrame) => {
-    if (mainFrame && !inPlace) void mpvService.stop(mpvService.session?.sessionId);
+    if (mainFrame && !inPlace) {
+      appTray.update(null);
+      void mpvService.stop(mpvService.session?.sessionId);
+    }
   });
   mainWindow.webContents.on('render-process-gone', () => {
+    appTray.update(null);
     void mpvService.stop(mpvService.session?.sessionId);
   });
-  mainWindow.once('closed', () => app.quit());
+  mainWindow.once('closed', () => {
+    appTray.destroy();
+    app.quit();
+  });
+  mainWindow.on('restore', () => trayPopup.hide());
+  mainWindow.on('show', () => {
+    if (!mainWindow.isMinimized()) trayPopup.hide();
+  });
+  appTray.start();
 
   mainWindow.webContents.setWindowOpenHandler((details) => {
     shell.openExternal(details.url);

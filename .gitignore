@@ -36,3 +36,10 @@ ProfilingData
 # Isolated packaged test output
 /dist-test/
 /out-test/
+
+# Tray artwork emitted into both development and packaged main-process bundles.
+!/src/main/assets/
+/src/main/assets/*
+!/src/main/assets/tray.png
+
+!/src/main/assets/tray.svg

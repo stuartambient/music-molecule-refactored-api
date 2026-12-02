@@ -279,6 +279,41 @@ Object.assign(validators, {
             : false)
   ),
   'mpv-stop': argsOf(id),
+  'update-tray-playback': argsOf(
+    (value) =>
+      keys(value, [
+        'title',
+        'artist',
+        'status',
+        'request',
+        'trackId',
+        'volume',
+        'canPrevious',
+        'canNext',
+        'theme'
+      ]) &&
+      text(value.title, 8192) &&
+      text(value.artist, 8192) &&
+      oneOf('idle', 'playing', 'paused', 'finished', 'error')(value.status) &&
+      optional(page)(value.request) &&
+      optional((v) => text(v, 256))(value.trackId) &&
+      optional((v) => Number.isFinite(v) && v >= 0 && v <= 1)(value.volume) &&
+      optional(bool)(value.canPrevious) &&
+      optional(bool)(value.canNext) &&
+      optional((v) => text(v, 32))(value.theme)
+  ),
+  'get-tray-playback': noArgs,
+  'tray-popup-hover': argsOf(bool),
+  'tray-playback-command': argsOf(
+    (value) =>
+      keys(value, ['operation', 'request', 'trackId', 'value']) &&
+      page(value.request) &&
+      text(value.trackId, 256) &&
+      (value.operation === 'volume'
+        ? Number.isFinite(value.value) && value.value >= 0 && value.value <= 1
+        : oneOf('toggle-play', 'stop', 'previous', 'next', 'mute')(value.operation) &&
+          value.value === undefined)
+  ),
   'window-action': argsOf(oneOf('close', 'minimize', 'maximize')),
   'screen-mode': argsOf(oneOf('default', 'player', 'player-library', 'mini', 'mini-expanded')),
   'artwork-view': argsOf(bool),

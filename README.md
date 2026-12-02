@@ -289,3 +289,28 @@ Automated package smoke checks may set `MUSIC_MOLECULE_TEST_DATA_DIR` to an abso
 disposable directory. This override is honored only with the test profile enabled;
 normal runtime data paths ignore it. Ordinary test launches continue to use
 `%LOCALAPPDATA%/Music Molecule Test/`.
+
+
+## Tray playback popup
+
+Music Molecule keeps its own molecule icon near the system clock while running.
+On Windows, the popup is available only while the main window is minimized.
+Hover over the icon briefly to open a compact player showing the current artist and
+track, Previous, Stop, Play/Pause, Next, mute, and volume. The popup stays open
+while the pointer is over it or while a volume drag is in progress. It follows
+the main app theme and does not take focus when appearing.
+
+The controls use the main player's existing playback engine and queue. Mute
+remembers the last nonzero volume. Previous and Next move between tracks;
+Stop has the same behavior as the full player's Stop control.
+
+Click the tray icon to open and focus the compact popup. This dismisses the
+Windows hidden-icons panel without restoring the full player. Right-click
+for Show popup or Hide popup, depending on its visibility, and Quit.
+The full player remains available from its taskbar button. Keep popup open
+in the tray menu pins the popup until Hide popup or restoring the player.
+Restoring the player hides the popup and clears its pin. The minus button still
+minimizes to the taskbar, and closing the main window still quits the app. No tray preference is needed. Windows may put
+the icon behind the tray's hidden-icons chevron. Native Linux tray behavior
+remains part of the deferred Linux trial; Electron does not expose the same
+tray-hover events there.
