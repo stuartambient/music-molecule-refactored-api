@@ -1,10 +1,14 @@
 import { useRef, useState, useEffect } from 'react';
 import { AudioContext } from './audioContext';
+import { PlaybackAudio } from '../../utility/playbackAudio.js';
+import { EditorMpvPlayback } from '../../utility/editorMpvPlayback.js';
 import { streamingUrl } from '../../../../shared/streamingUrl.js';
 
 export const AudioProvider = ({ children }) => {
   const audioRef = useRef(null);
-  if (!audioRef.current) audioRef.current = new Audio();
+  if (!audioRef.current) audioRef.current = new PlaybackAudio(new Audio());
+  const preview = useRef(null);
+  const selecting = useRef(false);
   const selected = useRef(null);
   const request = useRef(0);
   const mounted = useRef(true);
@@ -16,12 +20,16 @@ export const AudioProvider = ({ children }) => {
   const [error, setError] = useState('');
   const [volume, setVolume] = useState(1);
 
-  const reportError = () => {
+  const reportError = (failure) => {
     failed.current = true;
     setIsPlaying(false);
     setDuration(0);
     setElapsed(0);
-    setError('This track could not be previewed. Check that the file is available and supported.');
+    setError(
+      failure?.message
+        ? `Preview failed: ${failure.message}`
+        : 'This track could not be previewed. Check that the file is available and supported.'
+    );
   };
   const start = () => {
     const token = ++request.current;
@@ -34,19 +42,42 @@ export const AudioProvider = ({ children }) => {
       if (mounted.current && token === request.current) reportError();
     }
   };
-  const playTrack = (track) => {
+  const playTrack = async (track) => {
     const audio = audioRef.current;
+    if (selected.current === track && selecting.current) {
+      stopTrack();
+      return;
+    }
     if (selected.current !== track || failed.current) {
-      request.current++;
+      const token = ++request.current;
+      selecting.current = true;
       audio.pause();
+      preview.current?.dispose();
+      preview.current = null;
+      audio.useTransport(null);
+      audio.removeAttribute('src');
+      audio.load();
       selected.current = track;
       failed.current = false;
       setCurrentTrack(track);
       setElapsed(0);
       setDuration(0);
       setError('');
-      audio.src = streamingUrl(track);
-      start();
+      try {
+        const preferences = (await window.tagEditApi?.getPreferences?.()) || {};
+        if (!mounted.current || token !== request.current) return;
+        selecting.current = false;
+        if (preferences.playbackBackend === 'mpv') {
+          preview.current = new EditorMpvPlayback(track, audio.volume, window.tagEditApi);
+          audio.useTransport(preview.current);
+        } else audio.src = streamingUrl(track);
+        start();
+      } catch (error) {
+        if (mounted.current && token === request.current) {
+          selecting.current = false;
+          reportError(error);
+        }
+      }
     } else if (audio.paused || audio.ended) {
       if (audio.ended) {
         audio.currentTime = 0;
@@ -65,8 +96,12 @@ export const AudioProvider = ({ children }) => {
     const audio = audioRef.current;
     request.current++;
     selected.current = null;
+    selecting.current = false;
     failed.current = false;
     audio.pause();
+    preview.current?.dispose();
+    preview.current = null;
+    audio.useTransport(null);
     audio.removeAttribute('src');
     audio.load();
     setCurrentTrack(null);
@@ -102,6 +137,7 @@ export const AudioProvider = ({ children }) => {
   useEffect(() => {
     mounted.current = true;
     const audio = audioRef.current;
+    audio.useTransport(null);
     const syncTiming = () => {
       setDuration(Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0);
       setElapsed(Number.isFinite(audio.currentTime) ? Math.max(0, audio.currentTime) : 0);
@@ -117,7 +153,7 @@ export const AudioProvider = ({ children }) => {
       }
     };
     const onError = () => {
-      if (selected.current && audio.error) reportError();
+      if (selected.current && audio.error) reportError(audio.error);
     };
     const onVolume = () => setVolume(audio.volume);
     const listeners = {
@@ -142,9 +178,16 @@ export const AudioProvider = ({ children }) => {
       window.removeEventListener('resetAudio', reset);
       for (const [event, listener] of Object.entries(listeners))
         audio.removeEventListener(event, listener);
-      audio.pause();
-      audio.removeAttribute('src');
-      audio.load();
+      // Invalidate the latest asynchronous selection, including StrictMode cleanup.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      request.current++;
+      preview.current?.dispose();
+      preview.current = null;
+      audio.useTransport(null);
+      audio.dispose();
+      audio.nativeAudio.pause();
+      audio.nativeAudio.removeAttribute('src');
+      audio.nativeAudio.load();
     };
   }, []);
 

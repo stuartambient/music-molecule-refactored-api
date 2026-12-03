@@ -19,6 +19,8 @@ export class PlaybackAudio extends EventTarget {
     this.transport = target;
     target.volume = volume;
     for (const name of [
+      'play',
+      'pause',
       'timeupdate',
       'loadedmetadata',
       'durationchange',
@@ -34,6 +36,14 @@ export class PlaybackAudio extends EventTarget {
       target.addEventListener(name, listener);
     }
     this.dispatchEvent(new Event('emptied'));
+  }
+
+  dispose() {
+    this.transport?.pause();
+    for (const [name, listener] of this.forwarders)
+      this.transport?.removeEventListener(name, listener);
+    this.forwarders.clear();
+    this.transport = null;
   }
 
   get currentTime() {

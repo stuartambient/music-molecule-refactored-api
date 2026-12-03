@@ -116,7 +116,12 @@ do not run these just to verify setup or while preserving existing build artifac
 ## Playback and mpv setup
 
 The built-in player uses Electron/Chromium and needs no separate mpv download.
-The tag editor's audio preview also uses built-in playback.
+The tag editor's audio preview follows the saved playback engine when a new track
+is selected. With mpv enabled in Settings → Playback, previews use a separate mpv
+process and the saved audio output, including for ALAC/M4A and other mpv formats.
+Pause, seeking, volume, replay, and Stop remain available. A preview plays one
+track at a time; resetting or closing the editor releases its preview session.
+The main player's queue and playback are independent.
 
 For **Windows x64 mpv playback**, install the pinned runtime in this checkout:
 
@@ -251,8 +256,9 @@ choice is **System default**. Available devices use mpv's descriptions; **Refres
 outputs** checks for connected devices again. Choosing an output saves its device
 ID independently of the playback engine, and restores it on later launches.
 Changing it during mpv playback preserves the track, position, and play/pause state.
-This first selector applies to mpv; built-in playback and tag-editor previews use
-their existing output routing. Exclusive mode is not enabled by this feature.
+The selector applies to the main mpv player and newly loaded mpv tag-editor
+previews. Built-in playback uses its existing output routing. Exclusive mode
+is not enabled by this feature.
 
 If a saved device is missing when playback starts, mpv uses System default and
 shows a notice while retaining the saved choice. Device-removal notifications from

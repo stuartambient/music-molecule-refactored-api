@@ -22,6 +22,7 @@ import { pruneBackups } from './utility/utils.js';
 import { paths } from './paths.js';
 import { createDroppedMusic } from './droppedMusic.js';
 import { MpvService } from './mpvService.js';
+import { createEditorPreviews } from './editorPreview.js';
 import { mpvExecutable, mpvRuntimeStatus } from './mpvRuntime.js';
 import { createWindowManager } from './windowManager.js';
 import { createAppTray } from './appTray.js';
@@ -101,6 +102,20 @@ import {
 configureIpcCatalog(getDB);
 const mpvPath = mpvExecutable({ development: is.dev, resources: process.resourcesPath });
 const mpvService = new MpvService({ executable: mpvPath });
+const editorPreviews = createEditorPreviews({
+  createService: () => new MpvService({ executable: mpvPath }),
+  getCatalog: getDB,
+  getPreferences: getPreferencesSync
+});
+guardedIpc.handle('editor-preview-load', (event, config) =>
+  editorPreviews.load(event.sender, config)
+);
+guardedIpc.handle('editor-preview-control', (event, command) =>
+  editorPreviews.control(event.sender, command)
+);
+guardedIpc.handle('editor-preview-stop', (event, sessionId) =>
+  editorPreviews.stop(event.sender, sessionId)
+);
 mpvService.on('state', (snapshot) => {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('mpv-state', snapshot);
 });
@@ -111,7 +126,7 @@ app.on('before-quit', (event) => {
   scanSchedule.close();
   appTray.destroy();
   event.preventDefault();
-  void mpvService.close().finally(() => app.quit());
+  void Promise.all([mpvService.close(), editorPreviews.close()]).finally(() => app.quit());
 });
 const droppedMusic = createDroppedMusic({ getCatalog: getDB });
 

@@ -1,5 +1,5 @@
 /* global window, document, Event, HTMLInputElement, EventTarget */
-import { act } from 'react';
+import { act, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AudioProvider } from '../src/renderer/src/components/table/AudioProvider.jsx';
 import { useAudio } from '../src/renderer/src/components/table/audioContext.js';
@@ -79,21 +79,23 @@ function Probe() {
 export function PreviewFixture() {
   return (
     <EditorThemeContext.Provider value={{ theme: 'dark' }}>
-      <AudioProvider>
-        <Probe />
-        <h2>Tag editor · Audio preview</h2>
-        <div style={{ height: 36, background: 'var(--ui-raised)', margin: '18px 0' }}>
-          <TableAudioControls />
-        </div>
-        <div className="preview-fixture-rows">
-          {tracks.map((track) => (
-            <div key={track}>
-              <PlayButtonRenderer node={{ data: { audiotrack: track } }} />{' '}
-              <span>{track.split('/').at(-1)}</span>
-            </div>
-          ))}
-        </div>
-      </AudioProvider>
+      <StrictMode>
+        <AudioProvider>
+          <Probe />
+          <h2>Tag editor · Audio preview</h2>
+          <div style={{ height: 36, background: 'var(--ui-raised)', margin: '18px 0' }}>
+            <TableAudioControls />
+          </div>
+          <div className="preview-fixture-rows">
+            {tracks.map((track) => (
+              <div key={track}>
+                <PlayButtonRenderer node={{ data: { audiotrack: track } }} />{' '}
+                <span>{track.split('/').at(-1)}</span>
+              </div>
+            ))}
+          </div>
+        </AudioProvider>
+      </StrictMode>
     </EditorThemeContext.Provider>
   );
 }
@@ -226,6 +228,123 @@ window.previewTests = (async () => {
     'Unmount left listeners or audio active'
   );
   results.push('PASS editor reset and unmount release audio and listeners');
+  const previewListeners = new Set(),
+    loads = [],
+    commands = [],
+    stops = [];
+  window.tagEditApi = {
+    getPreferences: async () => ({ playbackBackend: 'mpv' }),
+    on: (name, handler) => {
+      assert(name === 'editor-preview-state', 'Incorrect preview event');
+      previewListeners.add(handler);
+      return () => previewListeners.delete(handler);
+    },
+    editorPreviewLoad: async (config) => {
+      loads.push(config);
+      return { ok: true };
+    },
+    editorPreviewControl: async (command) => {
+      commands.push(command);
+      return { ok: true };
+    },
+    editorPreviewStop: async (id) => {
+      stops.push(id);
+      return { ok: true };
+    }
+  };
+  await act(async () => root.render(<PreviewFixture />));
+  await click(button('Play track preview'));
+  assert(
+    loads.length === 1 && loads[0].path === tracks[0] && !fake.src,
+    'mpv preview used native audio or wrong track: ' +
+      JSON.stringify({ loads, error: context.error, src: fake.src })
+  );
+  const snapshot = {
+    sessionId: loads[0].sessionId,
+    trackId: 'editor-preview',
+    index: 0,
+    position: 12,
+    duration: 240,
+    ready: true,
+    paused: false,
+    volume: 1,
+    ended: false
+  };
+  const publish = async (value) =>
+    act(async () => {
+      for (const receive of previewListeners) receive(value);
+    });
+  await publish(snapshot);
+  assert(
+    context.isPlaying && context.duration === 240 && context.elapsed === 12,
+    'mpv preview timing missing'
+  );
+  await click(button('Pause preview'));
+  assert(
+    commands.at(-1).operation === 'pause' && commands.at(-1).value === true && !context.isPlaying,
+    'mpv pause missing'
+  );
+  await change(document.querySelector('[aria-label="Preview position"]'), 40);
+  assert(
+    commands.some((c) => c.operation === 'seek' && c.value === 40),
+    'mpv seek missing'
+  );
+  await change(document.querySelector('[aria-label="Preview volume"]'), 0.35);
+  assert(
+    commands.at(-1).operation === 'volume' && commands.at(-1).value === 0.35,
+    'mpv volume missing'
+  );
+  await click(button('Play preview'));
+  await publish({ ...snapshot, type: 'ended', position: 240, paused: true, ended: true });
+  assert(!context.isPlaying && context.elapsed === 240, 'mpv completion missing');
+  await click(button('Play preview'));
+  assert(
+    commands.some((c) => c.operation === 'seek' && c.value === 0),
+    'mpv replay did not seek to start'
+  );
+  await click([...document.querySelectorAll('button[aria-label="Play track preview"]')].at(-1));
+  assert(
+    loads.length === 2 && stops.includes(snapshot.sessionId) && previewListeners.size === 1,
+    'Changing mpv track leaked a session'
+  );
+  await publish({ ...snapshot, error: { message: 'stale' } });
+  assert(!context.error && context.currentTrack === tracks[1], 'Stale mpv state changed selection');
+  await publish({
+    ...snapshot,
+    sessionId: loads.at(-1).sessionId,
+    error: { message: 'Decode failed' }
+  });
+  assert(context.error.includes('Decode failed') && !context.isPlaying, 'mpv failure was hidden');
+  await click(button('Play preview'));
+  assert(loads.length === 3 && !context.error, 'mpv retry failed');
+  await act(async () => window.dispatchEvent(new Event('resetAudio')));
+  assert(!context.currentTrack && previewListeners.size === 0, 'mpv reset leaked playback');
+  await click(button('Play track preview'));
+  await act(async () => root.render(null));
+  assert(
+    previewListeners.size === 0 && stops.includes(loads.at(-1).sessionId),
+    'mpv unmount leaked playback'
+  );
+  let resolvePreferences;
+  window.tagEditApi.getPreferences = () =>
+    new Promise((resolve) => {
+      resolvePreferences = resolve;
+    });
+  await act(async () => root.render(<PreviewFixture />));
+  await click(button('Play track preview'));
+  await click(button('Stop preview'));
+  const loadCount = loads.length;
+  await act(async () => resolvePreferences({ playbackBackend: 'mpv' }));
+  assert(
+    loads.length === loadCount && !context.currentTrack,
+    'Late settings restarted a stopped preview'
+  );
+  await act(async () => root.render(null));
+  window.tagEditApi = undefined;
+  results.push(
+    'PASS mpv preview selection, controls, completion, retry, stale settings and session cleanup'
+  );
+
   await act(async () => {
     root.render(<PreviewFixture />);
   });

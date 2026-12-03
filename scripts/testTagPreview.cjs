@@ -65,7 +65,9 @@ if (!process.versions.electron) {
         jsx: 'automatic',
         loader: { '.css': 'empty', '.jpg': 'dataurl' }
       });
-      await win.loadURL('about:blank');
+      const fixtureHtml = path.join(process.env.PREVIEW_TEST_ROOT, 'fixture.html');
+      fs.writeFileSync(fixtureHtml, '<!doctype html><html><body></body></html>');
+      await win.loadFile(fixtureHtml);
       const css =
         theme.outputFiles[0].text +
         result.outputFiles.find((file) => file.path.endsWith('.css')).text +

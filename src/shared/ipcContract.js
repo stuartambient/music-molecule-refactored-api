@@ -105,6 +105,9 @@ export const ipcContracts = {
     [
       'get-preferences-sync',
       'get-preferences',
+      'editor-preview-load',
+      'editor-preview-control',
+      'editor-preview-stop',
       'get-pending-tag-saves',
       'save-preferences',
       'show-child',
@@ -116,6 +119,7 @@ export const ipcContracts = {
     ],
     ['child-ready', 'tag-data-loaded', 'show-context-menu'],
     [
+      'editor-preview-state',
       'context-menu-command',
       'for-submit-form',
       'theme-preferences-updated',

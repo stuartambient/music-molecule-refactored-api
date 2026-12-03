@@ -288,6 +288,17 @@ Object.assign(validators, {
             : false)
   ),
   'mpv-stop': argsOf(id),
+  'editor-preview-load': argsOf(
+    (value) =>
+      keys(value, ['sessionId', 'path', 'volume']) &&
+      id(value.sessionId) &&
+      location(value.path) &&
+      Number.isFinite(value.volume) &&
+      value.volume >= 0 &&
+      value.volume <= 1
+  ),
+  'editor-preview-control': (args) => validators['mpv-control'](args),
+  'editor-preview-stop': argsOf(id),
   'update-tray-playback': argsOf(
     (value) =>
       keys(value, [
