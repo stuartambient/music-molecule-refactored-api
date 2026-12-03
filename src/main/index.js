@@ -23,6 +23,7 @@ import { paths } from './paths.js';
 import { createDroppedMusic } from './droppedMusic.js';
 import { MpvService } from './mpvService.js';
 import { createEditorPreviews } from './editorPreview.js';
+import { singleTrackEditReason } from '../shared/singleTrackFields.js';
 import { mpvExecutable, mpvRuntimeStatus } from './mpvRuntime.js';
 import { createWindowManager } from './windowManager.js';
 import { createAppTray } from './appTray.js';
@@ -31,7 +32,7 @@ import trayIcon from './assets/tray.png?asset';
 import { loadWindowRenderer } from './rendererLocation.js';
 import { normalizeMainTheme, normalizeEditorTheme } from '../shared/themePreferences.js';
 import mime from 'mime-types';
-import { getTrackCover } from './trackCover.js';
+import { getTrackCover, getEmbeddedTrackArtwork } from './trackCover.js';
 import { createStreamingHandler } from './streamingProtocol.js';
 import { localFilePath } from './localFilePath.js';
 import { trackCoverParents } from './catalogPaths.js';
@@ -385,7 +386,19 @@ const {
   broadcastThemePreferences
 } = createWindowManager({
   getMainWindow: () => mainWindow,
-  getThemePreferences: () => ({ theme, mainTheme, editorTheme })
+  getThemePreferences: () => ({ theme, mainTheme, editorTheme }),
+  confirmClose: (window) =>
+    dialog.showMessageBoxSync(window, {
+      type: 'question',
+      title: 'Close track editor?',
+      message: 'This track has unsaved changes or a save is still running.',
+      detail:
+        'Closing discards unsaved form changes. A save already submitted may still finish; unfinished saves remain available in Tags.',
+      buttons: ['Keep editing', 'Close anyway'],
+      defaultId: 0,
+      cancelId: 0,
+      noLink: true
+    }) === 1
 });
 const windowPresentation = createWindowPresentation(() => mainWindow);
 const trayPopup = createTrayPopup({
@@ -850,6 +863,17 @@ guardedIpc.handle('prepare-music-tracks', async (_event, request) => {
 const getRoot = (currentDir) => trackCoverParents(currentDir, getRoots());
 
 guardedIpc.handle('get-cover', (_event, track) => getTrackCover(track, { getRoot, searchCover }));
+guardedIpc.handle('get-tag-artwork', async (_event, id, image) => {
+  const track = getDB().prepare('SELECT audiotrack FROM "audio-tracks" WHERE track_id = ?').get(id);
+  if (!track) throw new Error('This track is no longer in the catalog.');
+  if (image) {
+    const info = await fs.promises.stat(image);
+    if (!info.isFile() || info.size > 20 * 1024 * 1024)
+      throw new Error('Choose an artwork file smaller than 20 MB.');
+    return fs.promises.readFile(image);
+  }
+  return getEmbeddedTrackArtwork(track.audiotrack);
+});
 
 guardedIpc.on('screen-mode', (event, ...args) => {
   if (event.sender === mainWindow?.webContents) windowPresentation.setMode(args[0]);
@@ -1160,9 +1184,11 @@ guardedIpc.handle('get-shuffled-tracks', async (_, args) => {
 
 const tagSaveQueue = createTagSaveQueue({
   createWorker: createUpdateTagsWorker,
-  onChange: () => {
-    if (mainWindow && !mainWindow.isDestroyed())
+  onChange: (result) => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('catalog-tracks-updated', result.res.files);
       mainWindow.webContents.send('updated-tags', 'updated-tags');
+    }
   }
 });
 const queueTagSave = (event, data, mode = 'save') =>
@@ -1175,7 +1201,17 @@ const queueTagSave = (event, data, mode = 'save') =>
   });
 
 guardedIpc.handle('get-pending-tag-saves', () => pendingTagSaveSummary(getDB()));
-guardedIpc.handle('update-tags', (event, data) => queueTagSave(event, data));
+guardedIpc.handle('update-tags', (event, data) => {
+  if (getWindow('track-card')?.webContents === event.sender) {
+    if (data.length !== 1) throw new Error('The track card saves one track at a time.');
+    const track = getDB()
+      .prepare('SELECT * FROM "audio-tracks" WHERE track_id = ?')
+      .get(data[0].track_id);
+    const reason = singleTrackEditReason(track);
+    if (reason) throw new Error(reason);
+  }
+  return queueTagSave(event, data);
+});
 guardedIpc.handle('retry-tag-saves', (event) => queueTagSave(event, [], 'recover'));
 guardedIpc.handle('forget-tag-save', (_event, record) =>
   tagSaveQueue({ workerPath: dbPath, data: [record], mode: 'forget', logDir, target: null })
@@ -1443,9 +1479,22 @@ guardedIpc.handle('show-text-input-menu', (event) => {
   }
 });
 
+guardedIpc.handle('open-track-editor', async (event, id) => {
+  const track = getDB().prepare('SELECT * FROM "audio-tracks" WHERE track_id = ?').get(id);
+  if (!track) throw new Error('This track is no longer in the catalog.');
+  await createOrUpdateChildWindow(
+    'track-card',
+    'single-track',
+    { ...childDefinitions['track-card'], show: false, resizable: true },
+    { listType: 'single-track', results: track },
+    BrowserWindow.fromWebContents(event.sender)
+  );
+});
+let tagCoverOwner;
 guardedIpc.handle('show-child', async (event, args) => {
   console.log('show-child: ', 'hit');
   const { name, data } = args;
+  if (name === 'cover-search-alt-tags') tagCoverOwner = event.sender;
   const winConfig = { ...childDefinitions[name], show: false, resizable: true };
   const opener = BrowserWindow.fromWebContents(event.sender);
   await createOrUpdateChildWindow(name, data.listType, winConfig, data, opener);
@@ -1454,7 +1503,12 @@ guardedIpc.handle('show-child', async (event, args) => {
 const coverDownloads = createCoverDownloads({
   dialog,
   downloadFile: downloadCoverFile,
-  getEditor: () => getWindow('table-data'),
+  getEditor: () =>
+    tagCoverOwner
+      ? tagCoverOwner.isDestroyed()
+        ? undefined
+        : BrowserWindow.fromWebContents(tagCoverOwner)
+      : getWindow('table-data'),
   temporaryDirectory: () => app.getPath('temp'),
   onStaged: grantArtworkAccess
 });
@@ -1480,7 +1534,7 @@ guardedIpc.handle('select-image-from-folder', async (event, arr, delayDownload =
   let tempFile;
   /* const filePath = arr; */
   const startFolder = Array.isArray(arr) ? path.dirname(arr[0]) : path.dirname(arr);
-  const targetWindow = getWindow('table-data');
+  const targetWindow = BrowserWindow.fromWebContents(event.sender);
 
   try {
     const result = await dialog.showOpenDialog(targetWindow, {

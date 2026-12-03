@@ -191,8 +191,10 @@ export class MpvPlayback extends EventTarget {
     if (
       queue.length === this.queue.length &&
       queue.every((entry, index) => sameTrack(entry, this.queue[index]))
-    )
+    ) {
+      this.queue = queue;
       return;
+    }
     this.queue = queue;
     // Keep at most one native update in flight. New loading batches supersede
     // pending updates, so mpv does not rebuild every intermediate queue.

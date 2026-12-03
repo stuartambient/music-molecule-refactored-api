@@ -11,6 +11,7 @@ import { normalizeAudioDevice } from '../../shared/audioOutput.js';
 import { recordTrackProblem, clearTrackProblem } from './utility/trackProblems.js';
 import { withoutListSelection } from './utility/listSelection.js';
 import { getCoverPlaybackAlbum } from './utility/coverPlayback.js';
+import { refreshTrackMetadata } from './utility/refreshTrackMetadata.js';
 
 function setPlaylistGapless(state, enabled) {
   if (state.playlistGapless === enabled) return state;
@@ -81,6 +82,8 @@ const audioPlayerReducer = (state, action) => {
       state = { ...state, coverPlaybackAlbum: '', coverPlaybackTrackIds: [] };
   }
   switch (action.type) {
+    case 'catalog-tracks-updated':
+      return refreshTrackMetadata(state, action.tracks);
     case 'album-cover-selected':
       return {
         ...state,
@@ -409,6 +412,11 @@ const audioPlayerReducer = (state, action) => {
       };
     }
     case 'set-cover': {
+      if (
+        action.artworkRevision !== undefined &&
+        action.artworkRevision !== (state.artworkRevision || 0)
+      )
+        return state;
       if (action.request !== undefined && action.request !== state.playbackRequest) return state;
       return {
         ...state,

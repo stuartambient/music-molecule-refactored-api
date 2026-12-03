@@ -185,6 +185,34 @@ export async function testPlaybackPositions() {
       audio.src === loadedSource && plays.length === previousPlays,
       'Unrelated state restarted playback'
     );
+    const requestBeforeMetadata = state.playbackRequest;
+    const sessionBeforeMetadata = state.audioRef.current.transport;
+    await send({
+      type: 'catalog-tracks-updated',
+      tracks: [
+        {
+          ...tracks[1],
+          title: 'Saved title',
+          performers: 'Saved artist',
+          album: 'Saved album',
+          pictures: 1
+        }
+      ]
+    });
+    assert(
+      state.title === 'Saved title' &&
+        state.artist === 'Saved artist' &&
+        state.album === 'Saved album',
+      'Saved tags did not update player display'
+    );
+    assert(
+      state.playbackRequest === requestBeforeMetadata &&
+        state.audioRef.current.transport === sessionBeforeMetadata &&
+        audio.src === loadedSource &&
+        plays.length === previousPlays &&
+        near(audio.currentTime, 2.5),
+      'Metadata refresh restarted or moved built-in playback'
+    );
     missing = true;
     await select(0, 'tracklistActive');
     await wait(() => state.playbackError, 'Missing track did not report failure');

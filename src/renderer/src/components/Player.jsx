@@ -9,6 +9,7 @@ import '../style/Player.css';
 const Player = ({ children, onExpandArtwork }) => {
   const { state, dispatch } = useAudioPlayer();
   const [cTime, setCTime] = useState('00:00');
+  const hasTrack = !!(state.playbackTrack || state.active);
   //const [mainTheme, setMainTheme] = useState('');
 
   useEffect(() => {
@@ -57,9 +58,11 @@ const Player = ({ children, onExpandArtwork }) => {
               dispatch({ type: 'mini-mode-info', minimalmodeInfo: !state.minimalmodeInfo });
           }}
         >
-          {state.cover && state.cover !== 'not available' && (
+          {state.cover && state.cover !== 'not available' ? (
             <img className="mini-artwork" src={state.cover} alt="" draggable={false} />
-          )}
+          ) : hasTrack ? (
+            <span className="player-no-artwork mini-no-artwork">No artwork available</span>
+          ) : null}
         </button>
       )}
       {state.minimalmode && state.cover && state.cover !== 'not available' && (
@@ -103,7 +106,9 @@ const Player = ({ children, onExpandArtwork }) => {
               <FiMaximize2 aria-hidden="true" />
             </button>
           ) : (
-            <div className="player-drop-placeholder" aria-hidden="true" />
+            <div className="player-drop-placeholder" aria-hidden={hasTrack ? undefined : true}>
+              {hasTrack && <span className="player-no-artwork">No artwork available</span>}
+            </div>
           )}
         </div>
       )}

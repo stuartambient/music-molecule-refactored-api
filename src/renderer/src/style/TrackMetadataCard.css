@@ -1,0 +1,254 @@
+.track-card {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  margin: 0;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+  isolation: isolate;
+}
+.track-card * {
+  box-sizing: border-box;
+}
+.track-card-header {
+  padding: 20px 24px 16px;
+  background: var(--ui-raised);
+  border-bottom: 1px solid var(--ui-border);
+}
+.track-card-kicker {
+  color: var(--ui-accent);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+.track-card h1 {
+  font-size: 23px;
+  line-height: 1.25;
+  margin: 8px 0 4px;
+  overflow-wrap: anywhere;
+}
+.track-card-header p {
+  margin: 0 0 8px;
+  color: var(--ui-muted);
+}
+.track-card-header small {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--ui-muted);
+}
+.track-card-body {
+  overflow: auto;
+  padding: 20px 24px;
+  scrollbar-gutter: stable;
+}
+.track-card h2,
+.track-card legend {
+  font:
+    600 16px/1.4 system-ui,
+    sans-serif;
+  margin: 0 0 12px;
+  color: var(--ui-text);
+}
+.track-card-artwork {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 18px;
+  padding-bottom: 24px;
+}
+.track-card-image {
+  width: 120px;
+  height: 120px;
+  display: grid;
+  place-items: center;
+  background: var(--ui-raised);
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  overflow: hidden;
+  text-align: center;
+  color: var(--ui-muted);
+  font-size: 12px;
+  padding: 5px;
+}
+.track-card-image img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.track-card-artwork p {
+  font-size: 13px;
+  color: var(--ui-muted);
+  margin: 0 0 12px;
+}
+.track-card-image-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.track-card button {
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+  background: var(--ui-raised);
+  color: var(--ui-text);
+  font: inherit;
+  font-size: 13px;
+  padding: 7px 10px;
+  cursor: pointer;
+}
+.track-card button:hover:not(:disabled) {
+  background: var(--ui-hover);
+  color: var(--ui-accent);
+}
+.track-card button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.track-card :is(button, input, textarea, summary):focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 3px;
+}
+.track-card-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  border: 0;
+  border-top: 1px solid var(--ui-border);
+  padding: 18px 0 24px;
+  margin: 0;
+  min-width: 0;
+}
+.track-card-fields legend {
+  padding-right: 12px;
+}
+.track-card-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: var(--ui-muted);
+  font-size: 13px;
+}
+.track-card-fields .wide {
+  grid-column: 1/-1;
+}
+.track-card-fields input:not([type='checkbox']),
+.track-card-fields textarea {
+  width: 100%;
+  background: var(--ui-input, var(--ui-raised));
+  color: var(--ui-text);
+  border: 1px solid var(--ui-border);
+  border-radius: 5px;
+  padding: 9px 10px;
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
+  min-width: 0;
+}
+.track-card-fields textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+.track-card-fields .track-card-check {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  grid-column: 1/-1;
+}
+.track-card input[type='checkbox'] {
+  accent-color: var(--ui-accent);
+  width: 16px;
+  height: 16px;
+}
+.track-card-fields small {
+  font-size: 12px;
+}
+.track-card-notice {
+  border-left: 3px solid var(--ui-focus);
+  background: var(--ui-raised);
+  padding: 12px;
+  margin: 0 0 18px;
+  overflow-wrap: anywhere;
+}
+.track-card-file {
+  border-top: 1px solid var(--ui-border);
+  padding: 16px 0;
+  color: var(--ui-muted);
+}
+.track-card-file summary {
+  cursor: pointer;
+  color: var(--ui-text);
+}
+.track-card-file dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 4px 0;
+}
+.track-card-file dd {
+  margin: 0;
+  text-align: right;
+}
+.track-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--ui-border);
+  background: var(--ui-raised);
+}
+.track-card-footer span {
+  margin-right: auto;
+  color: var(--ui-muted);
+  font-size: 12px;
+}
+.track-card .track-card-save {
+  background: var(--ui-action);
+  color: var(--ui-on-action);
+  border-color: var(--ui-accent);
+}
+.track-card-switch {
+  max-width: 420px;
+  border: 1px solid var(--ui-border);
+  border-radius: 10px;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  padding: 24px;
+}
+.track-card-switch::backdrop {
+  background: #0009;
+}
+.track-card-switch button {
+  margin-right: 8px;
+}
+.track-card-body > .tag-save-panel {
+  margin-bottom: 18px;
+}
+@media (max-width: 440px) {
+  .track-card-header,
+  .track-card-body {
+    padding: 16px;
+  }
+  .track-card-fields {
+    grid-template-columns: 1fr;
+  }
+  .track-card-artwork {
+    grid-template-columns: 90px minmax(0, 1fr);
+  }
+  .track-card-image {
+    width: 90px;
+    height: 90px;
+  }
+  .track-card-footer {
+    padding: 12px;
+  }
+  .track-card-footer span {
+    max-width: 100px;
+  }
+}

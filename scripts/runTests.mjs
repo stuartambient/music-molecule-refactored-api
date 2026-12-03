@@ -24,7 +24,12 @@ const catalog = new Set([
   'testTrackRescan.mjs',
   'testVerifiedTagSaves.mjs'
 ]);
-const mpv = new Set(['testMpvPlayback.mjs', 'testMpvAudioSamples.mjs', 'testMpvRenderer.cjs']);
+const mpv = new Set([
+  'testTagSavePlayback.cjs',
+  'testMpvPlayback.mjs',
+  'testMpvAudioSamples.mjs',
+  'testMpvRenderer.cjs'
+]);
 const groups = { unit: [], catalog: [], ui: [], audio: [], mpv: [] };
 for (const file of fs.readdirSync(path.join(root, 'scripts')).sort()) {
   if (!/^test.+\.(mjs|cjs)$/.test(file)) continue;

@@ -269,6 +269,29 @@ a good file as unreadable. Testing physical output changes and unplug/replug beh
 on the intended hardware remains part of the manual playback check.
 
 
+## Single-track metadata card
+
+Choose **Edit Track Metadata** from the ellipsis menu in Lists/Tracks or
+Lists/Playlist to open a scrolling form for one catalog track. MP3 and FLAC can
+be edited; other formats and tracks with unresolved Track Errors are read-only.
+The card includes the supported text/numeric tags, local and online artwork,
+and read-only audio information. Its artwork preview shows embedded images only;
+after removing embedded artwork, the player can still display a folder image.
+Only changed fields are saved. Clearing a field
+removes that tag; closing or switching tracks prompts before discarding a draft.
+
+Saves use the same verification, catalog refresh, and unfinished-save journal as
+the grid editor. Failed saves retain the draft. Confirmed catalog rows refresh
+the lists and current player metadata/artwork without restarting its audio.
+Compact and tray displays follow the same updated player state.
+
+`node scripts/testTrackCard.cjs` checks the form and mpv display-refresh lifecycle.
+`node scripts/testSingleTrackMetadata.mjs` checks changed-field submission and
+state preservation. `node scripts/testTagSavePlayback.cjs` performs real MP3/FLAC
+tag and artwork writes during built-in/mpv playback, using generated files and
+an in-memory catalog. That optional test requires `ffmpeg` on PATH and the mpv
+runtime installed in this checkout; it never edits the user's music or catalog.
+
 ## Album track controls
 
 In **Lists → Albums**, an active track's Play control becomes Stop (also while

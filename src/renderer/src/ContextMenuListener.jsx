@@ -42,7 +42,14 @@ async function handleContextMenuCommand(command, item, state, dispatch) {
       break;
     }
     case 'edit-track-metadata': {
-      console.log('edit track metadata');
+      try {
+        await window.ipcApi.openTrackEditor(item.id);
+      } catch (error) {
+        dispatch({
+          type: 'music-notice',
+          notice: { title: 'Edit track metadata', message: error.message }
+        });
+      }
       break;
     }
     case 'add-album-to-playlist': {

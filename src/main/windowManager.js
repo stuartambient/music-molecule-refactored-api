@@ -8,7 +8,7 @@ import { loadWindowRenderer } from './rendererLocation.js';
 const preloadDirectory = path.join(path.dirname(fileURLToPath(import.meta.url)), '../preload');
 
 // The application supplies live accessors; this module never imports startup code.
-export function createWindowManager({ getMainWindow, getThemePreferences }) {
+export function createWindowManager({ getMainWindow, getThemePreferences, confirmClose }) {
   const windows = new Map();
 
   function deliverPendingData(entry) {
@@ -93,7 +93,8 @@ export function createWindowManager({ getMainWindow, getThemePreferences }) {
           `--theme=${theme}`,
           `--mainTheme=${mainTheme}`,
           `--editorTheme=${editorTheme}`,
-          `--window-role=${role}`
+          `--window-role=${role}`,
+          `--editor-layout=${config.layout || 'grid'}`
         ],
         sandbox: true,
         webSecurity: true,
@@ -114,6 +115,11 @@ export function createWindowManager({ getMainWindow, getThemePreferences }) {
     };
     windows.set(name, entry);
     window.removeMenu();
+    if (config.layout === 'track-card')
+      window.webContents.on('will-prevent-unload', (event) => {
+        if (confirmClose?.(window)) event.preventDefault();
+        else entry.closing = false;
+      });
     if (config.preload === 'coverSearchAlt') {
       window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
       window.webContents.on('will-navigate', (event) => event.preventDefault());

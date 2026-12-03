@@ -10,7 +10,15 @@ export default function usePlayback(state, dispatch, playbackSnapshot) {
   const sessionRef = useRef(null);
   const latestState = useRef(state);
   latestState.current = state;
-  const track = state.playbackTrack;
+  // A tag refresh changes displayed metadata, not the identity of this audio session.
+  const identity = useRef({ track: state.playbackTrack, request: state.playbackRequest });
+  if (
+    identity.current.request !== state.playbackRequest ||
+    identity.current.track?.track_id !== state.playbackTrack?.track_id ||
+    identity.current.track?.audiotrack !== state.playbackTrack?.audiotrack
+  )
+    identity.current = { track: state.playbackTrack, request: state.playbackRequest };
+  const track = identity.current.track;
   const request = state.playbackRequest;
   const startTime = state.playbackStartTime || 0;
   const gapless =
@@ -143,6 +151,7 @@ export default function usePlayback(state, dispatch, playbackSnapshot) {
       playbackSnapshot.current = () => ({ request, position: session.getPosition() });
 
     function loadCover() {
+      const artworkRevision = latestState.current.artworkRevision || 0;
       window.ipcApi
         .getCover(track.audiotrack)
         .then((picture) => {
@@ -150,6 +159,7 @@ export default function usePlayback(state, dispatch, playbackSnapshot) {
             dispatch({
               type: 'set-cover',
               request,
+              artworkRevision,
               cover: picture ? handlePicture(picture) : 'not available'
             });
         })

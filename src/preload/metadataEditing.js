@@ -16,4 +16,8 @@ contextBridge.exposeInMainWorld(
   'initialTheme',
   argument ? argument.slice('--theme='.length) : 'light'
 );
+contextBridge.exposeInMainWorld(
+  'singleTrackEditor',
+  launchArgument('editor-layout') === 'track-card'
+);
 contextBridge.exposeInMainWorld('tagEditApi', createBridge(ipcRenderer, 'editor'));

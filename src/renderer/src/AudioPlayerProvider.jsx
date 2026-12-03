@@ -5,6 +5,7 @@ import usePlaybackPreferences from './hooks/usePlaybackPreferences';
 import useIpcEvent from './hooks/useIpcEvent';
 import { PlaybackAudio } from './utility/playbackAudio';
 import audioPlayerReducer from './audioPlayerReducer';
+import { handlePicture } from './utility/audioUtils';
 import { mainThemes, normalizeMainTheme } from '../../shared/themePreferences';
 
 export const AudioPlayerProvider = ({ children }) => {
@@ -33,6 +34,7 @@ export const AudioPlayerProvider = ({ children }) => {
     playbackQueue: [],
     playbackRequest: 0,
     playbackError: null,
+    artworkRevision: 0,
     trackProblems: {},
     musicNotice: null,
     pendingAdvance: null,
@@ -122,6 +124,34 @@ export const AudioPlayerProvider = ({ children }) => {
     dispatch({ type: 'music-notice', notice: { title: 'Audio output', message: notice.message } })
   );
   useIpcEvent('catalog-changed', (kind) => dispatch({ type: 'catalog-changed', kind }));
+  useIpcEvent('catalog-tracks-updated', (tracks) =>
+    dispatch({ type: 'catalog-tracks-updated', tracks })
+  );
+  const lastArtworkRefresh = useRef(0);
+  useEffect(() => {
+    const revision = state.artworkRevision || 0;
+    if (revision === lastArtworkRefresh.current) return;
+    lastArtworkRefresh.current = revision;
+    const track = state.playbackTrack;
+    if (!track) return;
+    let cancelled = false;
+    const request = state.playbackRequest;
+    window.ipcApi
+      .getCover(track.audiotrack)
+      .then((image) => {
+        if (!cancelled)
+          dispatch({
+            type: 'set-cover',
+            request,
+            artworkRevision: revision,
+            cover: image ? handlePicture(image) : 'not available'
+          });
+      })
+      .catch((error) => console.warn('Artwork refresh failed:', error.message));
+    return () => {
+      cancelled = true;
+    };
+  }, [state.artworkRevision, state.playbackTrack, state.playbackRequest, dispatch]);
   usePlayback(state, dispatch, playbackSnapshot);
   usePlaybackPreferences(state, dispatch);
 

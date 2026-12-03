@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { File, Picture, MpegAudioFileSettings, TagTypes } from 'node-taglib-sharp';
-import { getTrackCover } from '../src/main/trackCover.js';
+import { getTrackCover, getEmbeddedTrackArtwork } from '../src/main/trackCover.js';
 
 const track = path.resolve('fixture/album/track.mp3');
 const directory = path.dirname(track);
@@ -165,4 +165,22 @@ test('real embedded MP3 artwork is copied correctly and its file is disposed', a
     assert.ok(path.basename(temporaryRoot).startsWith('music-cover-cleanup-'));
     fs.rmSync(temporaryRoot, { recursive: true, force: true });
   }
+});
+
+test('metadata editor reads embedded artwork only while the player retains folder fallback', async () => {
+  const noEmbedded = fixture();
+  noEmbedded.options.searchCover = async (folder) => {
+    noEmbedded.state.searches.push(folder);
+    return new Uint8Array([9, 8, 7]);
+  };
+  assert.equal(await getEmbeddedTrackArtwork(track, noEmbedded.options), 0);
+  assert.deepEqual(noEmbedded.state.searches, []);
+  assert.equal(noEmbedded.state.disposed, 1);
+  assert.deepEqual(await getTrackCover(track, noEmbedded.options), new Uint8Array([9, 8, 7]));
+  const embedded = fixture([{ data: new Uint8Array([1, 2, 3]) }]);
+  assert.deepEqual(
+    await getEmbeddedTrackArtwork(track, embedded.options),
+    new Uint8Array([1, 2, 3])
+  );
+  assert.equal(embedded.state.disposed, 1);
 });

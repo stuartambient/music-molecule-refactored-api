@@ -392,5 +392,31 @@ window.miniPlayerTests = (async () => {
     await frame();
     await frame();
   };
+  for (const minimalmode of [false, true]) {
+    await send({ type: 'player-minimode', minimalmode, player: true, home: false });
+    await send({ type: 'set-cover', cover: 'not available', request: state.playbackRequest });
+    const empty = document.querySelector('.player-no-artwork');
+    assert(
+      empty?.textContent === 'No artwork available',
+      'Selected track without artwork has no explanation'
+    );
+    assert(!document.querySelector('.artwork-expand'), 'Missing artwork still offers expansion');
+    await send({ type: 'reset', pause: true });
+    assert(
+      !document.querySelector('.player-no-artwork'),
+      'Idle player shows an unnecessary missing-artwork message'
+    );
+    await send({
+      type: 'select-track',
+      track: demoTracks[0],
+      index: 0,
+      list: 'playlistActive',
+      queue: demoTracks,
+      play: true
+    });
+  }
+  results.push(
+    'PASS full and Compact players explain missing track artwork and keep idle players quiet'
+  );
   return results;
 })();

@@ -1,4 +1,12 @@
 export const childDefinitions = {
+  'track-card': {
+    role: 'editor',
+    width: 580,
+    height: 760,
+    preload: 'metadataEditing',
+    parent: null,
+    layout: 'track-card'
+  },
   'table-data': {
     role: 'editor',
     width: 1200,

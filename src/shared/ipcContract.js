@@ -59,6 +59,7 @@ export const ipcContracts = {
       'pick-album-cover',
       'show-text-input-menu',
       'show-child',
+      'open-track-editor',
       'get-preferences',
       'save-preferences'
     ],
@@ -84,6 +85,7 @@ export const ipcContracts = {
       'track-liked',
       'tracks-loaded',
       'catalog-changed',
+      'catalog-tracks-updated',
       'scan-progress',
       'update-complete',
       'update-error',
@@ -105,6 +107,7 @@ export const ipcContracts = {
     [
       'get-preferences-sync',
       'get-preferences',
+      'get-tag-artwork',
       'editor-preview-load',
       'editor-preview-control',
       'editor-preview-stop',

@@ -244,6 +244,9 @@ const emptyChannels = [
 const validators = Object.fromEntries(emptyChannels.map((channel) => [channel, noArgs]));
 Object.assign(validators, {
   'tag-data-loaded': argsOf(id),
+  'open-track-editor': argsOf(id),
+  'get-tag-artwork': (args) =>
+    args.length >= 1 && args.length <= 2 && id(args[0]) && optional(location)(args[1]),
   'open-playlist': (args) => noArgs(args) || argsOf(id)(args),
   'load-liked-tracks': (args) => noArgs(args) || argsOf(id)(args),
   'mpv-load': argsOf(
@@ -449,6 +452,8 @@ export function hasIpcValidator(channel) {
 
 export function validateCatalogAccess(channel, args, role, { getCatalog, artworkAllowed }) {
   const checks = [];
+  if (channel === 'get-tag-artwork' && args[1] && !artworkAllowed(args[1]))
+    throw new Error('Choose artwork through the image picker or cover search first.');
   if (channel === 'update-tags')
     for (const edit of args[0]) {
       checks.push([edit.track_id, edit.id]);
