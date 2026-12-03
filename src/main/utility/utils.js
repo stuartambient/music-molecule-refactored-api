@@ -3,7 +3,7 @@ import path from 'node:path';
 import { v4 as uuidv4 } from 'uuid';
 import { File, MpegAudioFileSettings, FlacFileSettings, TagTypes } from 'node-taglib-sharp';
 import decodeTagTypes from '../decodeTagTypes.js';
-import { getTagInfo } from '../musicMetadata.js';
+import { getCatalogTagInfo } from '../musicMetadata.js';
 import { flattenTagValue, getEncoderFieldsFromNative } from '../tags/utils.js';
 import { ensureWritableWithStatus } from './ensureWritableWithStatus.js';
 /* import { findRoot } from '../updateFilesWorker.js'; */
@@ -240,7 +240,7 @@ export async function parseMeta(files, op, findRoot, onProgress = () => {}) {
       });
       myFile = await File.createFromPath(filePath);
 
-      const mmInfo = await getTagInfo(filePath); // { warnings, tags: meta.native }
+      const mmInfo = await getCatalogTagInfo(filePath); // { warnings, tags: meta.native }
       const tagWarnings = mmInfo.warnings ? true : undefined;
       const { encoder, encoderSettings, encodedBy } = getEncoderFieldsFromNative(mmInfo.tags);
 

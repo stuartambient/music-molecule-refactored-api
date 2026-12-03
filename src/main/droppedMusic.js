@@ -3,29 +3,9 @@ import process from 'node:process';
 import { randomUUID } from 'node:crypto';
 import { parseFile } from 'music-metadata';
 import { createMusicAvailabilityCheck } from './musicAvailability.js';
+import { droppedAudioExtensions } from '../constant/constants.js';
 
-const extensions = new Set([
-  '.mp3',
-  '.flac',
-  '.wav',
-  '.ogg',
-  '.oga',
-  '.opus',
-  '.m4a',
-  '.aac',
-  '.aif',
-  '.aiff',
-  '.wma',
-  '.ape',
-  '.wv',
-  '.mka',
-  '.mp4',
-  '.ac3',
-  '.dsf',
-  '.dff',
-  '.mpc',
-  '.tta'
-]);
+const extensions = new Set(droppedAudioExtensions);
 
 // Only main-process-created temporary IDs can resolve to non-catalog music.
 export function createDroppedMusic({
