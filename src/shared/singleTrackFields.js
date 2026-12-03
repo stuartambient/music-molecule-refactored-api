@@ -3,7 +3,7 @@ const fields = (group, definitions) =>
 export const singleTrackFields = [
   ...fields('Track', [
     ['title', 'Title'],
-    ['performers', 'Artist'],
+    ['performers', 'Performers'],
     ['album', 'Album'],
     ['albumArtists', 'Album artist'],
     ['year', 'Year', 'integer'],
