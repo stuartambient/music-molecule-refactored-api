@@ -27,6 +27,8 @@ export const AudioPlayerProvider = ({ children }) => {
     gaplessTransition: null,
     gaplessBypass: false,
     playbackAlbumPath: null,
+    coverPlaybackAlbum: '',
+    coverPlaybackTrackIds: [],
     listSelections: {},
     playbackQueue: [],
     playbackRequest: 0,

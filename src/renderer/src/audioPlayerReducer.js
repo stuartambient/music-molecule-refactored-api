@@ -10,6 +10,7 @@ import {
 import { normalizeAudioDevice } from '../../shared/audioOutput.js';
 import { recordTrackProblem, clearTrackProblem } from './utility/trackProblems.js';
 import { withoutListSelection } from './utility/listSelection.js';
+import { getCoverPlaybackAlbum } from './utility/coverPlayback.js';
 
 function setPlaylistGapless(state, enabled) {
   if (state.playlistGapless === enabled) return state;
@@ -68,6 +69,16 @@ const audioPlayerReducer = (state, action) => {
   }
   if (action === 'set-next-track') {
     console.log('action: ', action);
+  }
+  // Replacing or stopping the Playlist also releases any Covers play indication.
+  if (
+    ['playlist-clear', 'load-playlist', 'stop-this-album', 'reset-queue'].includes(action.type) ||
+    (action.type === 'reset' && !action.preserveCoverAlbum) ||
+    (action.type === 'load-liked-playlist' && action.playlistTracks?.length) ||
+    (action.type === 'drop-tracks' && action.mode !== 'append')
+  ) {
+    if (state.coverPlaybackAlbum)
+      state = { ...state, coverPlaybackAlbum: '', coverPlaybackTrackIds: [] };
   }
   switch (action.type) {
     case 'album-cover-selected':
@@ -646,13 +657,29 @@ const audioPlayerReducer = (state, action) => {
     }
 
     case 'play-this-album': {
-      return {
+      // Clear or another queue edit wins over a late availability response.
+      if (action.expectedPlaylist && action.expectedPlaylist !== state.playlistTracks) return state;
+      if (!action.playlistTracks?.length) return state;
+      const next = {
         ...state,
+        coverPlaybackAlbum: action.albumPath || '',
+        coverPlaybackTrackIds: action.albumPath
+          ? action.playlistTracks.map((track) => track.track_id)
+          : [],
         playlistTracks: action.playlistTracks,
         listType: 'playlist',
         newtrack: 0,
         activeList: action.list
       };
+      return action.play
+        ? selectPlaybackTrack(next, {
+            track: action.playlistTracks[0],
+            index: 0,
+            list: 'playlistActive',
+            queue: action.playlistTracks,
+            play: true
+          })
+        : next;
     }
 
     case 'start-album': {
@@ -746,6 +773,8 @@ const audioPlayerReducer = (state, action) => {
       const next = {
         ...state,
         playlistTracks,
+        coverPlaybackAlbum: getCoverPlaybackAlbum({ ...state, playlistTracks }),
+        coverPlaybackTrackIds: (state.coverPlaybackTrackIds || []).filter((id) => id !== action.id),
         ...(state.playlistInOrder
           ? {
               playlistInOrder: state.playlistInOrder.filter((track) => track.track_id !== action.id)
@@ -781,7 +810,9 @@ const audioPlayerReducer = (state, action) => {
         return audioPlayerReducer(cleared, {
           type: 'reset',
           pause: true,
-          selectionList: 'playlistActive'
+          selectionList: 'playlistActive',
+          // Earlier album tracks may still be queued after removing the last playing entry.
+          preserveCoverAlbum: true
         });
       return selectPlaybackTrack(cleared, {
         track: previous[successor],

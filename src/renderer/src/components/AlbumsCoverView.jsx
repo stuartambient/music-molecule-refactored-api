@@ -13,6 +13,7 @@ const Overlay = React.lazy(() => import('./Overlay'));
 import { openChildWindow } from './ChildWindows/openChildWindow';
 import { requestMusicTracks } from '../utility/musicRequests';
 import { sortAlbumTracks } from '../utility/albumTrackOrder';
+import { getCoverPlaybackAlbum } from '../utility/coverPlayback';
 //import Overlay from './Overlay';
 import '../style/AlbumsCoverView.css';
 
@@ -23,7 +24,15 @@ const AlbumsCoverView = ({ /* resetKey,  */ coverSize, className }) => {
   const [openFolder, setOpenFolder] = useState(null);
   const [choosingCover, setChoosingCover] = useState(null);
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
-  const [currentAlbum, setCurrentAlbum] = useState('');
+  const currentAlbum = getCoverPlaybackAlbum(state);
+  const latestPlaylist = useRef(state.playlistTracks);
+  latestPlaylist.current = state.playlistTracks;
+  useEffect(
+    () => () => {
+      albumPlayRequest.current++;
+    },
+    []
+  );
 
   /* const [isScrolling, setIsScrolling] = useState(false); */ // State to control scrolling
   const { coversLoading, coversInitialLoading, coversRequestKey, hasMoreCovers, coversError } =
@@ -102,40 +111,35 @@ const AlbumsCoverView = ({ /* resetKey,  */ coverSize, className }) => {
 
   const stopAlbumPlay = useCallback(() => {
     albumPlayRequest.current++;
-    setCurrentAlbum('');
     dispatch({
       type: 'stop-this-album'
     });
     dispatch({ type: 'reset', pause: true });
-  }, [setCurrentAlbum, dispatch]);
+  }, [dispatch]);
 
   const handlePlayReq = useCallback(
     async (event, id) => {
       const request = ++albumPlayRequest.current;
-      setCurrentAlbum(id);
+      const expectedPlaylist = latestPlaylist.current;
+      const isCurrent = () =>
+        request === albumPlayRequest.current && expectedPlaylist === latestPlaylist.current;
       const requestedTracks = await requestMusicTracks(
         'prepare-music-tracks',
         [{ album: id }],
         dispatch,
         'Play album',
-        () => request === albumPlayRequest.current
+        isCurrent
       );
 
       const albumTracks = requestedTracks ? sortAlbumTracks(requestedTracks) : null;
-      if (request === albumPlayRequest.current && !albumTracks?.length) setCurrentAlbum('');
 
-      if (request === albumPlayRequest.current && albumTracks?.length) {
+      if (isCurrent() && albumTracks?.length) {
         dispatch({
           type: 'play-this-album',
           playlistTracks: albumTracks,
-          list: 'playlistActive'
-        });
-
-        dispatch({
-          type: 'select-track',
-          track: albumTracks[0],
-          index: 0,
           list: 'playlistActive',
+          albumPath: id,
+          expectedPlaylist,
           play: true
         });
       }
