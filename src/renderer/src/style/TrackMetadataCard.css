@@ -2,6 +2,7 @@
   position: fixed;
   inset: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   margin: 0;
   background: var(--ui-surface);
@@ -13,6 +14,11 @@
 }
 .track-card * {
   box-sizing: border-box;
+}
+.track-card-header,
+.track-card-body,
+.track-card-footer {
+  min-width: 0;
 }
 .track-card-header {
   padding: 20px 24px 16px;

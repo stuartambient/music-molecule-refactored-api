@@ -221,6 +221,43 @@ window.trackCardTests = (async () => {
     document.body.textContent.includes('Recheck') && button('Save changes').disabled,
     'Track Error did not lock form'
   );
+  await act(async () =>
+    emit('send-to-child', {
+      listType: 'single-track',
+      results: {
+        ...track,
+        track_id: 'long-path',
+        audiotrack:
+          'C:/Fixture/' + 'A very long album folder name '.repeat(8) + '/01 - A track.flac',
+        title: 'Long-path track'
+      }
+    })
+  );
+  const cardBounds = document.querySelector('.track-card').getBoundingClientRect();
+  const fieldBounds = document.getElementById('track-card-performers').getBoundingClientRect();
+  assert(
+    fieldBounds.right <= cardBounds.right,
+    `Second column extends beyond card with a long path: field=${fieldBounds.right}, card=${cardBounds.right}`
+  );
+  await act(async () =>
+    emit('send-to-child', {
+      listType: 'single-track',
+      results: {
+        ...track,
+        track_id: 'long-fields',
+        title: 'An unusually long track title '.repeat(4),
+        performers: 'Several performers with long names '.repeat(4),
+        album: 'An extended album title '.repeat(10)
+      }
+    })
+  );
+  const firstColumn = document.getElementById('track-card-title').getBoundingClientRect();
+  const secondColumn = document.getElementById('track-card-performers').getBoundingClientRect();
+  assert(
+    firstColumn.right < secondColumn.left &&
+      secondColumn.right <= document.querySelector('.track-card').getBoundingClientRect().right,
+    'Long first-column values crowd or clip the second column'
+  );
   current = { ...track };
   fail = false;
   await act(async () => root.render(null));
