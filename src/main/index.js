@@ -53,6 +53,8 @@ import { initializeCatalog, repairCatalog } from './catalogStartup.js';
 import { createStartupWindow } from './startupWindow.js';
 import { availableMusicTracks, createMusicAvailabilityCheck } from './musicAvailability.js';
 import { createWindowPresentation } from './windowPresentation.js';
+import { hardwareAccelerationEnabled, displaySettings } from '../shared/displayPreferences.js';
+import { createApplicationRestart } from './applicationRestart.js';
 import {
   guardedIpc,
   registerWindowAccess,
@@ -171,7 +173,8 @@ protocol.registerSchemesAsPrivileged([
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-app.disableHardwareAcceleration();
+const hardwareAccelerationAtStartup = hardwareAccelerationEnabled(getPreferencesSync());
+if (!hardwareAccelerationAtStartup) app.disableHardwareAcceleration();
 
 function ensurePreferencesFile() {
   const src = path.join(process.resourcesPath, 'preferences.json'); // inside resources/
@@ -1605,6 +1608,24 @@ guardedIpc.handle('get-preferences-sync', () => {
   const prefs = getPreferencesSync();
   return prefs;
 });
+
+guardedIpc.handle('get-display-settings', () =>
+  displaySettings(getPreferencesSync(), hardwareAccelerationAtStartup)
+);
+const restartApplication = createApplicationRestart({
+  app,
+  development: is.dev,
+  getBlockReason: () => {
+    if (getWindowNames().some((name) => childDefinitions[name]?.preload === 'metadataEditing'))
+      return 'Finish or close your open tag editors before restarting. Your edits have been left open.';
+    if (tagSaveQueue.isBusy())
+      return 'A tag save or catalog refresh is still running. Wait for it to finish, then restart.';
+    if (scanProgress.snapshot().length)
+      return 'A catalog update is still running. Wait for it to finish, then restart.';
+    return '';
+  }
+});
+guardedIpc.handle('restart-application', restartApplication);
 
 guardedIpc.handle('get-preferences', async () => {
   try {

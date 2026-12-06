@@ -10,7 +10,7 @@
     "lint": "eslint --cache .",
     "copy-assets": "node scripts/copy-assets.js",
     "start": "npm run copy-assets && electron-vite preview",
-    "dev": "electron-vite dev --watch",
+    "dev": "node scripts/runDev.cjs",
     "dev:test": "node scripts/runTestProfile.cjs",
     "build": "electron-vite build",
     "postinstall": "electron-builder install-app-deps",

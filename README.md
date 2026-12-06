@@ -348,3 +348,17 @@ quits the app. Windows may put
 the icon behind the tray's hidden-icons chevron. Native Linux tray behavior
 remains part of the deferred Linux trial; Electron does not expose the same
 tray-hover events there.
+
+### Hardware acceleration
+
+Settings → Display offers **Use hardware acceleration**, enabled by default for
+new and existing profiles. Disabling it can help with graphics/driver problems.
+The saved choice applies at the next launch. A **Restart Music Molecule** button
+appears while the saved choice differs from the current session. Switching back
+to the current choice removes that prompt.
+
+Restart stops playback and is blocked while tag editors are open, tag saves or
+catalog updates are running. Finish/close those editors and let updates complete
+before retrying. Development launches use `npm run dev` (or `npm run dev:test`);
+their wrapper restarts the dev server when the app requests a restart. Ordinary
+close/quit ends development normally. No catalog or preferences are reset.

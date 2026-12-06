@@ -111,7 +111,8 @@ function preferences(value, role) {
             'playlistGapless',
             'playbackBackend',
             'mpvAudioDevice',
-            'trayPopupKeepOpen'
+            'trayPopupKeepOpen',
+            'hardwareAcceleration'
           ]
     )
   )
@@ -124,6 +125,8 @@ function preferences(value, role) {
   if ('mpvAudioDevice' in value && (role !== 'main' || !isAudioDeviceId(value.mpvAudioDevice)))
     return false;
   if ('trayPopupKeepOpen' in value && (role !== 'main' || !bool(value.trayPopupKeepOpen)))
+    return false;
+  if ('hardwareAcceleration' in value && (role !== 'main' || !bool(value.hardwareAcceleration)))
     return false;
   if ('playlistGapless' in value && (role !== 'main' || !bool(value.playlistGapless))) return false;
   if ('theme' in value && !oneOf('light', 'dark')(value.theme)) return false;
@@ -237,6 +240,8 @@ const emptyChannels = [
   'show-text-input-menu',
   'get-preferences',
   'get-preferences-sync',
+  'get-display-settings',
+  'restart-application',
   'child-ready',
   'get-pending-tag-saves',
   'retry-tag-saves'

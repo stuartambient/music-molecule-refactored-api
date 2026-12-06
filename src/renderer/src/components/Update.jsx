@@ -4,12 +4,14 @@ import ScheduleForm from './ScheduleForm';
 import NativeDragDropFolderInput from './NativeDragDropFolderInput';
 import MainPreferences from './MainPreferences';
 import PlaybackPreferences from './PlaybackPreferences';
+import DisplayPreferences from './DisplayPreferences';
 import '../style/Update.css';
 
 const sections = [
   ['setup', 'Setup / Modify', 'Choose the music folders included in your library.'],
   ['schedule', 'Scheduling', 'Choose when automatic library updates run.'],
   ['playback', 'Playback', 'Choose the audio playback engine.'],
+  ['display', 'Display', 'Choose how Music Molecule draws its windows.'],
   ['preferences', 'Theme Preferences', 'Choose the colors used throughout the app.']
 ];
 
@@ -53,7 +55,7 @@ const Update = () => {
     >
       <header className="settings-header">
         <h1 id="settings-title">Settings</h1>
-        <p>Music folders, update schedules, playback, and appearance.</p>
+        <p>Music folders, update schedules, playback, display, and appearance.</p>
       </header>
       <div className="settings-layout">
         <nav className="settings-nav" aria-label="Settings sections">
@@ -101,6 +103,7 @@ const Update = () => {
                 ))}
               {id === 'schedule' && <ScheduleForm />}
               {id === 'playback' && <PlaybackPreferences />}
+              {id === 'display' && <DisplayPreferences />}
               {id === 'preferences' && <MainPreferences />}
             </section>
           ))}

@@ -4,7 +4,7 @@ const path = require('node:path');
 const process = require('node:process');
 const child = spawn(
   process.execPath,
-  [path.resolve(__dirname, '../node_modules/electron-vite/bin/electron-vite.js'), 'dev', '--watch'],
+  [path.resolve(__dirname, 'runDev.cjs')],
   {
     cwd: path.resolve(__dirname, '..'),
     env: { ...process.env, MUSIC_MOLECULE_TEST_PROFILE: '1' },

@@ -1,7 +1,9 @@
 // Keep ownership until worker exit, even if a result or error arrives first.
 export function createTagSaveQueue({ createWorker, onChange = () => {} }) {
   let queue = Promise.resolve();
-  return ({ workerPath, data = [], mode = 'save', logDir, target }) => {
+  let pending = 0;
+  const enqueue = ({ workerPath, data = [], mode = 'save', logDir, target }) => {
+    pending++;
     const run = () =>
       new Promise((resolve) => {
         const send = (value) => {
@@ -55,8 +57,10 @@ export function createTagSaveQueue({ createWorker, onChange = () => {} }) {
           else fail(error);
         }
       });
-    const result = queue.then(run, run);
+    const result = queue.then(run, run).finally(() => { pending--; });
     queue = result.catch(() => {});
     return result;
   };
+  enqueue.isBusy = () => pending > 0;
+  return enqueue;
 }

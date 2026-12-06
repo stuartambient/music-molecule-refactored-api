@@ -61,6 +61,8 @@ export const ipcContracts = {
       'show-child',
       'open-track-editor',
       'get-preferences',
+      'get-display-settings',
+      'restart-application',
       'save-preferences'
     ],
     [
