@@ -69,3 +69,46 @@ test('load acknowledgements are editor-only and category load IDs are limited to
     )
   );
 });
+
+test('ready rows are revealed before acknowledgement, including loads without a receipt ID', () => {
+  const events = [], frames = [], rows = [];
+  const receipt = createEditorLoadReceipt(
+    (id) => events.push(['ack', id]),
+    (callback) => frames.push(callback),
+    (ready) => events.push(['ready', ready])
+  );
+  receipt.receive('root', rows);
+  receipt.applied(rows);
+  assert.deepEqual(events, []);
+  frames.shift()();
+  assert.deepEqual(events, [['ready', rows]]);
+  frames.shift()();
+  assert.deepEqual(events, [['ready', rows], ['ack', 'root']]);
+  receipt.receive(undefined, rows);
+  receipt.applied(rows);
+  frames.shift()();
+  frames.shift()();
+  assert.deepEqual(events.at(-1), ['ready', rows]);
+  assert.equal(events.length, 3);
+});
+
+test('a replaced or reset load never reveals its stale rows', () => {
+  const ready = [], frames = [], rows = [];
+  const receipt = createEditorLoadReceipt(
+    () => {}, (callback) => frames.push(callback), (value) => ready.push(value)
+  );
+  receipt.receive('old', rows);
+  receipt.applied(rows);
+  receipt.reset();
+  frames.shift()();
+  assert.deepEqual(ready, []);
+});
+
+test('loading-message acknowledgements are editor-only and require a bounded request ID', () => {
+  assert.equal(canRequest('editor', 'send', 'tag-load-started'), true);
+  assert.equal(canRequest('main', 'send', 'tag-load-started'), false);
+  assert.equal(canRequest('cover', 'send', 'tag-load-started'), false);
+  assert.doesNotThrow(() => validateIpcArguments('tag-load-started', ['root-request'], 'editor'));
+  assert.throws(() => validateIpcArguments('tag-load-started', [], 'editor'));
+  assert.throws(() => validateIpcArguments('tag-load-started', [{}], 'editor'));
+});

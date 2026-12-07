@@ -30,14 +30,15 @@ const AGGrid = () => {
   const [gridReady, setGridReady] = useState(false);
   const [rowData, setRowData] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [rootLoading, setRootLoading] = useState(false);
+  const [rootLoadStatus, setRootLoadStatus] = useState(null);
   const [nodesSelected, setNodesSelected] = useState([]);
   const [numNodes, setNumNodes] = useState();
   const [isPanelVisible, setIsPanelVisible] = useState(true);
   const [isUndoAction, setIsUndoAction] = useState(false);
   const [isRedoAction, setIsRedoAction] = useState(false);
   const [hiddenColumns, setHiddenColumns] = useState([]);
-  const [prefsLoaded, setPrefsLoaded] = useState(false);
-  const [viewUpdate, setViewUpdate] = useState(false);
+  const [, setViewUpdate] = useState(false);
 
   const [tempFolder, setTempFolder] = useState(null);
   const [tagReport, setTagReport] = useState({ result: '', passed: [], failed: [] });
@@ -45,12 +46,43 @@ const AGGrid = () => {
 
   const gridRef = useRef(null);
   const loadReceipt = useRef(null);
+  const columnPreferencesReady = useRef(false);
+  const rootSortPending = useRef(null);
+  const rootLoadRows = useRef(null);
+  const rootLoadVersion = useRef(0);
+  const rootRequestId = useRef(null);
+  const afterLoadingPaint = (callback) =>
+    requestAnimationFrame(() => requestAnimationFrame(callback));
+  const applyRootSort = (api) => {
+    const rows = rootSortPending.current;
+    if (!rows) return true;
+    if (!api || !columnPreferencesReady.current || api.getGridOption('rowData') !== rows)
+      return false;
+    rootSortPending.current = null;
+    api.applyColumnState({
+      state: [{ colId: 'audiotrack', sort: 'asc', sortIndex: 0 }],
+      defaultState: { sort: null, sortIndex: null }
+    });
+    return true;
+  };
+
   if (!loadReceipt.current)
     loadReceipt.current = createEditorLoadReceipt(
       (requestId) => window.tagEditApi.tagDataLoaded(requestId),
-      (callback) => requestAnimationFrame(callback)
+      (callback) => requestAnimationFrame(callback),
+      (rows) => {
+        if (rootLoadRows.current !== rows) return;
+        rootLoadRows.current = null;
+        setRootLoadStatus((current) => current ? { ...current, count: rows.length, phase: 'loaded' } : current);
+        setRootLoading(false);
+        setLoading(false);
+      }
     );
-  useEffect(() => () => loadReceipt.current.reset(), []);
+  useEffect(() => () => {
+    rootLoadVersion.current++;
+    rootLoadRows.current = null;
+    loadReceipt.current.reset();
+  }, []);
   const submittedUndos = useRef(new Set());
   const tagSaveInProgress = useRef(false);
   const [undos, setUndos] = useState([]);
@@ -109,13 +141,57 @@ const AGGrid = () => {
   };
 
   const handleSendToChild = (e) => {
-    setLoading(false);
+    const isRoot = e.listType === 'root-tracks';
+    if (e.loadError) {
+      if (e.requestId !== rootRequestId.current) return;
+      rootLoadVersion.current++;
+      rootLoadRows.current = null;
+      rootSortPending.current = null;
+      loadReceipt.current.reset();
+      setRootLoadStatus({ root: e.root, phase: 'error', error: e.loadError });
+      return;
+    }
+    rootLoadVersion.current++;
+    const version = rootLoadVersion.current;
+    rootSortPending.current = null;
+    rootLoadRows.current = null;
+    rootRequestId.current = isRoot ? e.requestId : null;
+    setLoading(isRoot);
+    setRootLoading(isRoot);
+    if (isRoot) gridRef.current?.api?.setGridOption('animateRows', false);
+    if (e.loading) {
+      loadReceipt.current.reset();
+      setRootLoadStatus({ root: e.root, count: e.count, phase: 'loading' });
+      afterLoadingPaint(() => {
+        if (e.requestId && rootLoadVersion.current === version)
+          window.tagEditApi.tagLoadStarted(e.requestId);
+      });
+      return;
+    }
     const rows = Array.isArray(e.results) ? e.results : [];
+    rootLoadRows.current = isRoot ? rows : null;
+    rootSortPending.current = isRoot ? rows : null;
+    setRootLoadStatus(isRoot ? { root: e.root, count: rows.length, phase: 'loading' } : null);
     loadReceipt.current.receive(e.requestId, rows);
-    insertData(rows);
+    if (isRoot) {
+      // Paint the exact count before handing a large result to the grid.
+      afterLoadingPaint(() => {
+        if (rootLoadVersion.current !== version) return;
+        insertData(rows);
+        const api = gridRef.current?.api;
+        if (api && api.getGridOption('rowData') === rows && applyRootSort(api))
+          loadReceipt.current.applied(rows);
+      });
+    } else insertData(rows);
   };
 
   const handleClearTable = () => {
+    rootLoadVersion.current++;
+    rootRequestId.current = null;
+    rootLoadRows.current = null;
+    setRootLoadStatus(null);
+    setRootLoading(false);
+    rootSortPending.current = null;
     loadReceipt.current.reset();
     setRowData([]);
     setLoading(true);
@@ -231,7 +307,13 @@ const AGGrid = () => {
     console.log('hiddenCols: ', hiddenCols); */
     setGridReady(true);
 
-    const prefs = await window.tagEditApi.getPreferencesSync();
+    let prefs;
+    try {
+      prefs = await window.tagEditApi.getPreferencesSync();
+    } catch (error) {
+      console.error('Could not restore tag editor column preferences:', error);
+    }
+    if (params.api.isDestroyed()) return;
 
     const state = prefs?.grids?.tagEdit?.columns;
 
@@ -243,6 +325,9 @@ const AGGrid = () => {
         applyOrder: true
       });
     }
+    columnPreferencesReady.current = true;
+    if (applyRootSort(params.api))
+      loadReceipt.current.applied(params.api.getGridOption('rowData'));
     queueMicrotask(() => {
       syncHiddenColumns();
     });
@@ -311,13 +396,6 @@ const AGGrid = () => {
     return { artist, title, path: paths };
   }, []);
 
-  const onColumnChanged = useCallback(() => {
-    if (!gridRef.current?.api) return;
-
-    const columnState = gridRef.current.api.getColumnState();
-
-    console.log('column state: ', columnState);
-  }, []);
 
   useIpcEvent(
     'context-menu-command',
@@ -733,6 +811,13 @@ const AGGrid = () => {
     setNodesSelected([]);
   }, []);
 
+  const rootCountLabel = Number.isInteger(rootLoadStatus?.count)
+    ? `${rootLoadStatus.count.toLocaleString()} ${rootLoadStatus.count === 1 ? 'track' : 'tracks'}`
+    : 'tracks';
+  const rootSummaryText = rootLoadStatus?.phase === 'loaded'
+    ? `${rootCountLabel} loaded`
+    : rootLoadStatus?.phase === 'error' ? 'Could not load tracks' : `Loading ${rootCountLabel}…`;
+
   const gridClassName = classNames('gridWrapper', {
     'no-panel': !isPanelVisible,
     'two-column': numNodes > 1
@@ -772,7 +857,19 @@ const AGGrid = () => {
         </div>
       )}
 
-      <div className={gridClassName} style={{ width: '100%', height: '100%' }}>
+      <div
+        className={classNames(gridClassName, { 'root-load-pending': rootLoading })}
+        aria-busy={loading && rootLoadStatus?.phase !== 'error'}
+        style={{ width: '100%', height: '100%' }}
+      >
+        {rootLoadStatus?.root && (
+          <div className="root-grid-summary" role="status" aria-live="polite">
+            <span className="root-grid-location" title={rootLoadStatus.root}>{rootLoadStatus.root}</span>
+            <span aria-hidden="true">·</span>
+            <span className="root-grid-count">{rootSummaryText}</span>
+          </div>
+        )}
+        <div className="tag-editor-grid-area">
         <AgGridReact
           ref={gridRef}
           /*  debug={true} */
@@ -785,13 +882,14 @@ const AGGrid = () => {
           getRowId={getRowId}
           theme={myTheme}
           onGridReady={onGridReady}
-          onRowDataUpdated={(event) =>
-            loadReceipt.current.applied(event.api.getGridOption('rowData'))
-          }
+          onRowDataUpdated={(event) => {
+            if (applyRootSort(event.api) && columnPreferencesReady.current)
+              loadReceipt.current.applied(event.api.getGridOption('rowData'));
+          }}
           rowSelection={rowSelectionConfig}
           autoSizeStrategy="fitCellContents"
           onCellValueChanged={handleCellValueChanged}
-          onColumnMoved={(params) => {
+          onColumnMoved={() => {
             persistColumnStateDebounced;
             /* syncRescanPosition(params); */
           }}
@@ -806,8 +904,10 @@ const AGGrid = () => {
           rowDragManaged={true}
           rowDragMultiRow={true}
           onRowClicked={onRowClicked}
+          animateRows={!rootLoading}
           loading={loading}
-          loadingOverlayComponent={() => <CustomLoadingOverlay />}
+          loadingOverlayComponent={CustomLoadingOverlay}
+          loadingOverlayComponentParams={rootLoadStatus || undefined}
           noRowsOverlayComponent={() => <CustomNoRowsOverlay />}
           maintainColumnOrder={true}
           headerHeight={50}
@@ -817,6 +917,7 @@ const AGGrid = () => {
           onCellContextMenu={handleCellContextMenu}
           /* rowClassRules={rowClassRules} */
         />
+        </div>
       </div>
     </>
   );

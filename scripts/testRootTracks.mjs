@@ -24,7 +24,7 @@ const hooks = registerHooks({
     return next(specifier, context);
   }
 });
-const { allTracksByRoot } = await import('../src/main/stats.js');
+const { allTracksByRoot, countTracksByRoot } = await import('../src/main/stats.js');
 db.exec('CREATE TABLE "audio-tracks"(track_id, audiotrack, root, "like"); CREATE INDEX audio_path_nocase ON "audio-tracks"(audiotrack COLLATE NOCASE)');
 const windows = process.platform === 'win32';
 const base = windows ? 'L:/music' : '/music';
@@ -40,6 +40,7 @@ test('root editor loads all catalog tracks physically under the root, including 
   const before = db.prepare('SELECT * FROM "audio-tracks"').all();
   for (const root of windows ? ['L:/music', 'L:\\music', 'l:\\MUSIC\\'] : ['/music', '/music/']) {
     const rows = allTracksByRoot(root);
+    assert.equal(countTracksByRoot(root), rows.length);
     assert.deepEqual(rows.map((row) => row.track_id).sort(), ['one', 'three', 'two']);
     assert.equal(rows.find((row) => row.track_id === 'one').like, 1);
   }
@@ -47,6 +48,8 @@ test('root editor loads all catalog tracks physically under the root, including 
 });
 test('literal wildcard characters in a root never include similarly named sibling folders', () => {
   assert.deepEqual(allTracksByRoot(base + '/A_100%').map((row) => row.track_id), ['three']);
+  assert.equal(countTracksByRoot(base + '/A_100%'), 1);
+  assert.equal(countTracksByRoot(base + '/missing'), 0);
 });
 test('metadata root matching accepts native and scanner paths, chooses the deepest root and excludes siblings', () => {
   const root = path.resolve('root-fixture');

@@ -249,6 +249,7 @@ const emptyChannels = [
 const validators = Object.fromEntries(emptyChannels.map((channel) => [channel, noArgs]));
 Object.assign(validators, {
   'tag-data-loaded': argsOf(id),
+  'tag-load-started': argsOf(id),
   'open-track-editor': argsOf(id),
   'get-tag-artwork': (args) =>
     args.length >= 1 && args.length <= 2 && id(args[0]) && optional(location)(args[1]),

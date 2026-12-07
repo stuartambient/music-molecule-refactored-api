@@ -122,7 +122,7 @@ export const ipcContracts = {
       'rescan-track-error',
       'select-image-from-folder'
     ],
-    ['child-ready', 'tag-data-loaded', 'show-context-menu'],
+    ['child-ready', 'tag-data-loaded', 'tag-load-started', 'show-context-menu'],
     [
       'editor-preview-state',
       'context-menu-command',

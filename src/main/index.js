@@ -99,6 +99,7 @@ import {
   allTracksByGenres,
   distinctDirectories,
   allTracksByRoot,
+  countTracksByRoot,
   albumsByTopFolder
 } from './stats';
 
@@ -922,34 +923,42 @@ guardedIpc.handle('artists-by-num-tracks', async () => {
 });
 
 const editorLoadReceipts = new Map();
+let editorTrackLoadVersion = 0;
 guardedIpc.on('tag-data-loaded', (event, requestId) => {
   const pending = editorLoadReceipts.get(requestId);
   if (pending?.editor.webContents === event.sender) pending.resolve();
 });
 
-function waitForEditorRows(requestId, editor) {
+guardedIpc.on('tag-load-started', (event, requestId) => {
+  const pending = editorLoadReceipts.get(requestId + ':progress');
+  if (pending?.editor.webContents === event.sender) pending.resolve();
+});
+
+function waitForEditorLoad(requestId, editor, phase = 'rows') {
+  const key = phase === 'progress' ? requestId + ':progress' : requestId;
   let timer, closed;
   const ready = new Promise((resolve, reject) => {
-    editorLoadReceipts.set(requestId, { editor, resolve, reject });
+    editorLoadReceipts.set(key, { editor, resolve, reject });
     closed = () => reject(new Error('The tag editor closed before loading finished.'));
     editor.once('closed', closed);
     timer = setTimeout(
       () => reject(new Error('The tag editor did not finish loading. Please try again.')),
-      300000
+      phase === 'progress' ? 15000 : 300000
     );
   });
   return ready.finally(() => {
     clearTimeout(timer);
     editor.removeListener('closed', closed);
-    editorLoadReceipts.delete(requestId);
+    editorLoadReceipts.delete(key);
   });
 }
 
-function openWindowAndSendData(queryResults, listType, requestId) {
+function openWindowAndSendData(queryResults, listType, requestId, root) {
   if (
     !sendToChild('table-data', {
       listType,
       results: queryResults,
+      ...(root ? { root } : {}),
       ...(requestId ? { requestId } : {})
     })
   ) {
@@ -959,10 +968,22 @@ function openWindowAndSendData(queryResults, listType, requestId) {
 
 guardedIpc.handle('get-tracks-by-category', async (event, obj) => {
   const { listType, value, requestId } = obj;
+  const loadVersion = ++editorTrackLoadVersion;
   for (const pending of editorLoadReceipts.values())
     pending.reject(new Error('A newer editor selection replaced this load.'));
   /*  console.log('-----> ', listType, value); */
   try {
+    if (listType === 'root-tracks') {
+      const editor = getWindow('table-data');
+      if (!editor || editor.isDestroyed()) throw new Error('The tag editor is not open.');
+      const count = countTracksByRoot(value);
+      const progressShown = requestId ? waitForEditorLoad(requestId, editor, 'progress') : null;
+      progressShown?.catch(() => {});
+      sendToChild('table-data', { listType, root: value, requestId, loading: true, count });
+      if (progressShown) await progressShown;
+      if (loadVersion !== editorTrackLoadVersion)
+        return { ok: false, message: 'A newer editor selection replaced this load.' };
+    }
     let tracks;
     switch (listType) {
       case 'artist-tracks': {
@@ -984,14 +1005,19 @@ guardedIpc.handle('get-tracks-by-category', async (event, obj) => {
       default:
         return;
     }
+    if (loadVersion !== editorTrackLoadVersion)
+      return { ok: false, message: 'A newer editor selection replaced this load.' };
     const editor = getWindow('table-data');
     if (!editor || editor.isDestroyed()) throw new Error('The tag editor is not open.');
-    openWindowAndSendData(tracks || [], listType, requestId);
-    if (requestId) await waitForEditorRows(requestId, editor);
+    openWindowAndSendData(tracks || [], listType, requestId, listType === 'root-tracks' ? value : undefined);
+    if (requestId) await waitForEditorLoad(requestId, editor);
     if (!event.sender.isDestroyed()) event.sender.send('tracks-loaded', `${listType}-loaded`);
     return { ok: true };
   } catch (err) {
     console.error(err.message);
+    editorLoadReceipts.get(requestId + ':progress')?.reject(err);
+    if (listType === 'root-tracks' && loadVersion === editorTrackLoadVersion)
+      sendToChild('table-data', { listType, root: value, requestId, loadError: err.message });
     return { ok: false, message: err.message };
   }
 });

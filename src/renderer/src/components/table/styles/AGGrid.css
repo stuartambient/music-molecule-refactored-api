@@ -62,3 +62,50 @@
 .gridWrapper .ag-header-cell[col-id='#'] .ag-header-cell-resize:hover::after {
   background: var(--ui-accent, #26b0ff);
 }
+
+/* Keep initial root sorting behind the loading overlay, including pinned cells. */
+.gridWrapper.root-load-pending .ag-row {
+  visibility: hidden;
+}
+
+.gridWrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.tag-editor-grid-area {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+.root-grid-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 6px 10px;
+  border-left: 3px solid var(--ui-accent);
+  border-bottom: 1px solid var(--ui-border);
+  background: var(--ui-raised);
+  color: var(--ui-muted);
+  font: 13px/1.4 'Segoe UI', Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.root-grid-location {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ui-text);
+  font-weight: 600;
+}
+.root-grid-count {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ui-selection);
+  color: var(--ui-on-selection);
+  font-weight: 600;
+  white-space: nowrap;
+}

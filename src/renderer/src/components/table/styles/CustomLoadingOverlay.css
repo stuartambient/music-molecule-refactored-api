@@ -30,3 +30,33 @@
     transform: rotate(360deg);
   }
 }
+
+.table-loading-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  max-width: min(30rem, 80vw);
+  padding: 1rem;
+  color: var(--ui-text, inherit);
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  text-align: center;
+}
+.table-loading-root {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.table-loading-detail,
+.table-loading-error {
+  margin: 0;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.table-loading-error {
+  overflow-wrap: anywhere;
+}

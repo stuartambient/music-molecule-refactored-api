@@ -68,6 +68,11 @@ const allTracksByRoot = (root) => {
   return db.prepare(sql).all(...params);
 };
 
+const countTracksByRoot = (root) => {
+  const { sql, params } = albumTracksQuery(root);
+  return db.prepare(`SELECT COUNT(*) AS count FROM (${sql})`).get(...params).count;
+};
+
 const distinctDirectories = () => {
   // Define the SQL query to get unique color values
   const sql = 'SELECT DISTINCT rootlocation FROM albums';
@@ -116,6 +121,7 @@ export {
   allTracksByArtist,
   allTracksByGenres,
   allTracksByRoot,
+  countTracksByRoot,
   distinctDirectories,
   albumsByTopFolder
 };
