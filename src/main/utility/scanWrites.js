@@ -7,11 +7,18 @@ const catalogs = {
 
 // Recheck under the write lock. Existing rows (including duplicates and user data)
 // are retained; only candidates that another scan has already added are skipped.
-export function commitScanChanges(db, kind, additions, missing, insert) {
+export function commitScanChanges(db, kind, additions, missing, insert, rootsAtStart) {
   const catalog = catalogs[kind];
   if (!catalog) throw new Error('Unknown scan kind.');
   return db
     .transaction(() => {
+      if (rootsAtStart) {
+        const current = db.prepare('SELECT root FROM roots').all().map((row) => scanPathKey(row.root)).sort();
+        const expected = rootsAtStart.map(scanPathKey).sort();
+        if (JSON.stringify(current) !== JSON.stringify(expected))
+          throw new Error('Music folders changed during the scan. Run the update again.');
+      }
+
       const existing = new Set(
         db
           .prepare(`SELECT ${catalog.path} AS path FROM ${catalog.table}`)

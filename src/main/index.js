@@ -746,10 +746,17 @@ guardedIpc.handle('get-roots', async () => {
 
 guardedIpc.handle('update-roots', async (event, roots) => {
   try {
-    const update = await updateRoots(roots);
+    if (scanProgress.snapshot().length || tagSaveQueue.isBusy())
+      throw new Error('Wait for current catalog updates and tag saves to finish before changing music folders.');
+    const update = updateRoots(roots);
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('catalog-changed', 'files');
+      mainWindow.webContents.send('catalog-changed', 'folders');
+    }
     return update;
   } catch (error) {
     console.error(error.message);
+    throw error;
   }
 });
 

@@ -43,8 +43,8 @@ function NativeDragDropFolderInput({ rootDirs, setRootDirs }) {
       setRootDirs(roots);
       setFolders([]);
       setSaved(true);
-    } catch {
-      setError('Could not save the music folders. Your edits are still here; please try again.');
+    } catch (failure) {
+      setError(failure?.message || 'Could not save the music folders. Your edits are still here; please try again.');
     } finally {
       setSaving(false);
     }
@@ -100,7 +100,8 @@ function NativeDragDropFolderInput({ rootDirs, setRootDirs }) {
           </div>
         )}
         <p className="settings-help">
-          Removing a folder from this list does not delete its files. Save to apply your changes.
+          Saving removes catalog entries and likes for folders no longer included.
+          Your music files are kept. Folders covered by another saved root remain in the catalog.
         </p>
         <div className="settings-actions">
           <button type="button" className="settings-secondary" onClick={pickFolders}>

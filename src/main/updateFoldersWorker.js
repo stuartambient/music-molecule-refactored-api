@@ -130,7 +130,7 @@ async function processFolders() {
 
   const parsed = added.length ? await parseNewEntries(added) : [];
   report({ phase: 'saving', processed: 0, total: null });
-  const committed = commitScanChanges(db, 'folders', parsed, missing, insertAlbums);
+  const committed = commitScanChanges(db, 'folders', parsed, missing, insertAlbums, newestRoots);
 
   return {
     new: committed.added.length,

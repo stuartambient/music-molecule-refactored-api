@@ -1,3 +1,4 @@
+import { findScanRoot } from './utility/scanRoots.js';
 import { createRootsTable } from './catalogSchema.js';
 import { assertSupportedSchema } from './catalogMigrations.js';
 import { parentPort, workerData } from 'worker_threads';
@@ -23,14 +24,7 @@ const getRoots = () => {
 
 getRoots();
 
-const findRoot = (file) => {
-  for (const root of newestRoots) {
-    if (file.startsWith(root)) {
-      return root;
-    }
-  }
-  return 'No root found';
-};
+const findRoot = (file) => findScanRoot(file, newestRoots) ?? 'No root found';
 
 const allTracks = () => {
   const alltracks = db.prepare('SELECT track_id, audiotrack, modified, error FROM "audio-tracks"');

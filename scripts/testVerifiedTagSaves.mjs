@@ -328,6 +328,13 @@ test('the real bundled save worker verifies and refreshes a file in the supplied
   const { Worker } = await import('node:worker_threads');
   const { dbPath } = await import('../src/main/connection.js');
   const file = await track('worker-integration');
+  // Scanner paths use forward slashes, while Windows folder pickers return backslashes.
+  if (process.platform === 'win32') {
+    file.id = file.id.replaceAll('\\', '/');
+    db.prepare('UPDATE "audio-tracks" SET audiotrack=? WHERE track_id=?').run(file.id, file.track_id);
+  }
+  db.prepare('INSERT OR IGNORE INTO roots(root) VALUES (?)').run(temporaryRoot);
+
   const workerFile = path.join(temporaryRoot, 'verified-save-worker.cjs');
   await build({
     entryPoints: [path.join(sourceRoot, 'updateTagsWorker.js')],
@@ -385,6 +392,8 @@ test('the real bundled save worker verifies and refreshes a file in the supplied
   assert.equal(result.outcomes[0].verification.status, 'confirmed');
   assert.equal(result.outcomes[0].catalog.status, 'updated');
   assert.equal(saved(file.track_id).title, 'Verified by real worker');
+  assert.equal(saved(file.track_id).root, temporaryRoot);
+  assert.equal(saved(file.track_id).like, 1);
   assert.equal(result.pending.length, 0);
   const beforeAudio = fs.readFileSync(file.id);
   const beforeVersion = getDB().pragma('user_version', { simple: true });

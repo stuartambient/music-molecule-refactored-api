@@ -74,7 +74,7 @@ async function processFiles() {
   const committed = commitScanChanges(db, 'files', parsed, missing, (rows) => {
     const result = insertFiles(db, rows);
     if (!result.success) throw new Error(result.message);
-  });
+  }, newestRoots);
 
   return {
     new: committed.added.map((row) => row.audiotrack),

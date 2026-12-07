@@ -1,4 +1,5 @@
 import db from './connection';
+import { albumTracksQuery } from './catalogPaths.js';
 
 const totalTracks = () => {
   const tracksStmt = db.prepare('SELECT COUNT(*) FROM "audio-tracks"');
@@ -62,11 +63,9 @@ const allTracksByGenres = (genres) => {
 };
 
 const allTracksByRoot = (root) => {
-  // Corrected SQL query string and removed the extra `}`
-  const stmt = db.prepare(`SELECT * FROM "audio-tracks" WHERE root = ?`);
-  // Execute the prepared statement with `root` as the parameter
-  const result = stmt.all(root);
-  return result;
+  // Actual path membership also includes rows whose old root association was lost.
+  const { sql, params } = albumTracksQuery(root);
+  return db.prepare(sql).all(...params);
 };
 
 const distinctDirectories = () => {
