@@ -8,7 +8,8 @@ export function appPaths({
   userData,
   logs,
   resources,
-  testProfile = false
+  testProfile = false,
+  msixTestProfile = false
 }) {
   const paths = platform === 'win32' ? path.win32 : path.posix;
   const data =
@@ -22,14 +23,15 @@ export function appPaths({
             'music-molecule'
           )
         : paths.join(appData, 'Music Molecule Data');
-  if (testProfile) {
-    const override = env.MUSIC_MOLECULE_TEST_DATA_DIR;
+  if (testProfile || msixTestProfile) {
+    // The MSIX trial must never reuse an existing unpacked test or production profile.
+    const override = msixTestProfile ? undefined : env.MUSIC_MOLECULE_TEST_DATA_DIR;
     if (override && !paths.isAbsolute(override))
       throw new Error('The test data directory must be an absolute path.');
     const testData =
       override ||
       (platform === 'win32'
-        ? paths.join(appData, '..', 'Local', 'Music Molecule Test')
+        ? paths.join(appData, '..', 'Local', msixTestProfile ? 'Music Molecule MSIX Test' : 'Music Molecule Test')
         : platform === 'linux'
           ? `${data}-test`
           : paths.join(appData, 'Music Molecule Test'));

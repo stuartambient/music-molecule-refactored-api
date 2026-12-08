@@ -7,6 +7,8 @@ files:
   - '!src/*'
   - '!vendor/**'
   - '!dist/**'
+  - '!dist-msix-test/**'
+  - '!out-msix-test/**'
   - '!website-preview/**'
   - '!electron.vite.config.{js,ts,mjs,cjs}'
   - '!{.eslintignore,.eslintrc.cjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'

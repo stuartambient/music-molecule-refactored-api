@@ -1,0 +1,31 @@
+# Isolated MSIX test package
+
+This is a local compatibility trial, not a Microsoft Store submission. It uses the existing Electron version and does not publish anything.
+
+## Build
+
+From the development worktree, run `npm run build:msix:test -- --sign` on Windows. Visual Studio is not required; the script locates MakeAppx and SignTool in the Windows SDK. A non-exportable private key is created in the current user's Personal certificate store. Only the public certificate is exported.
+
+Outputs are in `dist-msix-test/`; compiled code is in `out-msix-test/`. Production `dist/`, the unpacked `dist-test/` trial, and personal preferences are separate. The build rejects a payload without the compiled MSIX isolation flags, empty packaged settings, mpv and native SQLite. It also rejects catalog/environment files inside the application archive.
+
+Package identity: `MusicMolecule.MsixTest`. Publisher: `CN=Music Molecule MSIX Test`. The default version is the project version plus a fourth component. These are test identities and must be replaced with Partner Center identity information for a real Store submission.
+
+## Install and launch
+
+Run Windows PowerShell: `powershell.exe -NoProfile -File scripts/installMsixTest.ps1 -CheckOnly` to validate the signed artifact without changing Windows trust or installed packages.
+
+For installation, run `powershell.exe -NoProfile -File scripts/installMsixTest.ps1 -Elevate`. Windows may show a UAC administrator prompt. This imports **only the public local-test certificate** into Local Computer / Trusted People, validates the package signature, and installs the distinct test application. It does not add a root CA. Do not use this script to install arbitrary packages or certificates.
+
+Launch **Music Molecule MSIX Test** from Start. The title includes MSIX TEST and the application uses a dedicated `Music Molecule MSIX Test` data profile; it ignores the regular test-data environment override. MSIX may redirect the physical AppData location into its package data area. It starts with an empty catalog/settings; it never copies a production catalog automatically.
+
+Test folder selection/scanning, SQLite, artwork, mpv and built-in playback, tag edits on copied music, settings, playlists, tray controls, restart and reopen. A copied production catalog still references real music; do not use it for tag-write tests.
+
+## Test an update
+
+Close the MSIX test application first. Run `npm run build:msix:test -- --version 1.0.1.0 --sign`, then the install command again. The same package identity and certificate are reused. Check that settings, catalog entries and playlists survive the update. Keep version 1.0.0.0 for comparison; creating the newer artifact does not delete earlier MSIX files.
+
+## Remove the trial
+
+Remove **Music Molecule MSIX Test** in Windows Settings / Apps when finished. MSIX-owned app data may be removed on uninstall; export anything needed first. Data stored outside the package may remain. The test certificate stays trusted until explicitly removed from Local Computer / Trusted People using its thumbprint in `dist-msix-test/signing-info.json`. Removing the package does not remove that certificate. Do not delete other certificates.
+
+The signing certificate is for local testing only. The Store release will use Microsoft Store signing and requires its own certification, listing, package identity and release readiness checks.

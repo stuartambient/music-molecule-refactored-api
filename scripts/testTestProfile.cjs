@@ -8,7 +8,7 @@ const console = require('node:console');
 if (!process.versions.electron) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'music-test-profile-'));
   try {
-    for (const mode of ['normal', 'flag', 'reuse', 'environment', 'dev']) {
+    for (const mode of ['normal', 'flag', 'reuse', 'environment', 'dev', 'msix']) {
       const folder = path.join(root, mode === 'reuse' ? 'flag' : mode);
       fs.mkdirSync(folder, { recursive: true });
       const env = { ...process.env, PROFILE_TEST_ROOT: folder, PROFILE_TEST_MODE: mode };
@@ -57,6 +57,8 @@ if (!process.versions.electron) {
     packages: 'external',
     outfile: bundle,
     define: {
+      __MUSIC_MOLECULE_TEST_BUILD__: mode === 'msix' ? 'true' : 'false',
+      __MUSIC_MOLECULE_MSIX_TEST_BUILD__: mode === 'msix' ? 'true' : 'false',
       'import.meta.env.PROD': mode === 'dev' ? 'false' : 'true',
       'import.meta.env.MODE': JSON.stringify(mode === 'dev' ? 'development' : 'production'),
       'import.meta.env.MAIN_VITE_DB_PATH_DEV': JSON.stringify(
@@ -78,7 +80,7 @@ if (!process.versions.electron) {
         assert.equal(paths.userData, productionProfile);
         assert.equal(fs.existsSync(path.join(root, 'Local', 'Music Molecule Test')), false);
       } else {
-        const isolated = path.join(root, 'Local', 'Music Molecule Test');
+        const isolated = path.join(root, 'Local', mode === 'msix' ? 'Music Molecule MSIX Test' : 'Music Molecule Test');
         assert.equal(paths.testProfile, true);
         assert.equal(module.dbPath, path.join(isolated, 'music.db'));
         assert.equal(module.backupDirectory, path.join(isolated, 'backups'));
@@ -120,7 +122,7 @@ if (!process.versions.electron) {
         await win.webContents.executeJavaScript('window.testProfile'),
         paths.testProfile
       );
-      if (paths.testProfile) assert.match(win.getTitle(), /TEST PROFILE/);
+      if (paths.testProfile) assert.match(win.getTitle(), mode === 'msix' ? /MSIX TEST/ : /TEST PROFILE/);
       else assert.doesNotMatch(win.getTitle(), /TEST PROFILE/);
       assert.equal(
         fs.readFileSync(path.join(productionData, 'music.db'), 'utf8'),

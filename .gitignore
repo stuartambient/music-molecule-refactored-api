@@ -43,3 +43,7 @@ ProfilingData
 !/src/main/assets/tray.png
 
 !/src/main/assets/tray.svg
+
+# Isolated Microsoft Store/MSIX compatibility trial
+/dist-msix-test/
+/out-msix-test/
