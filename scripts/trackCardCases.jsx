@@ -115,7 +115,21 @@ window.trackCardTests = (async () => {
       button('Save changes').disabled,
     'Confirmed save did not reset baseline'
   );
-  await click(button('Choose image…'));
+  const originalPicker = window.tagEditApi.selectImageFromFolder;
+  let resolvePicker, pickerCalls = 0;
+  window.tagEditApi.selectImageFromFolder = () => {
+    pickerCalls++;
+    return new Promise((resolve) => { resolvePicker = resolve; });
+  };
+  await act(async () => { button('Choose image…').click(); button('Choose image…').click(); });
+  assert(pickerCalls === 1 && button('Choose image…').disabled && button('Save changes').disabled,
+    'Repeated activation opened overlapping image pickers');
+  await act(async () => resolvePicker());
+  assert(!button('Choose image…').disabled && button('Save changes').disabled, 'Cancelled picker did not release controls or dirtied artwork');
+  await act(async () => { button('Choose image…').click(); button('Choose image…').click(); });
+  assert(pickerCalls === 2, 'Picker did not reopen after cancel or opened twice');
+  await act(async () => { emit('save-image-folder', 'C:/Fixture/front.png'); resolvePicker(); });
+  window.tagEditApi.selectImageFromFolder = originalPicker;
   await click(button('Save changes'));
   assert(
     saves.at(-1)[0].updates['picture-location'] === 'C:/Fixture/front.png',

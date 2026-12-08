@@ -69,6 +69,7 @@ import { createScanCoordinator } from './scanCoordinator.js';
 import { createEditorCatalogChanges } from './editorCatalogChanges.js';
 import { createScanSchedule } from './scanSchedule.js';
 import { createCoverDownloads } from './coverDownloads.js';
+import { createTagImagePicker } from './tagImagePicker.js';
 import { downloadCoverFile } from './coverDownloader.js';
 /* import { simulateCorruption } from './simulateDbCorruption.js'; */
 import { restoreLatestBackup } from './restoreBackup.js';
@@ -1575,55 +1576,14 @@ guardedIpc.handle('download-tag-image', (event, fileUrl, filePath, delayDownload
     : { status: 'error', message: 'This window cannot request tag artwork.' }
 );
 
-guardedIpc.handle('select-image-from-folder', async (event, arr, delayDownload = false) => {
-  let tempFile;
-  /* const filePath = arr; */
-  const startFolder = Array.isArray(arr) ? path.dirname(arr[0]) : path.dirname(arr);
-  const targetWindow = BrowserWindow.fromWebContents(event.sender);
-
-  try {
-    const result = await dialog.showOpenDialog(targetWindow, {
-      defaultPath: path.normalize(startFolder),
-      properties: ['openFile'],
-      filters: [{ name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'gif', 'webp'] }]
-    });
-
-    if (result.canceled || result.filePaths.length === 0) {
-      targetWindow.webContents.send('updated-tags', 'update-cancelled');
-      return;
-    }
-
-    tempFile = result.filePaths[0].replace(/\\/g, '/');
-    grantArtworkAccess(event.sender, tempFile);
-
-    if (delayDownload) {
-      console.log('delayDownload------> :', delayDownload);
-      return targetWindow.webContents.send('save-image-folder', tempFile);
-    }
-    /* 
-    const workerPath = process.resourcesPath;
-    let remove = false;
-    targetWindow.webContents.send('update-tags', 'starting');
-    await createUpdateTagImageWorker({
-      workerData: { workerPath: workerPath, data: { tempFile, filePath, remove } }
-    })
-      .on('message', () => {
-        targetWindow.webContents.send('update-tags', 'image(s) updated');
-      })
-      .on('error', (err) => {
-        console.error('Worker error:', err);
-        targetWindow.webContents.send('update-tags', 'error processing');
-      })
-      .on('exit', (code) => {
-        if (code !== 0) {
-          console.error(`Worker stopped with exit code ${code}`);
-        }
-      })
-      .postMessage(''); */
-  } catch (error) {
-    console.error(error.message);
-  }
+const pickTagImage = createTagImagePicker({
+  dialog,
+  windowForSender: (sender) => BrowserWindow.fromWebContents(sender),
+  grantArtworkAccess
 });
+guardedIpc.handle('select-image-from-folder', (event, files, delayed = false) =>
+  pickTagImage(event.sender, files, delayed)
+);
 
 /* guardedIpc.handle('refresh-cover', async (event, ...args) => {
   const [file, filepath] = args;

@@ -30,9 +30,10 @@ export default function TrackMetadataCard() {
     [, setTagReport] = useState(null);
   const [queued, setQueued] = useState(null);
   const [artworkNotice, setArtworkNotice] = useState('');
+  const [pickingImage, setPickingImage] = useState(false);
   const switchDialog = useRef(null),
     pickerFor = useRef(null);
-  const busy = saving || updateStatus === 'starting';
+  const busy = saving || updateStatus === 'starting' || pickingImage;
   const reason = track ? singleTrackEditReason(track) : '';
   const original = useMemo(() => (track ? singleTrackDraft(track) : {}), [track]);
   const dirty =
@@ -48,7 +49,7 @@ export default function TrackMetadataCard() {
   };
   const receive = (data) => {
     if (data?.listType !== 'single-track' || !data.results?.track_id) return;
-    if (busy || dirty) {
+    if (busy || pickerFor.current || dirty) {
       if (data.results.track_id !== track?.track_id) setQueued(data.results);
       return;
     }
@@ -76,7 +77,7 @@ export default function TrackMetadataCard() {
   useIpcEvent(
     'save-image-folder',
     (path) => {
-      if (!busy && pickerFor.current === track?.track_id) setArtwork(path);
+      if (!saving && updateStatus !== 'starting' && pickerFor.current === track?.track_id) setArtwork(path);
     },
     'tagEditApi'
   );
@@ -121,7 +122,9 @@ export default function TrackMetadataCard() {
     };
   }, [track, artwork]);
   const choose = async () => {
+    if (!track || busy || reason || pickerFor.current) return;
     pickerFor.current = track.track_id;
+    setPickingImage(true);
     setError('');
     try {
       await window.tagEditApi.selectImageFromFolder(track.audiotrack, true);
@@ -129,6 +132,7 @@ export default function TrackMetadataCard() {
       setError(failure.message);
     } finally {
       pickerFor.current = null;
+      setPickingImage(false);
     }
   };
   const search = async () => {
@@ -320,7 +324,7 @@ export default function TrackMetadataCard() {
       </div>
       <footer className="track-card-footer">
         <span role="status">
-          {busy ? 'Saving and checking…' : dirty ? 'Unsaved changes' : 'No unsaved changes'}
+          {pickingImage ? 'Choosing image…' : busy ? 'Saving and checking…' : dirty ? 'Unsaved changes' : 'No unsaved changes'}
         </span>
         <button type="button" onClick={() => window.close()}>
           {dirty ? 'Cancel' : 'Close'}
@@ -345,7 +349,9 @@ export default function TrackMetadataCard() {
         >
           <h2 id="track-card-switch-title">Open another track?</h2>
           <p>
-            {busy
+            {pickingImage
+              ? 'Finish choosing an image before changing tracks.'
+              : busy
               ? 'Wait for the current save to finish before changing tracks.'
               : 'Discard your unsaved form changes and open the selected track?'}
           </p>
