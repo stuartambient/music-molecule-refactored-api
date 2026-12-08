@@ -17,7 +17,7 @@ export function createTagSaveQueue({ createWorker, onChange = () => {} }) {
           if (finished) return;
           finished = true;
           send(value);
-          if (value.res?.files?.length) onChange(value);
+          if (value.res?.files?.length) onChange(value, target);
           resolve(value);
         };
         const fail = (error) =>

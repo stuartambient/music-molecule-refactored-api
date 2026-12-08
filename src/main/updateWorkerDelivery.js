@@ -5,6 +5,10 @@ export function runUpdateWorker(createWorker, workerData, target, kind, errorKin
     if (finished) return;
     finished = true;
     progress.onFinish?.(progressId);
+    if (!error) {
+      try { progress.onChange?.(result); }
+      catch (failure) { console.error('Could not refresh editor rows:', failure); }
+    }
     if (!target || target.isDestroyed()) return;
     if (error)
       target.send('update-error', errorKind, {

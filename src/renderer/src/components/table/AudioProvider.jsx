@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, useCallback } from 'react';
 import { AudioContext } from './audioContext';
 import { PlaybackAudio } from '../../utility/playbackAudio.js';
 import { EditorMpvPlayback } from '../../utility/editorMpvPlayback.js';
@@ -92,7 +92,7 @@ export const AudioProvider = ({ children }) => {
   const togglePlayback = () => {
     if (selected.current) playTrack(selected.current);
   };
-  const stopTrack = () => {
+  const stopTrack = useCallback(() => {
     const audio = audioRef.current;
     request.current++;
     selected.current = null;
@@ -109,7 +109,12 @@ export const AudioProvider = ({ children }) => {
     setElapsed(0);
     setDuration(0);
     setError('');
-  };
+  }, []);
+  const stopRemovedTracks = useCallback((paths, platform) => {
+    const normalize = (file) => platform === 'win32' ? file.replaceAll('\\', '/').toLowerCase() : file;
+    if (selected.current && paths.some((file) => normalize(file) === normalize(selected.current)))
+      stopTrack();
+  }, [stopTrack]);
   const seekTo = (position) => {
     const audio = audioRef.current;
     if (
@@ -189,7 +194,7 @@ export const AudioProvider = ({ children }) => {
       audio.nativeAudio.removeAttribute('src');
       audio.nativeAudio.load();
     };
-  }, []);
+  }, [stopTrack]);
 
   return (
     <AudioContext.Provider
@@ -202,6 +207,7 @@ export const AudioProvider = ({ children }) => {
         playTrack,
         togglePlayback,
         stopTrack,
+        stopRemovedTracks,
         seekTo,
         volume,
         changeVolume

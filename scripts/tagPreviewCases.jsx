@@ -215,6 +215,17 @@ window.previewTests = (async () => {
     'Old play failure damaged new preview'
   );
   results.push('PASS stop reset and stale play-promise rejection handling');
+  await act(async () => context.stopRemovedTracks([tracks[0]], 'win32'));
+  assert(context.currentTrack === tracks[1] && context.isPlaying, 'Removing another track interrupted preview');
+  await act(async () => context.stopRemovedTracks([tracks[1].toLowerCase().replaceAll('/', '\\')], 'win32'));
+  assert(!context.currentTrack && !context.isPlaying && fake.paused && !fake.src,
+    'Removed native preview retained buffered audio or selection');
+  await click(button('Play track preview'));
+  await click(button('Pause preview'));
+  await act(async () => context.stopRemovedTracks([tracks[0]], 'win32'));
+  assert(!context.currentTrack && !fake.src, 'Removing a paused track left it available for resume');
+  results.push('PASS native removal clears buffered/paused preview; unrelated deletions do not interrupt playback');
+
   await act(async () => {
     window.dispatchEvent(new Event('resetAudio'));
   });
@@ -317,6 +328,15 @@ window.previewTests = (async () => {
   assert(context.error.includes('Decode failed') && !context.isPlaying, 'mpv failure was hidden');
   await click(button('Play preview'));
   assert(loads.length === 3 && !context.error, 'mpv retry failed');
+  const removedSession = loads.at(-1).sessionId;
+  await act(async () => context.stopRemovedTracks([tracks[0]], 'win32'));
+  assert(context.currentTrack === tracks[1] && !stops.includes(removedSession), 'Unrelated removal stopped mpv');
+  await act(async () => context.stopRemovedTracks([tracks[1]], 'win32'));
+  assert(!context.currentTrack && !context.isPlaying && stops.includes(removedSession) && previewListeners.size === 0,
+    'Removed mpv preview did not stop its session and unsubscribe');
+  await publish({ ...snapshot, sessionId: removedSession, paused: false });
+  assert(!context.currentTrack && !context.isPlaying, 'Late mpv state restarted a removed preview');
+
   await act(async () => window.dispatchEvent(new Event('resetAudio')));
   assert(!context.currentTrack && previewListeners.size === 0, 'mpv reset leaked playback');
   await click(button('Play track preview'));
@@ -332,7 +352,7 @@ window.previewTests = (async () => {
     });
   await act(async () => root.render(<PreviewFixture />));
   await click(button('Play track preview'));
-  await click(button('Stop preview'));
+  await act(async () => context.stopRemovedTracks([tracks[0]], 'win32'));
   const loadCount = loads.length;
   await act(async () => resolvePreferences({ playbackBackend: 'mpv' }));
   assert(

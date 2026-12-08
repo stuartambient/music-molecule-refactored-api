@@ -1,3 +1,5 @@
+import { tagEditReason } from './tagEditing.js';
+
 const fields = (group, definitions) =>
   definitions.map(([key, label, type = 'text']) => ({ key, label, type, group }));
 export const singleTrackFields = [
@@ -39,14 +41,7 @@ export const singleTrackFields = [
     ['replayGainTrackPeak', 'ReplayGain track peak', 'number']
   ])
 ];
-export function singleTrackEditReason(track) {
-  if (!track || track.temporary) return 'Add this track to the catalog before editing its tags.';
-  if (!/\.(mp3|flac)$/i.test(track.audiotrack || ''))
-    return 'Tag editing currently supports MP3 and FLAC. Editing additional formats is planned.';
-  if (track.error)
-    return 'This track has a Track Error. Recheck it successfully in Tags before editing.';
-  return '';
-}
+export const singleTrackEditReason = tagEditReason;
 export function singleTrackDraft(track) {
   return Object.fromEntries(
     singleTrackFields.map(({ key, type }) => [

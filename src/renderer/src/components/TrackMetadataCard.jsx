@@ -6,6 +6,7 @@ import {
   singleTrackChanges,
   singleTrackEditReason
 } from '../../../shared/singleTrackFields.js';
+import { tagEditingFormat, experimentalTagEditingHelp } from '../../../shared/tagEditing.js';
 import { handlePicture } from '../utility/audioUtils';
 import { openChildWindow } from './ChildWindows/openChildWindow';
 import TagUpdateStatus from './table/TagUpdateStatus';
@@ -176,6 +177,11 @@ export default function TrackMetadataCard() {
           setUpdateStatus={setUpdateStatus}
           setTagReport={setTagReport}
         />
+        {track && tagEditingFormat(track.audiotrack).experimental && (
+          <p className="track-card-notice" role="note" title={experimentalTagEditingHelp}>
+            Experimental tag editing · {tagEditingFormat(track.audiotrack).label}. Some fields may not be supported. Test on copies first.
+          </p>
+        )}
         {reason && (
           <p className="track-card-notice" role="status">
             {reason}

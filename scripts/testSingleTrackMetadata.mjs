@@ -6,6 +6,7 @@ import {
   singleTrackChanges,
   singleTrackEditReason
 } from '../src/shared/singleTrackFields.js';
+import { tagEditingFormat, tagEditingSummary, tagEditReason } from '../src/shared/tagEditing.js';
 import reducer from '../src/renderer/src/audioPlayerReducer.js';
 import { trayPlayback } from '../src/shared/trayPlayback.js';
 import { canRequest } from '../src/shared/ipcContract.js';
@@ -44,7 +45,9 @@ test('card fields submit only changed supported tags, including deletion, number
     )
   );
   assert.match(singleTrackEditReason({ ...track, temporary: true }), /catalog/);
-  assert.match(singleTrackEditReason({ ...track, audiotrack: 'album.m4a' }), /MP3 and FLAC/);
+  for (const ext of ['m4a', 'ogg', 'oga', 'opus', 'ape'])
+    assert.equal(singleTrackEditReason({ ...track, audiotrack: `album.${ext}` }), '');
+  assert.match(singleTrackEditReason({ ...track, audiotrack: 'album.wav' }), /read-only/);
   assert.match(singleTrackEditReason({ ...track, error: 'Cannot read' }), /Recheck/);
   assert.equal(singleTrackEditReason(track), '');
 });
@@ -127,4 +130,18 @@ test('card opens only from main and artwork reads require editor authorization',
       artworkAllowed: () => false
     })
   );
+});
+
+
+test('format policy distinguishes tested, experimental and read-only formats consistently', () => {
+  for (const ext of ['mp3', 'flac']) assert.deepEqual(tagEditingFormat(`A.${ext}`), { label: ext.toUpperCase(), supported: true, experimental: false });
+  for (const ext of ['m4a', 'ogg', 'oga', 'opus', 'ape']) {
+    assert.equal(tagEditingFormat(`A.${ext.toUpperCase()}`).experimental, true);
+    assert.equal(tagEditReason({ ...track, audiotrack: `A.${ext}` }), '');
+    assert.match(tagEditReason({ ...track, audiotrack: `A.${ext}`, error: 'bad' }), /Recheck/);
+  }
+  for (const ext of ['wav', 'aac', 'dsf']) assert.match(tagEditReason({ ...track, audiotrack: `A.${ext}` }), /read-only/);
+  assert.equal(tagEditingSummary([{ audiotrack: 'a.mp3' }, { audiotrack: 'b.flac' }]), '');
+  assert.equal(tagEditingSummary([{ audiotrack: 'a.ogg' }, { audiotrack: 'b.oga' }, { audiotrack: 'c.wav' }]),
+    'Experimental tag editing: Ogg. Read-only formats: WAV.');
 });

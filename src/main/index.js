@@ -66,6 +66,7 @@ import { childDefinitions } from './childWindowDefinitions.js';
 import { runUpdateWorker } from './updateWorkerDelivery.js';
 import { createScanProgressHub } from './scanProgress.js';
 import { createScanCoordinator } from './scanCoordinator.js';
+import { createEditorCatalogChanges } from './editorCatalogChanges.js';
 import { createScanSchedule } from './scanSchedule.js';
 import { createCoverDownloads } from './coverDownloads.js';
 import { downloadCoverFile } from './coverDownloader.js';
@@ -347,9 +348,13 @@ const scanProgressHooks = {
   onFinish: (id) => scanProgress.finish(id)
 };
 guardedIpc.handle('get-scan-progress', () => scanProgress.snapshot());
+const publishEditorCatalogChanges = createEditorCatalogChanges({
+  getEditor: () => getWindow('table-data'), getCatalog: getDB, platform: process.platform
+});
 const coordinateScan = createScanCoordinator({
   ...scanProgressHooks,
-  onChange: (kind) => {
+  onChange: (kind, result) => {
+    if (kind === 'files') publishEditorCatalogChanges([...result.new, ...result.deleted]);
     if (mainWindow && !mainWindow.isDestroyed())
       mainWindow.webContents.send('catalog-changed', kind);
   }
@@ -813,7 +818,8 @@ guardedIpc.handle('update-meta', () => {
     mainWindow?.webContents,
     'metadata',
     'meta-error',
-    scanProgressHooks
+    { ...scanProgressHooks, onChange: (result) =>
+      publishEditorCatalogChanges((result.details?.modified || []).map((file) => file.id)) }
   );
 });
 
@@ -953,11 +959,12 @@ function waitForEditorLoad(requestId, editor, phase = 'rows') {
   });
 }
 
-function openWindowAndSendData(queryResults, listType, requestId, root) {
+function openWindowAndSendData(queryResults, listType, requestId, root, value) {
   if (
     !sendToChild('table-data', {
       listType,
       results: queryResults,
+      selection: { listType, value },
       ...(root ? { root } : {}),
       ...(requestId ? { requestId } : {})
     })
@@ -1009,7 +1016,7 @@ guardedIpc.handle('get-tracks-by-category', async (event, obj) => {
       return { ok: false, message: 'A newer editor selection replaced this load.' };
     const editor = getWindow('table-data');
     if (!editor || editor.isDestroyed()) throw new Error('The tag editor is not open.');
-    openWindowAndSendData(tracks || [], listType, requestId, listType === 'root-tracks' ? value : undefined);
+    openWindowAndSendData(tracks || [], listType, requestId, listType === 'root-tracks' ? value : undefined, value);
     if (requestId) await waitForEditorLoad(requestId, editor);
     if (!event.sender.isDestroyed()) event.sender.send('tracks-loaded', `${listType}-loaded`);
     return { ok: true };
@@ -1220,7 +1227,8 @@ guardedIpc.handle('get-shuffled-tracks', async (_, args) => {
 
 const tagSaveQueue = createTagSaveQueue({
   createWorker: createUpdateTagsWorker,
-  onChange: (result) => {
+  onChange: (result, sender) => {
+    publishEditorCatalogChanges(result.res.files.map((row) => row.audiotrack), sender);
     if (mainWindow && !mainWindow.isDestroyed()) {
       mainWindow.webContents.send('catalog-tracks-updated', result.res.files);
       mainWindow.webContents.send('updated-tags', 'updated-tags');
@@ -1240,10 +1248,10 @@ guardedIpc.handle('get-pending-tag-saves', () => pendingTagSaveSummary(getDB()))
 guardedIpc.handle('update-tags', (event, data) => {
   if (getWindow('track-card')?.webContents === event.sender) {
     if (data.length !== 1) throw new Error('The track card saves one track at a time.');
-    const track = getDB()
-      .prepare('SELECT * FROM "audio-tracks" WHERE track_id = ?')
-      .get(data[0].track_id);
-    const reason = singleTrackEditReason(track);
+  }
+  const lookup = getDB().prepare('SELECT * FROM "audio-tracks" WHERE track_id = ?');
+  for (const edit of data) {
+    const reason = singleTrackEditReason(lookup.get(edit.track_id));
     if (reason) throw new Error(reason);
   }
   return queueTagSave(event, data);
@@ -1267,6 +1275,7 @@ guardedIpc.handle('rescan-track-error', (event, track, id) => {
       if (completed) return;
       completed = true;
       sendResult(result);
+      if (result.rescanned) publishEditorCatalogChanges([result.rescanned.audiotrack], sender);
       resolve(result);
     };
     const fail = (error) => finish({ id, processed: track, success: false, error });

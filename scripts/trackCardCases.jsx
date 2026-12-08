@@ -206,7 +206,7 @@ window.trackCardTests = (async () => {
   await act(async () =>
     emit('send-to-child', {
       listType: 'single-track',
-      results: { ...other, track_id: 'alac', audiotrack: 'C:/Fixture/lossless.m4a' }
+      results: { ...other, track_id: 'wav', audiotrack: 'C:/Fixture/pcm.wav' }
     })
   );
   assert(
@@ -214,6 +214,14 @@ window.trackCardTests = (async () => {
       document.getElementById('track-card-title').matches(':disabled'),
     'Unsupported format is editable'
   );
+  for (const extension of ['m4a', 'ogg', 'opus', 'ape']) {
+    await act(async () => emit('send-to-child', { listType: 'single-track', results: {
+      ...other, track_id: extension, audiotrack: `C:/Fixture/test.${extension}`
+    } }));
+    assert(document.body.textContent.includes('Experimental tag editing') &&
+      !document.getElementById('track-card-title').matches(':disabled'),
+      `Experimental ${extension} is not clearly labelled and editable`);
+  }
   await act(async () =>
     emit('send-to-child', { listType: 'single-track', results: { ...track, error: 'Read failed' } })
   );

@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
+import process from 'node:process';
 import { createRequire, registerHooks } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { test } from 'node:test';
 import { findScanRoot } from '../src/main/utility/scanRoots.js';
+import { createEditorCatalogChanges } from '../src/main/editorCatalogChanges.js';
 
 const require = createRequire(import.meta.url);
 if (!process.versions.electron) {
@@ -61,4 +63,21 @@ test('metadata root matching accepts native and scanner paths, chooses the deepe
   assert.equal(findScanRoot(path.join(root + ' extras', 'track.m4a'), [root]), undefined);
   if (windows) assert.equal(findScanRoot(scanner.toUpperCase(), [root]), root);
 });
+test('editor scan deltas read committed SQLite rows, retain duplicate paths and report only actual deletions', () => {
+  const file = base + '/Sync/file.flac';
+  insert.run('sync-one', file, base, 0);
+  insert.run('sync-two', file, base, 0);
+  db.prepare('UPDATE "audio-tracks" SET "like"=1 WHERE track_id=?').run('sync-one');
+  const messages = [];
+  const publish = createEditorCatalogChanges({
+    getEditor: () => ({ isDestroyed: () => false, webContents: { send: (...args) => messages.push(args) } }),
+    getCatalog: () => db, platform: process.platform
+  });
+  publish([file, file, base + '/removed.flac']);
+  assert.deepEqual(messages[0][1].rows.map((row) => row.track_id).sort(), ['sync-one', 'sync-two']);
+  assert.equal(messages[0][1].rows.find((row) => row.track_id === 'sync-one').like, 1);
+  assert.deepEqual(messages[0][1].removedPaths, [base + '/removed.flac']);
+  assert.equal(db.prepare('SELECT COUNT(*) AS count FROM "audio-tracks" WHERE audiotrack=?').get(file).count, 2);
+});
+
 process.on('exit', () => { db.close(); hooks.deregister(); delete globalThis.__rootTrackTestDB; });

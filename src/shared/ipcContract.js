@@ -130,6 +130,7 @@ export const ipcContracts = {
       'theme-preferences-updated',
       'form-menu-command',
       'rescanned-track',
+      'catalog-rows-changed',
       'reset-table',
       'save-image-folder',
       'send-to-child',

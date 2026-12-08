@@ -1,6 +1,8 @@
-/* global document, window, requestAnimationFrame */
+/* global document, window, requestAnimationFrame, getComputedStyle */
 import { act } from 'react';
+import { getGridApi } from 'ag-grid-community';
 import { createRoot } from 'react-dom/client';
+import { useAudio } from '../src/renderer/src/components/table/audioContext.js';
 import { AudioProvider } from '../src/renderer/src/components/table/AudioProvider';
 import AGGrid from '../src/renderer/src/components/table/AGGrid';
 import { EditorThemeContext } from '../src/renderer/src/editorThemeContext';
@@ -8,6 +10,8 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const listeners = new Map(),
   receipts = [];
 const loadingPaints = [];
+let previewContext;
+export function PreviewProbe() { previewContext = useAudio(); return null; }
 let resolvePreferences;
 const columnPreferences = new Promise((resolve) => { resolvePreferences = resolve; });
 
@@ -50,6 +54,7 @@ window.editorGridLoadTests = (async () => {
     root.render(
       <EditorThemeContext.Provider value={{ theme: 'basic' }}>
         <AudioProvider>
+          <PreviewProbe />
           <AGGrid />
         </AudioProvider>
       </EditorThemeContext.Provider>
@@ -168,12 +173,123 @@ window.editorGridLoadTests = (async () => {
     'The completed summary did not follow the latest root');
   assert(firstPath() === rows[2].audiotrack, 'Superseded rows replaced the final root');
 
+  // Exercise the actual grid model, not a mocked transaction API.
+  const api = getGridApi(document.querySelector('[grid-id]').getAttribute('grid-id'));
+  assert(api, 'Could not find the real grid API');
+  const catalogRows = [
+    { track_id: 'blank', audiotrack: 'F:/Music/a.flac', album: '', title: 'First' },
+    { track_id: 'b', audiotrack: 'F:/Music/b.flac', album: 'B album', title: 'Second' },
+    { track_id: 'z', audiotrack: 'F:/Music/z.flac', album: 'Z album', title: 'Last' }
+  ];
+  await emit('send-to-child', { listType: 'root-tracks', root: 'F:/Music', requestId: 'sync-root',
+    selection: { listType: 'root-tracks', value: 'F:/Music' }, results: catalogRows });
+  await waitFor(() => receipts.includes('sync-root'), 'Sync fixture did not load');
+  await act(async () => api.applyColumnState({ state: [{ colId: 'album', sort: 'asc' }], defaultState: { sort: null } }));
+  const ids = () => { const result = []; api.forEachNodeAfterFilterAndSort((node) => result.push(node.id)); return result.join(','); };
+  assert(ids() === 'blank,b,z', 'Initial album sort is incorrect');
+  await act(async () => api.getRowNode('blank').setDataValue('album', 'Dinner with the Baxters'));
+  const saved = { ...catalogRows[0], album: 'Dinner with the Baxters', title: 'Verified from DB' };
+  window.tagEditApi.updateTags = async () => {
+    for (const callback of listeners.get('updated-tags') || []) callback({
+      passed: [{ track_id: 'blank' }], res: { files: [saved] }
+    });
+  };
+  await act(async () => document.querySelector('#save-all').click());
+  await waitFor(() => api.getRowNode('blank').data.title === 'Verified from DB', 'Save did not replace row with database result');
+  assert(ids() === 'blank,b,z', 'Saved album jumped to its alphabetical position: ' + ids());
+  await act(async () => api.applyColumnState({ state: [{ colId: 'album', sort: 'desc' }] }));
+  assert(ids() === 'z,blank,b', 'Explicit descending sort did not release frozen positions');
+  await act(async () => api.applyColumnState({ state: [{ colId: 'album', sort: 'asc' }] }));
+  assert(ids() === 'b,blank,z', 'Explicit ascending sort did not place saved album correctly');
+
+  await act(async () => api.getRowNode('blank').setDataValue('album', 'My unsaved album'));
+  const scanRow = { ...saved, album: 'External album', title: 'Scanned title' };
+  const incoming = { track_id: 'new', audiotrack: 'F:/Music/new.flac', album: 'A new album' };
+  await emit('catalog-rows-changed', { rows: [scanRow, incoming,
+    { track_id: 'other', audiotrack: 'F:/MusicSibling/outside.flac' }],
+    removedPaths: ['F:/Music/z.flac'], platform: 'win32' });
+  assert(api.getRowNode('blank').data.album === 'My unsaved album', 'Scan overwrote an unsaved edit');
+  assert(api.getRowNode('blank').data.title === 'Scanned title', 'Unedited field did not receive database value');
+  assert(ids() === 'b,blank,new', 'Scan moved existing rows instead of appending matching additions');
+  assert(!api.getRowNode('other') && !api.getRowNode('z'), 'Scan membership/deletion was incorrect');
+  assert(document.querySelector('.root-grid-summary').textContent.includes('3 tracks loaded'), 'Count did not follow scan changes');
+  await act(async () => document.querySelector('#undo-last').click());
+  await waitFor(() => api.getRowNode('blank').data.album === 'External album', 'Undo did not restore latest catalog value');
+
+  await act(async () => api.getRowNode('blank').setDataValue('title', 'Keep this other edit'));
+  await act(async () => api.getRowNode('b').setDataValue('title', 'Discard deleted track edit'));
+  await act(async () => api.startEditingCell({ rowIndex: api.getRowNode('b').rowIndex, colKey: 'album' }));
+  await emit('catalog-rows-changed', { rows: [], removedPaths: ['F:/Music/b.flac'], platform: 'win32' });
+  await waitFor(() => !api.getRowNode('b'), 'Scan removal kept a row with unfinished edits');
+  assert(api.getEditingCells().length === 0, 'Removed file retained an active cell editor');
+  assert(api.getRowNode('blank').data.title === 'Keep this other edit', 'Scan discarded an unrelated edit');
+  assert(!document.body.textContent.includes('Catalog changes are waiting'), 'Removed row left a pending-edits notice');
+  await act(async () => document.querySelector('#undo-last').click());
+  await waitFor(() => api.getRowNode('blank').data.title === 'Scanned title', 'Undo still targeted a removed track');
+
+  await act(async () => api.startEditingCell({ rowIndex: api.getRowNode('blank').rowIndex, colKey: 'album' }));
+  await emit('catalog-rows-changed', { rows: [{ ...scanRow, title: 'After active edit' }], removedPaths: [], platform: 'win32' });
+  assert(api.getRowNode('blank').data.title === 'Scanned title', 'Scan interrupted an active cell editor');
+  await act(async () => api.stopEditing(true));
+  await waitFor(() => api.getRowNode('blank').data.title === 'After active edit', 'Deferred scan did not apply when editing stopped');
+
+  const genreRow = { track_id: 'genre', audiotrack: 'F:/Music/genre.flac', genres: 'Rock', title: 'Original' };
+  await emit('send-to-child', { listType: 'genre-tracks', selection: { listType: 'genre-tracks', value: 'Rock' }, results: [genreRow] });
+  await waitFor(() => api.getRowNode('genre'), 'Genre fixture did not load');
+  await act(async () => api.getRowNode('genre').setDataValue('title', 'My genre edit'));
+  await emit('catalog-rows-changed', { rows: [{ ...genreRow, genres: 'Jazz', title: 'First scan' }], removedPaths: [], platform: 'win32' });
+  assert(api.getRowNode('genre').data.title === 'My genre edit', 'Category change overwrote unfinished title');
+  const lastSaved = { ...genreRow, genres: 'Rock', title: 'Final saved DB value' };
+  window.tagEditApi.updateTags = async () => {
+    for (const callback of listeners.get('updated-tags') || []) callback({
+      passed: [{ track_id: 'genre' }], res: { files: [lastSaved] }
+    });
+  };
+  await act(async () => document.querySelector('#save-all').click());
+  await waitFor(() => api.getRowNode('genre')?.data.title === 'Final saved DB value', 'A deferred scan replaced a later successful save');
+  assert(api.getRowNode('genre').data.genres === 'Rock', 'A stale deferred category removed the newly saved row');
+
+  const formatRows = ['mp3', 'flac', 'm4a', 'ogg', 'opus', 'wav', 'ape'].map((ext) => ({
+    track_id: ext, audiotrack: `F:/Music/format.${ext}`, title: 'Format fixture', album: 'Album'
+  }));
+  formatRows.push({ track_id: 'bad-opus', audiotrack: 'F:/Music/bad.opus', error: 'Track Error' });
+  await emit('send-to-child', { listType: 'album-tracks', results: formatRows });
+  await waitFor(() => api.getRowNode('m4a'), 'Format fixture did not load');
+  for (const ext of ['mp3', 'flac', 'm4a', 'ogg', 'opus', 'ape'])
+    assert(api.getColumn('title').isCellEditable(api.getRowNode(ext)), `Grid unexpectedly blocks ${ext}`);
+  for (const ext of ['wav', 'bad-opus'])
+    for (const col of ['title', 'encoder', 'encodedBy', 'performersRole'])
+      assert(!api.getColumn(col).isCellEditable(api.getRowNode(ext)), `Explicit ${col} column bypasses ${ext} restriction`);
+  assert(document.body.textContent.includes('Experimental tag editing: APE, M4A, Ogg, OPUS.'), 'Grid does not identify experimental formats');
+  assert(document.body.textContent.includes('Read-only formats: WAV.'), 'Grid does not identify unsupported formats');
+
+  const previewStops = [], previewLoads = [];
+  window.tagEditApi.getPreferences = async () => ({ playbackBackend: 'mpv' });
+  window.tagEditApi.editorPreviewLoad = async (value) => { previewLoads.push(value); return { ok: true }; };
+  window.tagEditApi.editorPreviewControl = async () => ({ ok: true });
+  window.tagEditApi.editorPreviewStop = async (id) => { previewStops.push(id); return { ok: true }; };
+  const audition = api.getRowNode('mp3').data;
+  await act(async () => previewContext.playTrack(audition.audiotrack));
+  assert(previewContext.currentTrack === audition.audiotrack && previewContext.isPlaying, 'Audition fixture did not start');
+  await emit('catalog-rows-changed', { rows: [], removedPaths: ['F:/Music/format.ape'], platform: 'win32' });
+  assert(previewContext.currentTrack === audition.audiotrack && previewStops.length === 0, 'Deleting a different row interrupted audition');
+  await act(async () => api.getRowNode('mp3').setDataValue('title', 'Unfinished edit'));
+  await emit('catalog-rows-changed', { rows: [], removedPaths: [audition.audiotrack], platform: 'win32' });
+  assert(!api.getRowNode('mp3'), 'Dirty removed row was retained');
+  assert(!previewContext.currentTrack && !previewContext.isPlaying && previewStops.includes(previewLoads[0].sessionId),
+    'Scan removal failed to stop audition and discard the removed track edits');
+  assert(!document.querySelector('#save-all').classList.contains('active'), 'Removed audition edits are still queued for Save All');
+
   await act(async () => root.unmount());
   assert(
     [...listeners.values()].every((set) => set.size === 0),
     'Grid leaked event listeners'
   );
   return [
+    'PASS scan deletion stops audition immediately, including dirty rows; unrelated removals preserve playback',
+    'PASS Save All keeps verified database rows in place until explicit sorting',
+    'PASS scans update/add/remove matching rows, retain unfinished edits, and rebase Undo to current catalog values',
+    'PASS file removals discard only their own unfinished edits; unrelated active cell updates defer safely',
     'Completed root/count remains visible, updates on root switches, and clears for other loads',
     'Overlay stays simple while the persistent line retains exact counts and ignores superseded progress',
     'Root rows remain hidden until sorted; replacement exposes no intermediate order',

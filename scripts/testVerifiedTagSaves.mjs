@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { registerHooks } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 
 const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'music-likes-test-'));
@@ -500,6 +501,36 @@ test('a failed reopen after clearing performer roles does not dispose the old fi
     assert.equal(disposed, 1);
   } finally {
     File.createFromPath = open;
+  }
+});
+
+test('experimental AAC/ALAC M4A, Vorbis and Opus saves verify on disk and refresh the database', async (t) => {
+  if (spawnSync('ffmpeg', ['-version'], { windowsHide: true }).error) {
+    t.skip('FFmpeg is required to generate additional format fixtures');
+    return;
+  }
+  const image = path.join(temporaryRoot, 'experimental.png');
+  fs.writeFileSync(image, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8X8AAAAASUVORK5CYII=', 'base64'));
+  for (const [name, ext, codec] of [['aac', 'm4a', 'aac'], ['alac', 'm4a', 'alac'], ['vorbis', 'ogg', 'libvorbis'], ['opus', 'opus', 'libopus']]) {
+    const id = path.join(temporaryRoot, `experimental-${name}.${ext}`);
+    const generated = spawnSync('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=0.4', '-c:a', codec, '-metadata', 'title=Before', id], { windowsHide: true });
+    assert.equal(generated.status, 0, generated.stderr?.toString());
+    const [row] = await parseMeta([id], 'new', root);
+    assert.equal(row.error, null, `${name}: ${row.error}`);
+    assert.equal(insertFiles(db, [row]).success, true);
+    const file = { id, track_id: row.track_id };
+    const updates = { title: 'Experimental title', album: 'Test album', performers: 'Test performer', genres: 'Ambient', year: 2026, track: 3, conductor: 'Test conductor' };
+    const result = await runTagSaveBatch({ ...options, edits: [{ ...file, updates }] });
+    assert.equal(result.status, 'success', `${name}: ${JSON.stringify(result.outcomes)}`);
+    assert.equal(saved(file.track_id).title, updates.title);
+    assert.equal(saved(file.track_id).conductor, updates.conductor);
+    for (const artwork of [image, '-']) {
+      const art = await runTagSaveBatch({ ...options, edits: [{ ...file, updates: { 'picture-location': artwork } }] });
+      assert.equal(art.status, 'success', `${name} artwork: ${JSON.stringify(art.outcomes)}`);
+      assert.equal(saved(file.track_id).pictures, artwork === '-' ? 0 : 1);
+    }
+    const decoded = spawnSync('ffmpeg', ['-v', 'error', '-i', id, '-f', 'null', '-'], { windowsHide: true });
+    assert.equal(decoded.status, 0, `${name}: ${decoded.stderr?.toString()}`);
   }
 });
 

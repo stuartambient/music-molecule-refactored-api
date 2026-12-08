@@ -19,12 +19,19 @@ import useIpcEvent from '../../hooks/useIpcEvent';
 import PlayButtonRenderer from './PlayButtonRenderer';
 import RescanButtonRenderer from './RescanButtonRenderer';
 import { reconcileTagSaveResult } from '../../utility/tagSaveResults.js';
+import {
+  createEditorRowOrder, editorCatalogTransaction, rebaseEditorUndos, combineEditorCatalogChanges,
+  catalogRemovesTrack, discardRemovedTrackEdits
+} from '../../utility/editorCatalogSync.js';
 import { debounce } from './helper';
 import { createEditorLoadReceipt } from '../../utility/editorLoadReceipt';
 import './styles/AGGrid.css';
 import { useTheme } from '../../editorThemeContext';
+import { useAudio } from './audioContext.js';
+import { tagEditReason, tagEditingFormat, tagEditingSummary, experimentalTagEditingHelp } from '../../../../shared/tagEditing.js';
 
 const AGGrid = () => {
+  const { stopRemovedTracks } = useAudio();
   /* const [originalData, setOriginalData] = useState(null); */
   // eslint-disable-next-line no-unused-vars, unused-imports/no-unused-vars
   const [gridReady, setGridReady] = useState(false);
@@ -51,6 +58,17 @@ const AGGrid = () => {
   const rootLoadRows = useRef(null);
   const rootLoadVersion = useRef(0);
   const rootRequestId = useRef(null);
+  const editorSelection = useRef(null);
+  const rowOrder = useRef(createEditorRowOrder());
+  const postSortRows = useCallback((event) => rowOrder.current.apply(event), []);
+  const handleSortChanged = useCallback((event) => {
+    rowOrder.current.reset();
+    event.api.refreshClientSideRowModel('sort');
+  }, []);
+  const pendingCatalog = useRef([]);
+  const [catalogPending, setCatalogPending] = useState(false);
+  const [formatNotice, setFormatNotice] = useState('');
+  const [editStopped, setEditStopped] = useState(0);
   const afterLoadingPaint = (callback) =>
     requestAnimationFrame(() => requestAnimationFrame(callback));
   const applyRootSort = (api) => {
@@ -129,7 +147,15 @@ const AGGrid = () => {
 
   const FILTER_CONTEXT_MENU_COLS = ['audiotrack', 'album', 'performers'];
 
-  const columnDefs = useColumnDefinitions(/* failedIds, failedErrorMap */);
+  const tableColumns = useColumnDefinitions();
+  const columnDefs = useMemo(() => tableColumns.map((column) => {
+    if (column.colId === 'audiotrack') return { ...column, editable: false,
+      tooltipValueGetter: ({ data }) => tagEditReason(data) ||
+        (tagEditingFormat(data?.audiotrack).experimental ? experimentalTagEditingHelp : data?.audiotrack) };
+    if (column.editable === false || !column.field) return column;
+    return { ...column, editable: (params) => !tagEditReason(params.data) &&
+      (typeof column.editable === 'function' ? column.editable(params) : column.editable !== false) };
+  }), [tableColumns]);
   const columnTypes = useColumnTypes();
   const components = useMemo(
     () => ({ playButtonRenderer: PlayButtonRenderer, rescanButtonRenderer: RescanButtonRenderer }),
@@ -142,6 +168,12 @@ const AGGrid = () => {
 
   const handleSendToChild = (e) => {
     const isRoot = e.listType === 'root-tracks';
+    if (!e.loadError) {
+      rowOrder.current.reset();
+      pendingCatalog.current = [];
+      setCatalogPending(false);
+      editorSelection.current = e.selection || (e.root ? { listType: e.listType, value: e.root } : null);
+    }
     if (e.loadError) {
       if (e.requestId !== rootRequestId.current) return;
       rootLoadVersion.current++;
@@ -186,6 +218,11 @@ const AGGrid = () => {
   };
 
   const handleClearTable = () => {
+    resetAudio();
+    rowOrder.current.reset();
+    pendingCatalog.current = [];
+    setCatalogPending(false);
+    editorSelection.current = null;
     rootLoadVersion.current++;
     rootRequestId.current = null;
     rootLoadRows.current = null;
@@ -422,13 +459,64 @@ const AGGrid = () => {
     'tagEditApi'
   );
 
+  const applyEditorTransaction = useCallback((transaction) => {
+    const api = gridRef.current?.api;
+    if (!api || !Object.values(transaction).some((rows) => rows.length)) return;
+    stopRemovedTracks((transaction.remove || []).map((row) => row.audiotrack));
+    rowOrder.current.capture(api);
+    api.applyTransaction(transaction);
+  }, [stopRemovedTracks]);
+
+  const synchronizeCatalog = useCallback(() => {
+    const api = gridRef.current?.api;
+    if (!api || loading || tagSaveInProgress.current || api.getEditingCells().length) return;
+    const changes = pendingCatalog.current.length
+      ? [combineEditorCatalogChanges(pendingCatalog.current)] : [];
+    pendingCatalog.current = [];
+    let edits = undos;
+    for (const change of changes) {
+      const current = [];
+      api.forEachNode((node) => current.push(node.data));
+      edits = rebaseEditorUndos(discardRemovedTrackEdits(edits, change), change.rows);
+      const { transaction, deferred } = editorCatalogTransaction(current, change, edits, editorSelection.current);
+      applyEditorTransaction(transaction);
+      if (deferred.rows.length || deferred.removedPaths.length) pendingCatalog.current.push(deferred);
+    }
+    if (changes.length) {
+      setUndos(edits);
+      setRedos((current) => changes.reduce(discardRemovedTrackEdits, current));
+      let count = 0;
+      api.forEachNode(() => count++);
+      setRootLoadStatus((status) => status?.phase === 'loaded' ? { ...status, count } : status);
+    }
+    setCatalogPending(pendingCatalog.current.length > 0);
+  }, [undos, loading, applyEditorTransaction]);
+
+  useIpcEvent('catalog-rows-changed', (change) => {
+    stopRemovedTracks(change.removedPaths, change.platform);
+    const api = gridRef.current?.api;
+    if (api?.getEditingCells().some((cell) =>
+      catalogRemovesTrack(api.getDisplayedRowAtIndex(cell.rowIndex)?.data.audiotrack, change)))
+      api.stopEditing(true);
+    pendingCatalog.current.push(change);
+    synchronizeCatalog();
+  }, 'tagEditApi');
+  useEffect(() => {
+    if (pendingCatalog.current.length) synchronizeCatalog();
+  }, [synchronizeCatalog, editStopped]);
+
   const handleTagUpdateStatus = (val) => {
     console.log('handleTagUpdateStatus hit');
     const gridApi = gridRef.current?.api;
     if (Array.isArray(val.res?.files)) {
+      if (pendingCatalog.current.length)
+        pendingCatalog.current = [combineEditorCatalogChanges([
+          ...pendingCatalog.current,
+          { rows: val.res.files, removedPaths: [], platform: pendingCatalog.current.at(-1).platform }
+        ])];
       const { rows } = reconcileTagSaveResult(undos, submittedUndos.current, val);
-      gridApi?.applyTransaction({
-        update: rows.filter((file) => gridApi.getRowNode(file.track_id))
+      applyEditorTransaction({
+        update: rows.filter((file) => gridApi?.getRowNode(file.track_id))
       });
     }
     if (val.passed?.length) {
@@ -454,7 +542,8 @@ const AGGrid = () => {
     }
 
     if (result.rescanned?.track_id) {
-      gridApi.applyTransaction({ update: [result.rescanned] });
+      const { rows } = reconcileTagSaveResult(undos, new Set(), { res: { files: [result.rescanned] } });
+      applyEditorTransaction({ update: rows });
     } else if (row && result.error) {
       row.setDataValue('error', result.error);
     }
@@ -472,7 +561,7 @@ const AGGrid = () => {
   useEffect(() => {
     if (pendingPictureEdit?.track_id && pendingPictureEdit?.newValue && gridRef.current?.api) {
       const node = gridRef.current.api.getRowNode(pendingPictureEdit.track_id);
-      if (node) {
+      if (node && !tagEditReason(node.data)) {
         node.setDataValue('picture-location', pendingPictureEdit.newValue);
       }
       setPendingPictureEdit(null); // clear after applying
@@ -570,7 +659,7 @@ const AGGrid = () => {
 
     multiRowChanges.forEach((edit) => {
       const node = nodeMap.get(edit.rowId);
-      if (!node) return;
+      if (!node || tagEditReason(node.data)) return;
 
       switch (edit.newValue) {
         case 'true':
@@ -589,6 +678,7 @@ const AGGrid = () => {
 
   const handleCellValueChanged = useCallback(
     (event) => {
+      rowOrder.current.capture(event.api);
       if (event.colDef.field === 'error') {
         return;
       }
@@ -696,6 +786,7 @@ const AGGrid = () => {
       await window.tagEditApi.updateTags(arr);
     } finally {
       tagSaveInProgress.current = false;
+      setEditStopped((version) => version + 1);
     }
   };
 
@@ -732,7 +823,7 @@ const AGGrid = () => {
   };
 
   const defaultColDef = useMemo(
-    () => ({ resizable: true, sortable: true, editable: (params) => !params.data.error }),
+    () => ({ resizable: true, sortable: true, editable: (params) => !tagEditReason(params.data) }),
     []
   );
 
@@ -869,6 +960,16 @@ const AGGrid = () => {
             <span className="root-grid-count">{rootSummaryText}</span>
           </div>
         )}
+        {formatNotice && (
+          <div className="root-grid-summary" role="note" title={experimentalTagEditingHelp}>
+            {formatNotice}
+          </div>
+        )}
+        {catalogPending && (
+          <div className="root-grid-summary" role="status">
+            Catalog changes are waiting for unfinished edits. Save or undo those edits to synchronize.
+          </div>
+        )}
         <div className="tag-editor-grid-area">
         <AgGridReact
           ref={gridRef}
@@ -883,12 +984,18 @@ const AGGrid = () => {
           theme={myTheme}
           onGridReady={onGridReady}
           onRowDataUpdated={(event) => {
+            const rows = [];
+            event.api.forEachNode((node) => rows.push(node.data));
+            setFormatNotice(tagEditingSummary(rows));
             if (applyRootSort(event.api) && columnPreferencesReady.current)
               loadReceipt.current.applied(event.api.getGridOption('rowData'));
           }}
           rowSelection={rowSelectionConfig}
           autoSizeStrategy="fitCellContents"
           onCellValueChanged={handleCellValueChanged}
+          postSortRows={postSortRows}
+          onSortChanged={handleSortChanged}
+          onCellEditingStopped={() => setEditStopped((version) => version + 1)}
           onColumnMoved={() => {
             persistColumnStateDebounced;
             /* syncRescanPosition(params); */
