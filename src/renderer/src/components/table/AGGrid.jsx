@@ -110,7 +110,7 @@ const AGGrid = () => {
 
   const persistColumnState = useCallback(() => {
     const api = gridRef.current?.api;
-    if (!api) return;
+    if (!api || !columnPreferencesReady.current) return;
 
     const state = api.getColumnState().filter((c) => c.colId !== 'status');
 
@@ -996,9 +996,8 @@ const AGGrid = () => {
           postSortRows={postSortRows}
           onSortChanged={handleSortChanged}
           onCellEditingStopped={() => setEditStopped((version) => version + 1)}
-          onColumnMoved={() => {
-            persistColumnStateDebounced;
-            /* syncRescanPosition(params); */
+          onColumnMoved={(event) => {
+            if (event.finished) persistColumnState();
           }}
           onColumnVisible={(params) => {
             syncHiddenColumns();

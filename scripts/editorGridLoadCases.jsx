@@ -10,6 +10,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const listeners = new Map(),
   receipts = [];
 const loadingPaints = [];
+const savedColumnPreferences = [];
 let previewContext;
 export function PreviewProbe() { previewContext = useAudio(); return null; }
 let resolvePreferences;
@@ -26,7 +27,7 @@ window.tagEditApi = {
   tagLoadStarted: (id) => loadingPaints.push(id),
   getPreferencesSync: () => columnPreferences,
   getPreferences: async () => ({}),
-  savePreferences: async () => {},
+  savePreferences: async (preferences) => { savedColumnPreferences.push(JSON.parse(JSON.stringify(preferences))); },
   getPendingTagSaves: async () => []
 };
 const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
@@ -280,12 +281,32 @@ window.editorGridLoadTests = (async () => {
     'Scan removal failed to stop audition and discard the removed track edits');
   assert(!document.querySelector('#save-all').classList.contains('active'), 'Removed audition edits are still queued for Save All');
 
+  const beforeMove = savedColumnPreferences.length;
+  await act(async () => api.moveColumns(['album'], 3));
+  assert(savedColumnPreferences.length > beforeMove, 'Moving a column did not save preferences');
+  const savedColumns = savedColumnPreferences.at(-1).grids.tagEdit.columns;
+  const expectedOrder = api.getColumnState().map((column) => column.colId);
+  assert(savedColumns.map((column) => column.colId).join(',') === expectedOrder.join(','), 'Saved column order does not match the editor');
+  await act(async () => root.render(null));
+  window.tagEditApi.getPreferencesSync = async () => ({ grids: { tagEdit: { columns: savedColumns } } });
+  await act(async () => root.render(
+    <EditorThemeContext.Provider value={{ theme: 'basic' }}>
+      <AudioProvider><PreviewProbe /><AGGrid /></AudioProvider>
+    </EditorThemeContext.Provider>
+  ));
+  await waitFor(() => {
+    const grid = document.querySelector('[grid-id]');
+    const restored = grid && getGridApi(grid.getAttribute('grid-id'));
+    return restored?.getColumnState().map((column) => column.colId).join(',') === expectedOrder.join(',');
+  }, 'Reopening the editor did not restore the moved column order');
+
   await act(async () => root.unmount());
   assert(
     [...listeners.values()].every((set) => set.size === 0),
     'Grid leaked event listeners'
   );
   return [
+    'PASS moving a column persists its final position immediately and restores the order after editor reopen',
     'PASS scan deletion stops audition immediately, including dirty rows; unrelated removals preserve playback',
     'PASS Save All keeps verified database rows in place until explicit sorting',
     'PASS scans update/add/remove matching rows, retain unfinished edits, and rebase Undo to current catalog values',
