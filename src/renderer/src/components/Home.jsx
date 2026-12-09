@@ -116,6 +116,8 @@ const Home = () => {
               <input
                 type="range"
                 id="cover-size"
+                title="Adjust cover size"
+                aria-label="Cover size"
                 name="cover-size"
                 min="1"
                 max="3"
@@ -133,14 +135,26 @@ const Home = () => {
             <li>
               {' '}
               <div className="cover-icons" style={{ display: 'flex', flexDirection: 'column' }}>
-                <span className="svg-container" id="desc" onClick={handleCoversSort}>
+                <span
+                  className="svg-container"
+                  id="desc"
+                  title="Sort descending — newest first"
+                  aria-label="Sort descending — newest first"
+                  onClick={handleCoversSort}
+                >
                   <AiFillDownSquare
                     className={coversSortOrder === 'DESC' ? 'sort-icon' : 'sort-icon-static'}
                     style={{ transform: 'rotate(180deg)' }}
                   />
                 </span>
 
-                <span className="svg-container" id="asc" onClick={handleCoversSort}>
+                <span
+                  className="svg-container"
+                  id="asc"
+                  title="Sort ascending — oldest first"
+                  aria-label="Sort ascending — oldest first"
+                  onClick={handleCoversSort}
+                >
                   <AiFillDownSquare
                     className={coversSortOrder === 'ASC' ? 'sort-icon' : 'sort-icon-static'}
                   />
@@ -151,6 +165,8 @@ const Home = () => {
               <div
                 className="cover-icons extra-icons"
                 id="missing-covers"
+                title="Show albums without covers"
+                aria-label="Show albums without covers"
                 onClick={handleMissingCoversRequest}
               >
                 <GrDocumentMissing />
@@ -160,6 +176,8 @@ const Home = () => {
               <div
                 className="cover-icons extra-icons"
                 id="refresh-covers"
+                title="Refresh covers — clear the search and show all albums"
+                aria-label="Refresh covers — clear the search and show all albums"
                 onClick={handleCoversRefresh}
               >
                 <IoIosRefresh />

@@ -202,6 +202,13 @@ window.editorGridLoadTests = (async () => {
   assert(ids() === 'z,blank,b', 'Explicit descending sort did not release frozen positions');
   await act(async () => api.applyColumnState({ state: [{ colId: 'album', sort: 'asc' }] }));
   assert(ids() === 'b,blank,z', 'Explicit ascending sort did not place saved album correctly');
+  await act(async () => api.applyColumnState({ state: [{ colId: 'audiotrack', sort: 'asc' }], defaultState: { sort: null } }));
+  await emit('catalog-rows-changed', { rows: [], removedPaths: ['F:/Music/b.flac'], platform: 'win32' });
+  assert(ids() === 'blank,z', 'Removed album tracks remained in the editor');
+  await emit('catalog-rows-changed', { rows: [catalogRows[1]], removedPaths: [], platform: 'win32' });
+  assert(ids() === 'blank,b,z', 'Restored track appended instead of following Audiotrack ascending');
+  await act(async () => api.applyColumnState({ state: [{ colId: 'album', sort: 'asc' }], defaultState: { sort: null } }));
+
 
   await act(async () => api.getRowNode('blank').setDataValue('album', 'My unsaved album'));
   const scanRow = { ...saved, album: 'External album', title: 'Scanned title' };
@@ -211,7 +218,7 @@ window.editorGridLoadTests = (async () => {
     removedPaths: ['F:/Music/z.flac'], platform: 'win32' });
   assert(api.getRowNode('blank').data.album === 'My unsaved album', 'Scan overwrote an unsaved edit');
   assert(api.getRowNode('blank').data.title === 'Scanned title', 'Unedited field did not receive database value');
-  assert(ids() === 'b,blank,new', 'Scan moved existing rows instead of appending matching additions');
+  assert(ids() === 'new,b,blank', 'Scan additions did not follow the album sort or moved existing edited rows: ' + ids());
   assert(!api.getRowNode('other') && !api.getRowNode('z'), 'Scan membership/deletion was incorrect');
   assert(document.querySelector('.root-grid-summary').textContent.includes('3 tracks loaded'), 'Count did not follow scan changes');
   await act(async () => document.querySelector('#undo-last').click());

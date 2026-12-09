@@ -84,6 +84,7 @@ window.statsRefreshTests = (async () => {
   );
   await click('#topArtists');
   await settle();
+  assert(document.querySelector('.stats-category-help')?.textContent.includes('Performers tag'), 'Artists tag explanation missing');
   assert(document.body.textContent.includes('Old Artist'), 'Initial artist missing');
   artists = [{ performers: 'New Artist', count: 4 }];
   await emit('updated-tags', 'update-cancelled');
@@ -98,6 +99,7 @@ window.statsRefreshTests = (async () => {
   );
   await click('#genres');
   await settle();
+  assert(document.querySelector('.stats-category-help')?.textContent.includes('Genres tag'), 'Genres tag explanation missing');
   genres = [{ genre_display: 'New Genre', count: 4 }];
   await emit('updated-tags', 'updated-tags');
   await settle();
@@ -108,6 +110,9 @@ window.statsRefreshTests = (async () => {
   );
   await click('p.directories-option');
   await settle();
+  const help = document.querySelector('.stats-category-help')?.textContent;
+  assert(help.includes('independently of tags') && help.includes('Checkbox:') && help.includes('Root name:'), 'Directory controls explanation missing');
+  assert(document.querySelector('input[type="checkbox"]').title.includes('Show albums') && document.querySelector('.directory-name').title.includes('tag editor'), 'Directory controls lack distinct hover hints');
   await click('input[type="checkbox"]');
   await settle();
   assert(document.body.textContent.includes('Old Album'), 'Selected root did not load');

@@ -1,4 +1,5 @@
-import React, { act } from 'react';
+/* global window, document, getComputedStyle */
+import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import MainNav from '../src/renderer/src/components/MainNav';
 import { MainAudioContext } from '../src/renderer/src/mainAudioContext';
@@ -129,6 +130,23 @@ window.metadataReportTests = (async () => {
   assert(timeouts === 0, 'Detailed results do not expire');
   await act(async () => document.querySelector('[aria-label="Dismiss scan result"]').click());
   assert(!document.querySelector('.scan-result'), 'Dismiss works');
+  await act(async () => root.render(
+    <MainAudioContext.Provider value={{
+      state: { mainTheme: 'basic', minimalmode: true, player: true, library: false },
+      dispatch: () => {}
+    }}>
+      <MainNav onClick={() => {}} />
+    </MainAudioContext.Provider>
+  ));
+  await emit('update-complete', 'files', { new: 2, deleted: 0 });
+  assert(document.querySelector('.scan-result')?.textContent.includes('files new: 2'),
+    'Compact hides scan completion');
+  await emit('update-error', 'files-error', { result: 'Drive unavailable' });
+  assert(document.querySelector('.scan-result')?.textContent.includes('Drive unavailable'),
+    'Compact hides scan failures');
+  await act(async () => document.querySelector('[aria-label="Dismiss scan result"]').click());
+  assert(!document.querySelector('.scan-result'), 'Compact result cannot be dismissed');
+
   const large = {
     ...report,
     details: {

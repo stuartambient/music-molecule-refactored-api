@@ -491,6 +491,16 @@ div #minus path {
 .albumtrack.is-remembered .album-track-play svg {
   color: var(--ui-accent);
 }
+/* A remembered/unfinished track needs more than a small icon on the light surface. */
+.theme-1 .albumtracks .albumtrack.is-remembered {
+  background: var(--ui-selection);
+  color: var(--ui-on-selection);
+  box-shadow: inset 3px 0 0 var(--ui-accent);
+}
+.theme-1 .albumtrack.is-remembered .album-track-title {
+  font-weight: 600;
+}
+
 
 .files-list {
   overflow-y: auto;

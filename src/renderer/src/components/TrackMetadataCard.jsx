@@ -31,9 +31,14 @@ export default function TrackMetadataCard() {
   const [queued, setQueued] = useState(null);
   const [artworkNotice, setArtworkNotice] = useState('');
   const [pickingImage, setPickingImage] = useState(false);
+  const body = useRef(null);
   const switchDialog = useRef(null),
     pickerFor = useRef(null);
   const busy = saving || updateStatus === 'starting' || pickingImage;
+  useEffect(() => {
+    // Keep save progress/results below the fixed header in the visible scroll area.
+    if (updateStatus && body.current) body.current.scrollTop = 0;
+  }, [updateStatus]);
   const reason = track ? singleTrackEditReason(track) : '';
   const original = useMemo(() => (track ? singleTrackDraft(track) : {}), [track]);
   const dirty =
@@ -77,7 +82,8 @@ export default function TrackMetadataCard() {
   useIpcEvent(
     'save-image-folder',
     (path) => {
-      if (!saving && updateStatus !== 'starting' && pickerFor.current === track?.track_id) setArtwork(path);
+      if (!saving && updateStatus !== 'starting' && pickerFor.current === track?.track_id)
+        setArtwork(path);
     },
     'tagEditApi'
   );
@@ -168,14 +174,27 @@ export default function TrackMetadataCard() {
     }
   };
   return (
-    <form className="track-card" onSubmit={save}>
+    <form
+      className="track-card"
+      onSubmit={save}
+      onContextMenu={(event) => {
+        if (
+          !event.target.matches(
+            'input:not([type="checkbox"]):not(:disabled), textarea:not(:disabled)'
+          )
+        )
+          return;
+        event.preventDefault();
+        window.tagEditApi.showContextMenu({}, 'tag-context-menu');
+      }}
+    >
       <header className="track-card-header">
         <span className="track-card-kicker">Edit track metadata</span>
         <h1>{track?.title || filename(track?.audiotrack) || 'Opening track…'}</h1>
         <p>{track?.performers || 'Single-track editor'}</p>
         <small title={track?.audiotrack}>{track?.audiotrack || 'Loading catalog entry…'}</small>
       </header>
-      <div className="track-card-body">
+      <div className="track-card-body" ref={body}>
         <TagUpdateStatus
           updateStatus={updateStatus}
           setUpdateStatus={setUpdateStatus}
@@ -183,7 +202,8 @@ export default function TrackMetadataCard() {
         />
         {track && tagEditingFormat(track.audiotrack).experimental && (
           <p className="track-card-notice" role="note" title={experimentalTagEditingHelp}>
-            Experimental tag editing · {tagEditingFormat(track.audiotrack).label}. Some fields may not be supported. Test on copies first.
+            Experimental tag editing · {tagEditingFormat(track.audiotrack).label}. Some fields may
+            not be supported. Test on copies first.
           </p>
         )}
         {reason && (
@@ -324,7 +344,13 @@ export default function TrackMetadataCard() {
       </div>
       <footer className="track-card-footer">
         <span role="status">
-          {pickingImage ? 'Choosing image…' : busy ? 'Saving and checking…' : dirty ? 'Unsaved changes' : 'No unsaved changes'}
+          {pickingImage
+            ? 'Choosing image…'
+            : busy
+              ? 'Saving and checking…'
+              : dirty
+                ? 'Unsaved changes'
+                : 'No unsaved changes'}
         </span>
         <button type="button" onClick={() => window.close()}>
           {dirty ? 'Cancel' : 'Close'}
@@ -352,8 +378,8 @@ export default function TrackMetadataCard() {
             {pickingImage
               ? 'Finish choosing an image before changing tracks.'
               : busy
-              ? 'Wait for the current save to finish before changing tracks.'
-              : 'Discard your unsaved form changes and open the selected track?'}
+                ? 'Wait for the current save to finish before changing tracks.'
+                : 'Discard your unsaved form changes and open the selected track?'}
           </p>
           <button type="button" onClick={() => setQueued(null)}>
             Keep editing

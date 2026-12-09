@@ -57,6 +57,19 @@ if (!process.versions.electron) {
       );
       for (const result of await win.webContents.executeJavaScript('window.scanProgressTests'))
         console.log(result);
+      win.setContentSize(290, 350);
+      await win.webContents.executeJavaScript('window.showScanProgressPreview()');
+      const compactBounds = await win.webContents.executeJavaScript(`(() => {
+        const panel = document.querySelector('.scan-progress');
+        const bounds = panel.getBoundingClientRect();
+        return { left: bounds.left, right: bounds.right, bottom: bounds.bottom,
+          width: innerWidth, height: innerHeight, overflow: getComputedStyle(panel).overflowY };
+      })()`);
+      if (compactBounds.left < 0 || compactBounds.right > compactBounds.width ||
+          compactBounds.bottom > compactBounds.height || compactBounds.overflow !== 'auto')
+        throw new Error('Scan progress does not fit Compact: ' + JSON.stringify(compactBounds));
+      console.log('PASS scan progress fits a 290 × 350 Compact window');
+      win.setContentSize(1040, 760);
       const screenshotAt = process.argv.indexOf('--screenshot');
       if (screenshotAt >= 0) {
         const theme = require('esbuild').buildSync({

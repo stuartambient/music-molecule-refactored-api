@@ -11,7 +11,8 @@ const assert = (value, message) => {
 };
 const listeners = new Map(),
   saves = [],
-  searches = [];
+  searches = [],
+  editMenus = [];
 const image = Uint8Array.from(
   atob(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8X8AAAAASUVORK5CYII='
@@ -47,6 +48,7 @@ window.tagEditApi = {
     listeners.get(event).add(handler);
     return () => listeners.get(event).delete(handler);
   },
+  showContextMenu: (...args) => editMenus.push(args),
   childReady: () => emit('send-to-child', { listType: 'single-track', results: current }),
   getPendingTagSaves: async () => [],
   getTagArtwork: async (_id, staged) => (staged || current.pictures ? image : 0),
@@ -106,9 +108,29 @@ window.trackCardTests = (async () => {
     singleTrackFields.every((field) => document.getElementById('track-card-' + field.key)),
     'Missing supported fields'
   );
+  for (const key of ['title', 'performers', 'comment', 'trackCount']) {
+    const field = document.getElementById('track-card-' + key);
+    const menuEvent = new Event('contextmenu', { bubbles: true, cancelable: true });
+    field.dispatchEvent(menuEvent);
+    assert(menuEvent.defaultPrevented && editMenus.at(-1)?.[1] === 'tag-context-menu',
+      'Missing native editing menu for ' + key);
+  }
+  const menusBefore = editMenus.length;
+  document.querySelector('.track-card-header').dispatchEvent(new Event('contextmenu', { bubbles: true }));
+  document.getElementById('track-card-isCompilation').dispatchEvent(new Event('contextmenu', { bubbles: true }));
+  assert(editMenus.length === menusBefore, 'Text editing menu opened outside text fields');
   assert(button('Save changes').disabled, 'Unchanged form can save');
   await change('title', 'Updated title');
+  const scrollBody = document.querySelector('.track-card-body');
+  scrollBody.scrollTop = scrollBody.scrollHeight;
+  assert(scrollBody.scrollTop > 0, 'Save visibility check must start scrolled down');
   await click(button('Save changes'));
+  assert(scrollBody.scrollTop === 0, 'Save result remained above the visible scroll area');
+  const resultBounds = document.querySelector('.tag-save-panel').getBoundingClientRect();
+  const bodyBounds = scrollBody.getBoundingClientRect();
+  const headerBounds = document.querySelector('.track-card-header').getBoundingClientRect();
+  assert(resultBounds.top >= headerBounds.bottom && resultBounds.bottom <= bodyBounds.bottom,
+    'Save result is obscured by the header or outside the visible body');
   assert(Object.keys(saves[0][0].updates).join(',') === 'title', 'Unchanged fields were submitted');
   assert(
     document.getElementById('track-card-title').value === 'Updated title' &&

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { EventEmitter } from 'node:events';
 import { createEditorCatalogChanges } from '../src/main/editorCatalogChanges.js';
 import { runUpdateWorker } from '../src/main/updateWorkerDelivery.js';
-import { matchesEditorSelection, editorCatalogTransaction, rebaseEditorUndos, combineEditorCatalogChanges, discardRemovedTrackEdits } from '../src/renderer/src/utility/editorCatalogSync.js';
+import { createEditorRowOrder, matchesEditorSelection, editorCatalogTransaction, rebaseEditorUndos, combineEditorCatalogChanges, discardRemovedTrackEdits } from '../src/renderer/src/utility/editorCatalogSync.js';
 
 test('selection membership follows artist/genre and literal folder boundaries on both platforms', () => {
   const row = { performers: 'Performer', genres: 'Rock', audiotrack: 'L:\\Music\\Album_%\\CD1\\track.flac' };
@@ -80,4 +80,28 @@ test('confirmed file removals discard only that file undo/redo history and remov
   const result = editorCatalogTransaction([row], change, [gone, keep], { listType: 'root-tracks', value: 'L:/Music' });
   assert.deepEqual(result.transaction.remove, [row]);
   assert.deepEqual(result.deferred.removedPaths, []);
+});
+
+
+test('scan additions follow sorted neighbours, including filters and restored IDs, without moving saved edits', () => {
+  const nodes = (ids) => ids.map((id) => ({ id }));
+  const order = createEditorRowOrder();
+  const initial = nodes(['edited', 'b', 'z', 'hidden']);
+  order.capture({ forEachNodeAfterFilterAndSort: (fn) => initial.forEach(fn), forEachNode: (fn) => initial.forEach(fn) });
+  const sorted = nodes(['a', 'b', 'edited', 'middle', 'z', 'zz']);
+  order.apply({ nodes: sorted });
+  assert.deepEqual(sorted.map((node) => node.id), ['edited', 'a', 'b', 'middle', 'z', 'zz']);
+  const filtered = nodes(['z', 'b']);
+  order.apply({ nodes: filtered });
+  assert.deepEqual(filtered.map((node) => node.id), ['b', 'z']);
+  order.forget([{ track_id: 'b' }]);
+  order.apply({ nodes: nodes(['edited', 'a', 'middle', 'z', 'zz']) });
+  const restored = nodes(['a', 'b', 'edited', 'middle', 'z', 'zz', 'hidden']);
+  order.apply({ nodes: restored });
+  assert.deepEqual(restored.map((node) => node.id), ['b', 'edited', 'a', 'middle', 'z', 'hidden', 'zz']);
+  order.reset();
+  const descending = nodes(['z', 'm', 'a']);
+  order.capture({ forEachNodeAfterFilterAndSort: (fn) => nodes(['z', 'a']).forEach(fn), forEachNode: () => {} });
+  order.apply({ nodes: descending });
+  assert.deepEqual(descending.map((node) => node.id), ['z', 'm', 'a']);
 });

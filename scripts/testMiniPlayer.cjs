@@ -84,7 +84,7 @@ if (!process.versions.electron) {
       await win.webContents.executeJavaScript('window.setMiniPreview({expanded:true,info:true})');
       win.webContents.debugger.attach('1.3');
       await win.webContents.executeJavaScript(
-        "window.miniNativeDrags=[]; document.addEventListener('dragstart',event=>window.miniNativeDrags.push(event.defaultPrevented)); window.getSelection().removeAllRanges()"
+        "document.addEventListener('pointerdown',event=>window.nativePointerId=event.pointerId,true); window.miniNativeDrags=[]; document.addEventListener('dragstart',event=>window.miniNativeDrags.push(event.defaultPrevented)); window.getSelection().removeAllRanges()"
       );
       for (const selector of [
         '.mini-artwork-toggle',
@@ -92,15 +92,23 @@ if (!process.versions.electron) {
         '.mini-track-info .seekbar-outline'
       ]) {
         const point = await win.webContents.executeJavaScript(
-          `(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:r.left+r.width/2,y:${selector === '.mini-artwork-toggle' ? 'r.top+55' : 'r.top+r.height/2'}}})()`
+          `(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {width:r.width,x:r.left+r.width/2,y:${selector === '.mini-artwork-toggle' ? 'r.top+55' : 'r.top+r.height/2'}}})()`
         );
         const input = (type, extra) =>
           win.webContents.debugger.sendCommand('Input.dispatchMouseEvent', {
             type,
-            ...point,
+            x: point.x,
+            y: point.y,
             ...extra
           });
         await input('mousePressed', { button: 'left', buttons: 1, clickCount: 1 });
+        if (selector !== '.mini-artwork-toggle') {
+          const captured = await win.webContents.executeJavaScript(
+            `document.querySelector(${JSON.stringify(selector)}).hasPointerCapture(window.nativePointerId)`
+          );
+          assert.equal(captured, true, 'Slider did not capture the native pointer');
+        }
+
         await input('mouseMoved', { x: point.x + 30, y: point.y - 25, button: 'left', buttons: 1 });
         await input('mouseReleased', {
           x: point.x + 30,
@@ -109,6 +117,15 @@ if (!process.versions.electron) {
           buttons: 0,
           clickCount: 1
         });
+        if (selector !== '.mini-artwork-toggle') {
+          const values = await win.webContents.executeJavaScript('window.readSliderValues()');
+          const ratio = Math.min(1, 0.5 + 30 / point.width);
+          const actual = selector.includes('volume') ? values.volume : values.position / 243;
+          assert.ok(Math.abs(actual - ratio) < 0.002, 'Slider lost the drag outside its track');
+          assert.equal(await win.webContents.executeJavaScript(
+            `document.querySelector(${JSON.stringify(selector)}).hasPointerCapture(window.nativePointerId)`
+          ), false, 'Slider kept pointer capture after release');
+        }
         const selected = await win.webContents.executeJavaScript(
           "window.getSelection().containsNode(document.querySelector('.mini-artwork'),true)"
         );

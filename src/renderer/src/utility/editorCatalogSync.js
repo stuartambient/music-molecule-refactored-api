@@ -21,7 +21,7 @@ export function matchesEditorSelection(row, selection, platform) {
   }
 }
 
-// Keep the existing visual order until the user explicitly changes the column sort.
+// Keep existing rows in place; insert scan additions using the grid's current sort.
 export function createEditorRowOrder() {
   let positions;
   return {
@@ -35,10 +35,29 @@ export function createEditorRowOrder() {
         });
       }
     },
+    forget(rows) {
+      for (const row of rows) positions?.delete(row.track_id);
+    },
     apply({ nodes }) {
       if (!positions) return;
-      for (const node of nodes)
-        if (!positions.has(node.id)) positions.set(node.id, positions.size);
+      // AG Grid supplies nodes in the active (including multi-column) sort order.
+      // Attach each run of additions to its next existing neighbour, then merge
+      // without reordering existing rows whose edits intentionally stayed put.
+      const before = new Map();
+      let additions = [];
+      for (const node of nodes) {
+        if (!positions.has(node.id)) additions.push(node.id);
+        else if (additions.length) {
+          before.set(node.id, additions);
+          additions = [];
+        }
+      }
+      if (before.size || additions.length) {
+        const existing = [...positions.keys()].sort((a, b) => positions.get(a) - positions.get(b));
+        const merged = existing.flatMap((id) => [...(before.get(id) || []), id]);
+        merged.push(...additions);
+        positions = new Map(merged.map((id, index) => [id, index]));
+      }
       nodes.sort((a, b) => positions.get(a.id) - positions.get(b.id));
     }
   };

@@ -3,8 +3,10 @@
   top: 42px;
   right: 10px;
   z-index: 1060;
-  width: min(360px, calc(100vw - 20px));
+  width: min(360px, calc(100% - 20px));
   box-sizing: border-box;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
   background: var(--ui-surface);
   color: var(--ui-text);
   border: 1px solid var(--ui-border);

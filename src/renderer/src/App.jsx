@@ -406,9 +406,8 @@ function App() {
       {/* Keep non-draggable notices after the window's draggable surfaces. */}
       <ScanProgress
         visible={
-          !state.minimalmode &&
           !artworkExpanded &&
-          Boolean(state.library || state.home || state.update || state.tagEditor)
+          Boolean(state.minimalmode || state.library || state.home || state.update || state.tagEditor)
         }
       />
       <PlaybackError />

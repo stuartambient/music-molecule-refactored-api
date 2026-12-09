@@ -623,3 +623,20 @@
   align-items: center;
   justify-content: center;
 }
+
+/* Slider drags must not turn into text selection or browser touch gestures. */
+.audio-player .time,
+.audio-player .seekbar-outline,
+.audio-player .volume-outline {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.audio-player .seekbar-outline,
+.audio-player .volume-outline {
+  touch-action: none;
+  cursor: pointer;
+}
+.audio-player .seekbar-outline:hover,
+.audio-player .volume-outline:hover {
+  cursor: pointer;
+}

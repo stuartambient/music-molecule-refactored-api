@@ -184,7 +184,7 @@ const MainNav = ({ onClick }) => {
 
   return (
     <nav className={mainNav}>
-      {updateResults && !state.minimalmode && (
+      {updateResults && (
         <div className="scan-result" role="status" aria-live="polite">
           <div className="scan-result-message">{updateResults}</div>
           <button

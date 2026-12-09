@@ -1,4 +1,4 @@
-/* global window, document, EventTarget, Event, MouseEvent, requestAnimationFrame */
+/* global window, document, EventTarget, Event, PointerEvent, requestAnimationFrame */
 /* eslint-disable react-refresh/only-export-components -- Disposable UI fixture. */
 import React, { act, useReducer, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -15,6 +15,7 @@ const assert = (condition, message) => {
   if (!condition) throw new Error(message);
 };
 const audio = Object.assign(new EventTarget(), { currentTime: 75, duration: 243, volume: 0.5 });
+window.readSliderValues = () => ({ volume: audio.volume, position: audio.currentTime });
 const artwork = (width = 400, height = 400) =>
   'data:image/svg+xml,' +
   encodeURIComponent(
@@ -188,7 +189,7 @@ window.miniPlayerTests = (async () => {
     const bounds = seek.getBoundingClientRect();
     await act(async () =>
       seek.dispatchEvent(
-        new MouseEvent('mousedown', {
+        new PointerEvent('pointerdown', {
           bubbles: true,
           buttons: 1,
           clientX: bounds.left + bounds.width / 2
@@ -197,7 +198,7 @@ window.miniPlayerTests = (async () => {
     );
     await act(async () =>
       seek.dispatchEvent(
-        new MouseEvent('mouseup', { bubbles: true, clientX: bounds.left + bounds.width / 2 })
+        new PointerEvent('pointerup', { bubbles: true, clientX: bounds.left + bounds.width / 2 })
       )
     );
     assert(state.minimalmodeInfo, 'Using the scrubber closed the information panel');
@@ -380,6 +381,7 @@ window.miniPlayerTests = (async () => {
     await frame();
   };
   window.setMiniPreview = async ({ expanded, info, landscape, theme = 'basic' }) => {
+    await send({ type: 'duration', duration: '04:03' });
     await send({ type: 'player-minimode', minimalmode: true, player: true, home: false });
     await send({ type: 'mini-mode-playlist', miniModePlaylist: expanded, library: expanded });
     await send({ type: 'set-main-theme', mainTheme: theme });

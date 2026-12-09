@@ -863,6 +863,17 @@ window.albumTests = (async () => {
         tracks[1].title,
       'The selected album track was not restored'
     );
+    const rememberedRow = document.querySelector('.albumtrack.is-remembered');
+    const themeHost = document.querySelector('.container');
+    const previousTheme = themeHost.className;
+    themeHost.classList.add('theme-1');
+    const rememberedStyle = getComputedStyle(rememberedRow);
+    assert(rememberedStyle.backgroundColor !== 'rgba(0, 0, 0, 0)' &&
+      rememberedStyle.boxShadow !== 'none' &&
+      Number(getComputedStyle(rememberedRow.querySelector('.album-track-title')).fontWeight) >= 600,
+      'Light theme remembered track lacks a visible row highlight, edge marker or bold title');
+    themeHost.className = previousTheme;
+
     await expand();
     await expand();
     assert(

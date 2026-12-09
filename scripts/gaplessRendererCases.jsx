@@ -1,4 +1,4 @@
-/* global window, document, OfflineAudioContext, setTimeout, MouseEvent */
+/* global window, document, OfflineAudioContext, setTimeout, PointerEvent */
 import React, { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { GaplessPlayback } from '../src/renderer/src/utility/gaplessPlayback';
@@ -307,10 +307,10 @@ window.gaplessTests = (async () => {
     const scrubber = element.querySelector('.seekbar-outline');
     const seekX = scrubber.getBoundingClientRect().left + scrubber.clientWidth * 0.4;
     await act(async () => {
-      scrubber.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX: seekX }));
+      scrubber.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: seekX }));
     });
     await act(async () => {
-      scrubber.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, clientX: seekX }));
+      scrubber.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: seekX }));
     });
     assert(Math.abs(engine.getPosition() - 1.2) < 0.01, 'Gapless seek failed');
     assert(

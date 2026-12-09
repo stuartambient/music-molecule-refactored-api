@@ -253,3 +253,33 @@
     width: 100%;
   }
 }
+
+.stats--results {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.stats--content {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.stats-category-help {
+  flex: none;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--ui-border);
+  background: var(--ui-raised);
+  color: var(--ui-text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.stats-category-help p {
+  margin: 0;
+}
+.stats-category-help p + p {
+  margin-top: 4px;
+}
+.stats-category-help strong {
+  color: var(--ui-accent);
+}

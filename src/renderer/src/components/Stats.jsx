@@ -11,6 +11,12 @@ import { useDistinctDirectories } from '../hooks/useDb';
 import useIpcEvent from '../hooks/useIpcEvent';
 import '../style/Stats.css';
 
+const categoryHelp = {
+  topArtists: 'Artists come from the Performers tag stored in your catalog.',
+  genres: 'Browse all genre values stored in your catalog. These come from the Genres tag.',
+  directories: 'Browse by file location — drive and folders — independently of tags.'
+};
+
 const Stats = () => {
   const { state /* dispatch */ } = useAudioPlayer();
   const [statReq, setStatReq] = useState('totalmedia');
@@ -166,6 +172,7 @@ const Stats = () => {
         <li
           className={statReq === 'topArtists' ? 'stat stat-selected' : 'stat'}
           id="topArtists"
+          title={categoryHelp.topArtists}
           onClick={handleStatReq}
         >
           <p>By Artists</p>
@@ -173,12 +180,18 @@ const Stats = () => {
         <li
           className={statReq === 'genres' ? 'stat stat-selected' : 'stat'}
           id="genres"
+          title={categoryHelp.genres}
           onClick={handleStatReq}
         >
           <p>By Genres</p>
         </li>
         <li className={statReq === 'directories' ? 'stat stat-selected' : 'stat'} id="directories">
-          <p className="directories-option" id="directories" onClick={toggleSubmenu}>
+          <p
+            className="directories-option"
+            id="directories"
+            title={categoryHelp.directories}
+            onClick={toggleSubmenu}
+          >
             By Directories
           </p>
         </li>
@@ -190,6 +203,8 @@ const Stats = () => {
                   <input
                     type="checkbox"
                     id={item}
+                    aria-label={`Show albums from ${item}`}
+                    title={`Show albums from ${item} in this page`}
                     checked={reqDirectories.includes(item)}
                     onChange={(e) => handleCheckboxChange(e, item)}
                   />
@@ -198,6 +213,7 @@ const Stats = () => {
                       navRootHighlight === item ? 'directory-name root-highlight' : 'directory-name'
                     }
                     id={item}
+                    title={`Open tracks from ${item} in the tag editor`}
                     onClick={handleOpenFolder}
                   >
                     {item}
@@ -244,35 +260,48 @@ const Stats = () => {
         </li>
       </ul>
       {/* </div> */}
-      <div className="stats--results" ref={resultsRef}>
-        {statReq === 'totalmedia' && <TotalMedia revision={catalogRevision} />}
-        {statReq === 'genres' && (
-          <>
-            <Genres dimensions={dimensions} revision={revision} />
-          </>
+      <div className="stats--results">
+        {categoryHelp[statReq] && (
+          <div className="stats-category-help" role="note">
+            <p>{categoryHelp[statReq]}</p>
+            {statReq === 'directories' && (
+              <p>
+                <strong>Checkbox:</strong> show the root’s albums here. <strong>Root name:</strong>{' '}
+                open its tracks in the tag editor.
+              </p>
+            )}
+          </div>
         )}
-        {selectedRoot && (
-          <TracksByRoot
-            request={selectedRoot}
-            onComplete={handleRootLoaded}
-            onError={handleRootLoadError}
-          />
-        )}
-        {/* {root && <StatsLoader />} */}
-        {statReq === 'directories' && albumsByRoot.length > 0 && (
-          <>
-            <AlbumsByRoot
-              albums={albumsByRoot}
-              amountLoaded={albumsByRoot.length}
-              dimensions={dimensions}
+        <div className="stats--content" ref={resultsRef}>
+          {statReq === 'totalmedia' && <TotalMedia revision={catalogRevision} />}
+          {statReq === 'genres' && (
+            <>
+              <Genres dimensions={dimensions} revision={revision} />
+            </>
+          )}
+          {selectedRoot && (
+            <TracksByRoot
+              request={selectedRoot}
+              onComplete={handleRootLoaded}
+              onError={handleRootLoadError}
             />
-          </>
-        )}
-        {statReq === 'topArtists' && (
-          <>
-            <TopHundredArtists dimensions={dimensions} revision={revision} />
-          </>
-        )}
+          )}
+          {/* {root && <StatsLoader />} */}
+          {statReq === 'directories' && albumsByRoot.length > 0 && (
+            <>
+              <AlbumsByRoot
+                albums={albumsByRoot}
+                amountLoaded={albumsByRoot.length}
+                dimensions={dimensions}
+              />
+            </>
+          )}
+          {statReq === 'topArtists' && (
+            <>
+              <TopHundredArtists dimensions={dimensions} revision={revision} />
+            </>
+          )}
+        </div>
       </div>
     </>
   );

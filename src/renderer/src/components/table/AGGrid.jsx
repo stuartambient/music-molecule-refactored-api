@@ -464,6 +464,7 @@ const AGGrid = () => {
     if (!api || !Object.values(transaction).some((rows) => rows.length)) return;
     stopRemovedTracks((transaction.remove || []).map((row) => row.audiotrack));
     rowOrder.current.capture(api);
+    rowOrder.current.forget(transaction.remove || []);
     api.applyTransaction(transaction);
   }, [stopRemovedTracks]);
 
