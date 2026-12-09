@@ -19,6 +19,7 @@ while (args.length) {
   else throw new Error(`Unknown option: ${option}`);
 }
 const makeappx = sdkTool('makeappx.exe');
+const makepri = sdkTool('makepri.exe');
 const signtool = sign ? sdkTool('signtool.exe') : null;
 const powershell = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
 function run(executable, args, env = process.env) {
@@ -46,6 +47,22 @@ for (const file of ['music-molecule-msix-test.exe', 'resources/mpv/mpv.exe', 're
   if (!fs.existsSync(path.join(payload, file))) throw new Error(`Required package file missing: ${file}`);
 run(powershell, ['-NoProfile','-NonInteractive','-File',path.join(__dirname, 'msixTestTools.ps1'),'-Action','Assets','-SourceIcon',path.join(root,'build/icon.png'),'-AssetsDirectory',path.join(payload,'MsixAssets')]);
 fs.writeFileSync(path.join(payload, 'AppxManifest.xml'), manifest(version));
+// Windows resolves the target-size/unplated artwork through the package resource index.
+function indexArtwork(args) {
+  const result = spawnSync(makepri, args, { cwd: root, windowsHide: true });
+  if (result.error) throw result.error;
+  if (result.status !== 0)
+    throw new Error(`MakePri ${args[0]} failed: ${result.stdout.toString('utf16le')} ${result.stderr.toString('utf16le')}`);
+  process.stdout.write(`MakePri ${args[0]} completed.\n`);
+}
+const priConfig = path.join(output, 'priconfig.xml');
+indexArtwork(['createconfig', '/cf', priConfig, '/dq', 'en-US', '/o']);
+indexArtwork(['new', '/pr', payload, '/cf', priConfig, '/mn', path.join(payload, 'AppxManifest.xml'), '/of', path.join(payload, 'resources.pri'), '/o']);
+if (!fs.statSync(path.join(payload, 'resources.pri')).size) throw new Error('Package resource index is empty.');
+for (const size of [16, 24, 32, 48, 256])
+  if (!fs.existsSync(path.join(payload, 'MsixAssets', `Square44x44Logo.targetsize-${size}_altform-unplated.png`)))
+    throw new Error(`Unplated taskbar icon is missing: ${size}px.`);
+
 const packageFile = path.join(output, `music-molecule-msix-test-${version}-x64.msix`);
 run(makeappx, ['pack', '/d', payload, '/p', packageFile, '/o']);
 if (sign) run(powershell, ['-NoProfile','-NonInteractive','-File',path.join(__dirname,'msixTestTools.ps1'),'-Action','Sign','-Package',packageFile,'-SignTool',signtool,'-OutputDirectory',output]);

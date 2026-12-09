@@ -12,7 +12,18 @@ if ($Action -eq 'Assets') {
   [System.IO.Directory]::CreateDirectory($AssetsDirectory) | Out-Null
   $image = [System.Drawing.Image]::FromFile($SourceIcon)
   try {
-    foreach ($item in @(@('StoreLogo.png',50), @('Square150x150Logo.png',150), @('Square44x44Logo.png',44))) {
+    $assets = @(@('StoreLogo.png',50), @('Square150x150Logo.png',150), @('Square44x44Logo.png',44))
+    foreach ($scale in @(100,125,150,200,400)) {
+      foreach ($base in @(@('StoreLogo',50), @('Square150x150Logo',150), @('Square44x44Logo',44))) {
+        $assets += ,@(($base[0] + '.scale-' + $scale + '.png'), [int]($base[1] * $scale / 100))
+      }
+    }
+    foreach ($size in @(16,20,24,32,40,44,48,64,96,256)) {
+      foreach ($form in @('', '_altform-unplated', '_altform-lightunplated')) {
+        $assets += ,@(('Square44x44Logo.targetsize-' + $size + $form + '.png'), $size)
+      }
+    }
+    foreach ($item in $assets) {
       $size = [int]$item[1]
       $bitmap = New-Object System.Drawing.Bitmap $size,$size
       $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
