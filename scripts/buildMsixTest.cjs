@@ -39,6 +39,7 @@ const archive = path.join(payload, 'resources/app.asar');
 const names = asar.listPackage(archive);
 if (names.some((name) => /\.(?:db|sqlite|sqlite3)(?:-|$)|(?:^|[/\\])\.env(?:$|\.)/.test(name))) throw new Error('Personal data was included in the package.');
 const main = asar.extractFile(archive, path.join('out-msix-test','main','index.js')).toString();
+if (!names.some((name) => /[/\\]app-icon-[^/\\]+\.png$/.test(name))) throw new Error('Bundled application icon is missing.');
 if (!/const msixTestProfile = true;/.test(main) || !/const testProfile = true;/.test(main)) throw new Error('Payload is not isolated.');
 if (fs.readFileSync(path.join(payload, 'resources/preferences.json'), 'utf8').trim() !== '{}') throw new Error('Preferences must be empty.');
 for (const file of ['music-molecule-msix-test.exe', 'resources/mpv/mpv.exe', 'resources/app.asar.unpacked/node_modules/better-sqlite3/build/Release/better_sqlite3.node'])

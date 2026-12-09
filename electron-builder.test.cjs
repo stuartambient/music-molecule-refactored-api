@@ -13,6 +13,6 @@ module.exports = {
   files: ['out-test/**', 'package.json'],
   extraMetadata: { main: './out-test/main/index.js' },
   extraResources: [{ from: 'build/test-preferences.json', to: 'preferences.json' }],
-  win: { ...base.win, executableName: 'music-molecule-test', signAndEditExecutable: false },
+  win: { ...base.win, executableName: 'music-molecule-test', signAndEditExecutable: true },
   publish: null
 };

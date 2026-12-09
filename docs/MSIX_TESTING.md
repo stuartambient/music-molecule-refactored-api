@@ -29,3 +29,7 @@ Close the MSIX test application first. Run `npm run build:msix:test -- --version
 Remove **Music Molecule MSIX Test** in Windows Settings / Apps when finished. MSIX-owned app data may be removed on uninstall; export anything needed first. Data stored outside the package may remain. The test certificate stays trusted until explicitly removed from Local Computer / Trusted People using its thumbprint in `dist-msix-test/signing-info.json`. Removing the package does not remove that certificate. Do not delete other certificates.
 
 The signing certificate is for local testing only. The Store release will use Microsoft Store signing and requires its own certification, listing, package identity and release readiness checks.
+
+## Application artwork
+
+The application, executable and MSIX tile use the existing blue/cyan/pink tray molecule. The startup splash uses the same design. To regenerate the checked-in PNG, multi-size Windows ICO and macOS ICNS files from `src/main/assets/tray.svg`, run `node scripts/generateAppIcons.cjs`. The tray artwork itself is unchanged. Both isolated Windows packaging configurations enable executable resource editing so their executable icon matches the application.

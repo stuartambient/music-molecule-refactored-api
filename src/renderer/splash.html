@@ -35,9 +35,14 @@
         color: #b9ccd4;
         font-size: 14px;
       }
+      .splash-logo {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto;
+      }
       .spinner {
-        width: 32px;
-        height: 32px;
+        width: 22px;
+        height: 22px;
         margin: 0 auto 4px;
         border: 3px solid #334f5c;
         border-top-color: #85e0d2;
@@ -57,8 +62,22 @@
     </style>
   </head>
   <body>
-    <div class="spinner" aria-hidden="true"></div>
+    <svg
+      class="splash-logo"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 64 64"
+      role="img"
+      aria-label="Music Molecule"
+    >
+      <g stroke="#27bbf1" stroke-width="5" stroke-linecap="round">
+        <path d="m17 15 30 10-17 25-13-35" fill="none" />
+      </g>
+      <circle cx="17" cy="15" r="9" fill="#27bbf1" />
+      <circle cx="47" cy="25" r="8" fill="#ff79bd" />
+      <circle cx="30" cy="50" r="8" fill="#1684eb" />
+    </svg>
     <h1>Music Molecule</h1>
+    <div class="spinner" aria-hidden="true"></div>
     <p role="status">Opening your music library…</p>
   </body>
 </html>

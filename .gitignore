@@ -47,3 +47,6 @@ ProfilingData
 # Isolated Microsoft Store/MSIX compatibility trial
 /dist-msix-test/
 /out-msix-test/
+
+# Application icon emitted into every main-process bundle.
+!/src/main/assets/app-icon.png

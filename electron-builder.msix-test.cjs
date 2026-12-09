@@ -2,7 +2,9 @@
 const path = require('node:path');
 const fs = require('node:fs');
 const process = require('node:process');
-const base = require('js-yaml').load(fs.readFileSync(path.join(__dirname, 'electron-builder.yml'), 'utf8'));
+const base = require('js-yaml').load(
+  fs.readFileSync(path.join(__dirname, 'electron-builder.yml'), 'utf8')
+);
 module.exports = {
   ...base,
   extends: null,
@@ -10,9 +12,11 @@ module.exports = {
   productName: 'Music Molecule MSIX Test',
   directories: { ...base.directories, output: 'dist-msix-test' },
   files: ['out-msix-test/**', 'package.json'],
-  extraMetadata: { main: './out-msix-test/main/index.js',
-    version: process.env.MUSIC_MOLECULE_MSIX_TEST_VERSION || require('./package.json').version },
+  extraMetadata: {
+    main: './out-msix-test/main/index.js',
+    version: process.env.MUSIC_MOLECULE_MSIX_TEST_VERSION || require('./package.json').version
+  },
   extraResources: [{ from: 'build/test-preferences.json', to: 'preferences.json' }],
-  win: { ...base.win, executableName: 'music-molecule-msix-test', signAndEditExecutable: false },
+  win: { ...base.win, executableName: 'music-molecule-msix-test', signAndEditExecutable: true },
   publish: null
 };

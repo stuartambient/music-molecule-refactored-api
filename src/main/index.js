@@ -29,6 +29,7 @@ import { createWindowManager } from './windowManager.js';
 import { createAppTray } from './appTray.js';
 import { createTrayPopup } from './trayPopup.js';
 import trayIcon from './assets/tray.png?asset';
+import appIcon from './assets/app-icon.png?asset';
 import { loadWindowRenderer } from './rendererLocation.js';
 import { normalizeMainTheme, normalizeEditorTheme } from '../shared/themePreferences.js';
 import mime from 'mime-types';
@@ -546,13 +547,7 @@ function createWindow() {
     transparent: true,
     alwaysOnTop: false,
     show: false,
-    ...(process.platform === 'linux'
-      ? {
-          icon: is.dev
-            ? path.join(app.getAppPath(), 'build/icon.png')
-            : path.join(process.resourcesPath, 'icon.png')
-        }
-      : {}),
+    icon: appIcon,
     webPreferences: {
       preload: path.join(__dirname, '../preload/index.js'),
       additionalArguments: [
@@ -631,6 +626,9 @@ function startNormalApp() {
   void backupDatabase();
   getCurrentSchedule().catch((error) => console.error('Unable to load update schedule:', error));
 }
+
+// Native window/taskbar icons also need the application identity in development.
+app.on('browser-window-created', (_event, window) => window.setIcon(appIcon));
 
 app
   .whenReady()
