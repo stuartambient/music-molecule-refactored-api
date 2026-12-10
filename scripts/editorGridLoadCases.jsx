@@ -1,4 +1,4 @@
-/* global document, window, requestAnimationFrame, getComputedStyle */
+/* global Event, HTMLInputElement, document, window, requestAnimationFrame, getComputedStyle */
 import { act } from 'react';
 import { getGridApi } from 'ag-grid-community';
 import { createRoot } from 'react-dom/client';
@@ -270,6 +270,28 @@ window.editorGridLoadTests = (async () => {
       assert(!api.getColumn(col).isCellEditable(api.getRowNode(ext)), `Explicit ${col} column bypasses ${ext} restriction`);
   assert(document.body.textContent.includes('Experimental tag editing: APE, M4A, Ogg, OPUS.'), 'Grid does not identify experimental formats');
   assert(document.body.textContent.includes('Read-only formats: WAV.'), 'Grid does not identify unsupported formats');
+
+  for (const ext of ['mp3', 'wav', 'bad-opus'])
+    assert(api.getColumn('audiotrack').isCellEditable(api.getRowNode(ext)),
+      'Audiotrack text cannot be selected/copied for ' + ext);
+  const pathRow = api.getRowNode('mp3');
+  const originalPath = pathRow.data.audiotrack;
+  await act(async () => {
+    api.ensureIndexVisible(pathRow.rowIndex);
+    api.ensureColumnVisible('audiotrack');
+    api.startEditingCell({ rowIndex: pathRow.rowIndex, colKey: 'audiotrack' });
+  });
+  const pathEditor = document.querySelector('.ag-cell-inline-editing input');
+  assert(pathEditor?.value === originalPath, 'Audiotrack did not open its original path in a text editor');
+  pathEditor.setSelectionRange(0, 8);
+  assert(pathEditor.selectionEnd === 8, 'Cannot select part of the Audiotrack path');
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(pathEditor, 'Changed path');
+    pathEditor.dispatchEvent(new Event('input', { bubbles: true }));
+    api.stopEditing();
+  });
+  assert(pathRow.data.audiotrack === originalPath, 'Audiotrack accepted a path change');
+  assert(!document.querySelector('#save-all').classList.contains('active'), 'Path text selection queued a tag save');
 
   const previewStops = [], previewLoads = [];
   window.tagEditApi.getPreferences = async () => ({ playbackBackend: 'mpv' });

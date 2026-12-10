@@ -149,7 +149,8 @@ const AGGrid = () => {
 
   const tableColumns = useColumnDefinitions();
   const columnDefs = useMemo(() => tableColumns.map((column) => {
-    if (column.colId === 'audiotrack') return { ...column, editable: false,
+    // Allow text selection/copying; the column's valueSetter rejects path changes.
+    if (column.colId === 'audiotrack') return { ...column, editable: true,
       tooltipValueGetter: ({ data }) => tagEditReason(data) ||
         (tagEditingFormat(data?.audiotrack).experimental ? experimentalTagEditingHelp : data?.audiotrack) };
     if (column.editable === false || !column.field) return column;
