@@ -45,6 +45,14 @@ if (!process.versions.electron) {
       await window.webContents.executeJavaScript(result.outputFiles[0].text);
       const results = await window.webContents.executeJavaScript('window.tagSaveReportTests');
       results.forEach((result) => console.log(result));
+      for (const width of [1100, 620]) {
+        window.setSize(width, 760);
+        console.log(
+          'PASS backup panel layout',
+          await window.webContents.executeJavaScript('window.checkRepairBackupLayout()')
+        );
+      }
+      window.setSize(1100, 720);
       if (process.argv.includes('--preview')) {
         for (const theme of ['light', 'dark']) {
           console.log(

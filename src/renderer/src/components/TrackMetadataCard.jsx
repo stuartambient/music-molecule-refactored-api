@@ -10,6 +10,7 @@ import { tagEditingFormat, experimentalTagEditingHelp } from '../../../shared/ta
 import { handlePicture } from '../utility/audioUtils';
 import { openChildWindow } from './ChildWindows/openChildWindow';
 import TagUpdateStatus from './table/TagUpdateStatus';
+import RebuildTagsButton from './RebuildTagsButton';
 import '../style/TrackMetadataCard.css';
 
 const groups = [...new Set(singleTrackFields.map((field) => field.group))];
@@ -27,7 +28,7 @@ export default function TrackMetadataCard() {
   const [error, setError] = useState(''),
     [saving, setSaving] = useState(false);
   const [updateStatus, setUpdateStatus] = useState(''),
-    [, setTagReport] = useState(null);
+    [tagReport, setTagReport] = useState(null);
   const [queued, setQueued] = useState(null);
   const [artworkNotice, setArtworkNotice] = useState('');
   const [pickingImage, setPickingImage] = useState(false);
@@ -45,6 +46,10 @@ export default function TrackMetadataCard() {
     !!artwork ||
     singleTrackFields.some(({ key }) => String(draft[key] ?? '') !== String(original[key] ?? ''));
   const apply = (row) => {
+    if (row.track_id !== track?.track_id) {
+      setUpdateStatus('');
+      setTagReport(null);
+    }
     setTrack(row);
     setDraft(singleTrackDraft(row));
     setArtwork('');
@@ -63,17 +68,44 @@ export default function TrackMetadataCard() {
   const result = (message) => {
     if (!message?.status || message.status === 'starting') return;
     setSaving(false);
-    if (!message.passed?.some((file) => file.track_id === track?.track_id)) return;
-    const row = message.res?.files?.find((row) => row.track_id === track.track_id);
+    const row = message.res?.files?.find((row) => row.track_id === track?.track_id);
+    if (!message.passed?.some((file) => file.track_id === track?.track_id)) {
+      // A confirmed read failure updates the catalog error, while this form's
+      // unsaved fields and staged artwork stay available for recovery.
+      if (row?.error) setTrack(row);
+      return;
+    }
     if (row) {
-      if (artwork === '-' && !row.pictures)
-        setArtworkNotice(
-          'Embedded image removed. The player may still show artwork from the album folder.'
+      const repairing =
+        ['repair', 'read-recovery', 'restore'].includes(message.operation) ||
+        message.outcomes?.some(
+          (file) =>
+            file.track_id === track.track_id &&
+            ['repair', 'read-recovery', 'restore'].includes(file.operation) &&
+            file.success
         );
-      else if (row.pictures) setArtworkNotice('');
+      if (repairing) {
+        const latest = singleTrackDraft(row);
+        setDraft((current) =>
+          Object.fromEntries(
+            singleTrackFields.map(({ key }) => [
+              key,
+              String(current[key] ?? '') !== String(original[key] ?? '')
+                ? current[key]
+                : latest[key]
+            ])
+          )
+        );
+      } else {
+        if (artwork === '-' && !row.pictures)
+          setArtworkNotice(
+            'Embedded image removed. The player may still show artwork from the album folder.'
+          );
+        else if (row.pictures) setArtworkNotice('');
+        setDraft(singleTrackDraft(row));
+        setArtwork('');
+      }
       setTrack(row);
-      setDraft(singleTrackDraft(row));
-      setArtwork('');
       setError('');
     }
   };
@@ -196,6 +228,8 @@ export default function TrackMetadataCard() {
       </header>
       <div className="track-card-body" ref={body}>
         <TagUpdateStatus
+          key={track?.track_id ?? 'no-track'}
+          backupTrackId={track?.track_id ?? null}
           updateStatus={updateStatus}
           setUpdateStatus={setUpdateStatus}
           setTagReport={setTagReport}
@@ -211,6 +245,12 @@ export default function TrackMetadataCard() {
             {reason}
           </p>
         )}
+        {track &&
+          (track.error || tagReport?.failed?.some((file) => file.track_id === track.track_id)) && (
+            <p className="track-card-notice">
+              <RebuildTagsButton track={track} disabled={busy} hideRestore />
+            </p>
+          )}
         {error && (
           <p className="track-card-notice" role="alert">
             {error}

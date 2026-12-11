@@ -10,13 +10,14 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const assert = (value, message) => {
   if (!value) throw new Error(message);
 };
-let listener;
+const statusListeners = new Set();
+const listener = (message) => {
+  for (const handler of statusListeners) handler(message);
+};
 window.tagEditApi = {
   on: (_, handler) => {
-    listener = handler;
-    return () => {
-      listener = null;
-    };
+    statusListeners.add(handler);
+    return () => statusListeners.delete(handler);
   }
 };
 function App() {
@@ -209,7 +210,7 @@ window.tagSaveReportTests = (async () => {
   );
   await click('Close');
   await act(async () => root.unmount());
-  assert(!listener, 'IPC subscription cleaned up');
+  assert(!statusListeners.size, 'IPC subscription cleaned up');
   window.tagEditApi.getPendingTagSaves = async () => unfinished;
   const reopened = createRoot(host);
   await act(async () => reopened.render(<App />));
@@ -297,6 +298,176 @@ window.tagSaveReportTests = (async () => {
   );
   await act(async () => reopened.unmount());
 
+  const readHost = document.createElement('div');
+  document.body.append(readHost);
+  let readRoot = createRoot(readHost);
+  let repairBackups = [];
+  window.tagEditApi.getTagRepairBackups = async () => repairBackups;
+  await act(async () => readRoot.render(<App />));
+  let repairFromResult = 0;
+  window.tagEditApi.repairTrackTags = async (id) => {
+    repairFromResult++;
+    assert(id === 'damaged', 'Repair did not target the failed file');
+    const repaired = {
+      status: 'success',
+      operation: 'repair',
+      passed: [{ track_id: id, track: 'L:/Damaged.mp3' }],
+      failed: [],
+      pending: [],
+      outcomes: [
+        {
+          track_id: id,
+          id: 'L:/Damaged.mp3',
+          success: true,
+          operation: 'repair',
+          outcome: 'Saved and catalog updated'
+        }
+      ],
+      res: { files: [{ track_id: id, error: null }] }
+    };
+    repairBackups = [
+      { track_id: id, id: 'L:/Damaged.mp3', backupPath: 'L:/Damaged.mp3.mm-tag-backup-test.bak' }
+    ];
+    listener(repaired);
+    return repaired;
+  };
+  await emit({
+    status: 'failed',
+    passed: [],
+    failed: [{ track_id: 'damaged', id: 'L:/Damaged.mp3' }],
+    pending: [],
+    outcomes: [
+      {
+        track_id: 'damaged',
+        id: 'L:/Damaged.mp3',
+        success: false,
+        outcome: 'Tag write failed or incomplete',
+        error: 'MPEG audio header not found',
+        verification: { status: 'unavailable' },
+        catalog: { status: 'error_recorded' }
+      }
+    ],
+    res: { files: [{ track_id: 'damaged', error: 'MPEG audio header not found' }] }
+  });
+  await click('View result');
+  assert(
+    document.querySelector('dialog').textContent.includes('Track Error recorded'),
+    'Report does not distinguish recording a catalog error from a failed catalog write'
+  );
+  await click('Repair tags…');
+  assert(
+    repairFromResult === 1 &&
+      document.querySelector('.tag-save-latest').textContent.includes('Tags repaired and checked'),
+    'Repair from failed result did not show its confirmed catalog update'
+  );
+  assert(
+    document.querySelector('[aria-label="Repair backups"]'),
+    'Successful repair did not expose persistent backup review'
+  );
+  let restoreCalls = 0,
+    cancelRestore = true;
+  window.tagEditApi.restoreTrackBackup = async (id) => {
+    restoreCalls++;
+    if (cancelRestore) return { cancelled: true };
+    repairBackups = [];
+    const restored = {
+      status: 'success',
+      operation: 'restore',
+      pending: [],
+      failed: [],
+      passed: [{ track_id: id, track: 'L:/Damaged.mp3' }],
+      outcomes: [
+        {
+          track_id: id,
+          id: 'L:/Damaged.mp3',
+          success: true,
+          operation: 'restore',
+          outcome: 'Original restored; catalog refreshed',
+          safetyPath: 'L:/Damaged.mp3.mm-before-restore-test.bak',
+          verification: { status: 'confirmed' },
+          catalog: { status: 'updated' }
+        }
+      ],
+      res: { files: [{ track_id: id, error: 'MPEG audio header not found' }] }
+    };
+    listener(restored);
+    return restored;
+  };
+  await click('View result');
+  assert(
+    document.querySelector('dialog').textContent.includes('Restore original…') &&
+      !document.querySelector('dialog').textContent.includes('Repair tags…'),
+    'Successful repair did not replace repair actions with Restore original'
+  );
+  await click('Restore original…');
+  assert(
+    restoreCalls === 1 && repairBackups.length === 1 && document.querySelector('dialog'),
+    'Cancel changed the backup or report'
+  );
+  await click('Close');
+  await click('Dismiss result');
+  assert(
+    document.querySelector('[aria-label="Repair backups"]'),
+    'Dismissing the result removed restore access'
+  );
+  await act(async () => readRoot.unmount());
+  readRoot = createRoot(readHost);
+  await act(async () => readRoot.render(<App />));
+  await click('Review backups');
+  assert(
+    document.querySelector('dialog').textContent.includes('Damaged.mp3'),
+    'Reopening the editor lost persisted repair backups'
+  );
+  cancelRestore = false;
+  await click('Restore original…');
+  assert(
+    document
+      .querySelector('.tag-save-latest')
+      .textContent.includes('Original restored and catalog refreshed'),
+    'Restore completion missing'
+  );
+  assert(
+    !document.querySelector('[aria-label="Repair backups"]'),
+    'Restored backup still offered as an active repair'
+  );
+  await click('View result');
+  assert(
+    document.querySelector('dialog').textContent.includes('Safety copy before restore:') &&
+      document.querySelector('dialog').textContent.includes('Original: verified'),
+    'Restore result omitted safety copy or used the wrong verification label'
+  );
+  await click('Close');
+  await emit({
+    status: 'success',
+    operation: 'read-recovery',
+    pending: [],
+    failed: [],
+    passed: [{ track_id: 'read', track: 'L:/Example.mp3' }],
+    outcomes: [
+      {
+        track_id: 'read',
+        id: 'L:/Example.mp3',
+        success: true,
+        operation: 'read-recovery',
+        outcome: 'Metadata/audio information recovered; file unchanged',
+        error: 'Tag editing remains disabled.'
+      }
+    ],
+    res: { files: [{ track_id: 'read' }] }
+  });
+  assert(
+    document.querySelector('.tag-save-latest').textContent.includes('file unchanged') &&
+      document.querySelector('.tag-save-latest').textContent.includes('editing restriction remain'),
+    'Read-only recovery is incorrectly described as a tag save or physical repair'
+  );
+  await click('View result');
+  assert(
+    document.querySelector('dialog').textContent.includes('Tag editing remains disabled.'),
+    'Read recovery warning missing from detailed result'
+  );
+  await click('Close');
+  await act(async () => readRoot.unmount());
+
   let previewRoot;
   window.previewTagSaveStatus = async (theme) => {
     document.documentElement.dataset.editorTheme = theme;
@@ -332,6 +503,30 @@ window.tagSaveReportTests = (async () => {
       background: getComputedStyle(button).backgroundColor,
       text: getComputedStyle(button).color
     };
+  };
+  window.checkRepairBackupLayout = async () => {
+    await window.previewTagSaveStatus('dark');
+    repairBackups = [{ track_id: 'layout', id: 'L:/Layout.mp3', backupPath: 'L:/Layout.mp3.bak' }];
+    await emit({ status: 'success', passed: [], failed: [], pending: [], res: { files: [] } });
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const row = document.querySelector('[aria-label="Repair backups"]');
+    assert(row, 'Missing backup layout fixture');
+    const copy = row.querySelector('.tag-save-copy').getBoundingClientRect();
+    const actions = row.querySelector('.tag-save-actions').getBoundingClientRect();
+    const bounds = row.getBoundingClientRect();
+    const narrow = window.innerWidth <= 700;
+    assert(
+      copy.width >= bounds.width - (narrow ? 26 : actions.width + 36),
+      'Backup text is squeezed into a status-icon column'
+    );
+    assert(row.scrollWidth <= row.clientWidth, 'Backup panel overflows horizontally');
+    assert(
+      narrow
+        ? actions.top >= copy.bottom - 1 && Math.abs(actions.left - copy.left) < 2
+        : actions.left >= copy.right - 1,
+      'Backup actions overlap or do not align with the text'
+    );
+    return { viewport: window.innerWidth, textWidth: Math.round(copy.width), stacked: narrow };
   };
   return [
     'PASS: View lists saved filenames, outcomes, paths and errors; Close, Escape, Dismiss and new saves clear the report; large reports stay compact'

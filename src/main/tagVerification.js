@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import { File, Picture } from 'node-taglib-sharp';
+import { File, Picture, CorruptFileError } from 'node-taglib-sharp';
+import { readRepairSnapshot } from './rebuildTrackTags.js';
 import { tagKeys, deleteKeys } from './tagEditValues.js';
 import { getTagInfo } from './musicMetadata.js';
 import { getEncoderFieldsFromNative } from './tags/utils.js';
@@ -58,8 +59,15 @@ export async function verifyTagValues(edit, expected) {
     ) {
       native = getEncoderFieldsFromNative((await getTagInfo(edit.id)).tags);
     }
-    const mismatches = [];
+    const mismatches = expected.__rebuild && !file.tag.isEmpty ? ['tags must be blank'] : [];
+    if (
+      expected.__repair &&
+      JSON.stringify(await readRepairSnapshot(edit.id)) !==
+        JSON.stringify(expected.__repair.snapshot)
+    )
+      mismatches.push('metadata/artwork/audio preservation');
     for (const [field, value] of Object.entries(expected)) {
+      if (field === '__rebuild' || field === '__repair') continue;
       const actual =
         field === 'pictures'
           ? pictures(file.tag.pictures || [])
@@ -75,6 +83,7 @@ export async function verifyTagValues(edit, expected) {
   } catch (error) {
     return {
       status: 'unavailable',
+      ...(error instanceof CorruptFileError ? { fileReadError: error.message } : {}),
       error: `Could not verify saved tags: ${error.message || String(error)}`
     };
   } finally {

@@ -257,10 +257,22 @@ window.editorGridLoadTests = (async () => {
   await waitFor(() => api.getRowNode('genre')?.data.title === 'Final saved DB value', 'A deferred scan replaced a later successful save');
   assert(api.getRowNode('genre').data.genres === 'Rock', 'A stale deferred category removed the newly saved row');
 
+  await act(async () => api.getRowNode('genre').setDataValue('title', 'Discard this draft after rebuild'));
+  await act(async () => api.getRowNode('genre').setDataValue('album', 'Undo this album'));
+  await act(async () => document.querySelector('#undo-last').click());
+  await emit('updated-tags', { status: 'success', operation: 'rebuild',
+    passed: [{ track_id: 'genre' }], outcomes: [{ track_id: 'genre', success: true, operation: 'rebuild' }],
+    res: { files: [{ ...lastSaved, title: null, album: null }] } });
+  assert(api.getRowNode('genre').data.title === null && !document.querySelector('#save-all').classList.contains('active'),
+    'A rebuilt row retained its old draft');
+  await act(async () => document.querySelector('#redo-last').click());
+  assert(api.getRowNode('genre').data.album === null, 'Redo restored metadata discarded by a confirmed rebuild');
+
   const formatRows = ['mp3', 'flac', 'm4a', 'ogg', 'opus', 'wav', 'ape'].map((ext) => ({
     track_id: ext, audiotrack: `F:/Music/format.${ext}`, title: 'Format fixture', album: 'Album'
   }));
   formatRows.push({ track_id: 'bad-opus', audiotrack: 'F:/Music/bad.opus', error: 'Track Error' });
+  formatRows.push({ track_id: 'bad-mp3', audiotrack: 'F:/Music/bad.mp3', error: 'MPEG audio header not found' });
   await emit('send-to-child', { listType: 'album-tracks', results: formatRows });
   await waitFor(() => api.getRowNode('m4a'), 'Format fixture did not load');
   for (const ext of ['mp3', 'flac', 'm4a', 'ogg', 'opus', 'ape'])
@@ -270,6 +282,32 @@ window.editorGridLoadTests = (async () => {
       assert(!api.getColumn(col).isCellEditable(api.getRowNode(ext)), `Explicit ${col} column bypasses ${ext} restriction`);
   assert(document.body.textContent.includes('Experimental tag editing: APE, M4A, Ogg, OPUS.'), 'Grid does not identify experimental formats');
   assert(document.body.textContent.includes('Read-only formats: WAV.'), 'Grid does not identify unsupported formats');
+
+  await act(async () => api.getRowNode('mp3').setDataValue('title', 'Keep unfinished title'));
+  const readErrorRow = { ...formatRows[0], error: 'MPEG audio header not found' };
+  await emit('updated-tags', { status: 'failed', passed: [],
+    failed: [{ track_id: 'mp3', error: readErrorRow.error }],
+    outcomes: [{ track_id: 'mp3', success: false, catalog: { status: 'error_recorded' } }],
+    res: { files: [readErrorRow] } });
+  assert(api.getRowNode('mp3').data.error === readErrorRow.error &&
+    api.getRowNode('mp3').data.title === 'Keep unfinished title' &&
+    !api.getColumn('title').isCellEditable(api.getRowNode('mp3')),
+    'Failed save did not immediately mark/lock the grid row while retaining its draft');
+  await emit('updated-tags', { status: 'success', operation: 'repair',
+    passed: [{ track_id: 'mp3' }], failed: [],
+    outcomes: [{ track_id: 'mp3', success: true, operation: 'repair' }],
+    res: { files: [{ ...formatRows[0], error: null }] } });
+  assert(api.getRowNode('mp3').data.error === null &&
+    api.getRowNode('mp3').data.title === 'Keep unfinished title' &&
+    api.getColumn('title').isCellEditable(api.getRowNode('mp3')),
+    'Repair did not clear the grid error/unlock the row, or lost the unfinished draft');
+
+  // Start the independent path-copy check with a clean selection; the recovery
+  // case above intentionally leaves an unsaved draft in the grid.
+  await emit('send-to-child', { listType: 'album-tracks',
+    results: formatRows.map(row => ({ ...row, title: 'Format fixture' })) });
+  await waitFor(() => !document.querySelector('#save-all').classList.contains('active'),
+    'Fresh path-copy fixture retained the previous recovery draft');
 
   for (const ext of ['mp3', 'wav', 'bad-opus'])
     assert(api.getColumn('audiotrack').isCellEditable(api.getRowNode(ext)),
@@ -292,6 +330,18 @@ window.editorGridLoadTests = (async () => {
   });
   assert(pathRow.data.audiotrack === originalPath, 'Audiotrack accepted a path change');
   assert(!document.querySelector('#save-all').classList.contains('active'), 'Path text selection queued a tag save');
+
+  let rebuildRequests = 0;
+  window.tagEditApi.rebuildTrackTags = async (id) => { assert(id === 'bad-mp3', 'Rebuild targeted the wrong row'); rebuildRequests++; return { cancelled: true }; };
+  await act(async () => { api.setColumnsVisible(['error'], true); api.ensureColumnVisible('error'); api.ensureIndexVisible(api.getRowNode('bad-mp3').rowIndex); });
+  await waitFor(() => document.querySelector('.tag-rebuild-button'), 'AG Grid Track Error does not offer rebuilding');
+  await act(async () => document.querySelector('.tag-rebuild-button--last-resort').click());
+  assert(rebuildRequests === 1 && api.getRowNode('bad-mp3').data.error, 'Cancelled grid rebuild changed the row');
+  let repairRequests = 0;
+  window.tagEditApi.repairTrackTags = async (id) => { assert(id === 'bad-mp3', 'Repair targeted the wrong row'); repairRequests++; return { cancelled: true }; };
+  await act(async () => document.querySelector('.tag-rebuild-button--repair').click());
+  assert(repairRequests === 1 && api.getRowNode('bad-mp3').data.error, 'Cancelled grid repair changed the row');
+
 
   const previewStops = [], previewLoads = [];
   window.tagEditApi.getPreferences = async () => ({ playbackBackend: 'mpv' });

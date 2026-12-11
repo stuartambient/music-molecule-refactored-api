@@ -11,10 +11,11 @@ export async function runTagSaveBatch({
   verify,
   parse,
   save,
-  inspect
+  inspect,
+  jobs: selectedJobs
 }) {
   const journal = createTagSaveJournal(db);
-  const jobs = retry ? listTagSaveJobs(db) : edits.filter(Boolean);
+  const jobs = selectedJobs || (retry ? listTagSaveJobs(db) : edits.filter(Boolean));
   const outcomes = [],
     rows = [];
   const lookup = db.prepare('SELECT audiotrack FROM "audio-tracks" WHERE track_id=?');
@@ -30,6 +31,11 @@ export async function runTagSaveBatch({
       if (!sameCatalogPath(lookup.get(edit.track_id)?.audiotrack, edit.id))
         throw new Error('This file no longer matches its catalog entry. No file was changed.');
       const expected = retry ? edit.expected : await expect(edit);
+      const recovery = expected.__repair || expected.__rebuild;
+      if (recovery) {
+        result.operation = expected.__repair ? 'repair' : 'rebuild';
+        result.backupPath = recovery.backupPath;
+      }
       if (!retry) {
         // This committed record must exist before the first possible audio-file write.
         journal.begin(edit, expected);
@@ -43,6 +49,7 @@ export async function runTagSaveBatch({
           result.write = { status: 'failed', error: message(error) };
         }
       }
+      if (recovery) result.backupPath = recovery.backupPath;
       const snapshot = inspect ? await inspect(edit.id) : null;
       try {
         result.verification = await verify(edit, expected);
@@ -52,8 +59,6 @@ export async function runTagSaveBatch({
       // Reconcile actual on-disk tags even after a partial or failed file write.
       try {
         const parsed = (await parse([edit]))[0];
-        if (!parsed || parsed.error)
-          throw new Error(parsed?.error || 'No metadata returned for this file.');
         if (inspect) {
           const current = await inspect(edit.id);
           if (snapshot.mtimeMs !== current.mtimeMs || snapshot.size !== current.size) {
@@ -65,11 +70,28 @@ export async function runTagSaveBatch({
             throw new Error(result.verification.error);
           }
         }
-        const saved = await save([parsed]);
-        if (!saved?.success || !saved.files?.[0])
-          throw new Error(saved?.message || 'Catalog update was not confirmed.');
-        rows.push(saved.files[0]);
-        result.catalog = { status: 'updated' };
+        if (!parsed || parsed.error) {
+          // Two independent reads must agree on a definite format error. A lock,
+          // permission issue, failed setter or database failure is not corruption.
+          const readError = result.verification.fileReadError;
+          if (!readError || !parsed?.error?.includes(readError))
+            throw new Error(parsed?.error || 'No metadata returned for this file.');
+          // Keep last-known metadata, likes and timestamps. Only mark the error;
+          // the failed save and its requested edits remain in the durable journal.
+          const saved = await save([{ track_id: edit.track_id, error: parsed.error }]);
+          if (!saved?.success || !saved.files?.[0])
+            throw new Error(
+              `${parsed.error}; ${saved?.message || 'Track Error could not be recorded.'}`
+            );
+          rows.push(saved.files[0]);
+          result.catalog = { status: 'error_recorded', error: parsed.error };
+        } else {
+          const saved = await save([parsed]);
+          if (!saved?.success || !saved.files?.[0])
+            throw new Error(saved?.message || 'Catalog update was not confirmed.');
+          rows.push(saved.files[0]);
+          result.catalog = { status: 'updated' };
+        }
       } catch (error) {
         result.catalog = { status: 'failed', error: message(error) };
       }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import './styles/TagSaveReport.css';
+import RebuildTagsButton from '../RebuildTagsButton';
 
 const filePath = (file) => file.track || file.id || file.audiotrack || '';
 
@@ -49,11 +50,13 @@ export default function TagSaveReport({ report, onClose, onRetry, onForget }) {
         <p role="alert">{report.error}</p>
       ) : (
         <p>
-          {report.kind === 'pending'
-            ? `${entries.length} ${entries.length === 1 ? 'file needs' : 'files need'} attention`
-            : report.outcomes
-              ? `${report.outcomes.filter((file) => file.success).length} confirmed · ${report.outcomes.filter((file) => !file.success).length} need attention`
-              : `${report.passed.length} updated · ${report.failed.length} failed`}
+          {report.kind === 'backups'
+            ? `${entries.length} original ${entries.length === 1 ? 'backup available' : 'backups available'}`
+            : report.kind === 'pending'
+              ? `${entries.length} ${entries.length === 1 ? 'file needs' : 'files need'} attention`
+              : report.outcomes
+                ? `${report.outcomes.filter((file) => file.success).length} confirmed · ${report.outcomes.filter((file) => !file.success).length} need attention`
+                : `${report.passed.length} updated · ${report.failed.length} failed`}
         </p>
       )}
       <ul aria-label="Saved files">
@@ -66,19 +69,45 @@ export default function TagSaveReport({ report, onClose, onRetry, onForget }) {
               <strong>{file.outcome}</strong>
               {file.verification && (
                 <span className="tag-save-stages">
-                  Tags:{' '}
+                  {file.operation === 'restore' ? 'Original' : 'Tags'}:{' '}
                   {{
                     confirmed: 'verified',
                     mismatch: 'not fully saved',
                     unavailable: 'not verified'
                   }[file.verification.status] || file.verification.status}{' '}
                   · Catalog:{' '}
-                  {{ updated: 'updated', failed: 'not updated', not_started: 'not checked' }[
-                    file.catalog.status
-                  ] || file.catalog.status}
+                  {{
+                    updated: 'updated',
+                    error_recorded: 'Track Error recorded',
+                    failed: 'not updated',
+                    not_started: 'not checked'
+                  }[file.catalog.status] || file.catalog.status}
                 </span>
               )}
               {file.error && <small>{file.error}</small>}
+              {file.restoredTrackError && (
+                <small>Restored file Track Error: {file.restoredTrackError}</small>
+              )}
+              {file.backupPath && (
+                <small title={file.backupPath}>Original backup: {file.backupPath}</small>
+              )}
+              {file.safetyPath && (
+                <small title={file.safetyPath}>Safety copy before restore: {file.safetyPath}</small>
+              )}
+              {(file.canRestore ||
+                (file.success && file.operation === 'repair') ||
+                file.error ||
+                file.success === false ||
+                file.outcome === 'Needs attention') && (
+                <RebuildTagsButton
+                  track={{
+                    track_id: file.track_id,
+                    audiotrack: path,
+                    error: file.canRestore ? null : file.error
+                  }}
+                  restoreOnly={!!file.canRestore || (file.success && file.operation === 'repair')}
+                />
+              )}
               {onForget &&
                 (confirmForget === file.track_id ? (
                   <div

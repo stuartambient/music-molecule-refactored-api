@@ -244,7 +244,7 @@ const emptyChannels = [
   'restart-application',
   'child-ready',
   'get-pending-tag-saves',
-  'retry-tag-saves'
+  'get-tag-repair-backups'
 ];
 const validators = Object.fromEntries(emptyChannels.map((channel) => [channel, noArgs]));
 Object.assign(validators, {
@@ -408,6 +408,10 @@ Object.assign(validators, {
       /^[a-f0-9]{64}$/.test(value.revision)
   ),
   'rescan-track-error': argsOf(location, id),
+  'rebuild-track-tags': argsOf(id),
+  'repair-track-tags': argsOf(id),
+  'restore-track-backup': argsOf(id),
+  'retry-tag-saves': (args) => noArgs(args) || argsOf(id)(args),
   'show-album-cover-menu': argsOf(location, (value) => text(value)),
   'get-album-cover-choices': argsOf(location),
   'select-album-cover': argsOf(location, location),

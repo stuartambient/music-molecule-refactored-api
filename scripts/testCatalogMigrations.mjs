@@ -55,11 +55,11 @@ const rows = (db) =>
     ])
   );
 
-test('fresh catalogs get version 1 without an unnecessary safety copy', (t) => {
+test('fresh catalogs get the current version without an unnecessary safety copy', (t) => {
   const f = fixture(t, false);
   const result = migrateCatalog(f.db, f.options);
   assert.deepEqual(result, { from: 0, to: CURRENT_SCHEMA_VERSION });
-  assert.equal(f.db.pragma('user_version', { simple: true }), 1);
+  assert.equal(f.db.pragma('user_version', { simple: true }), CURRENT_SCHEMA_VERSION);
   validateCatalogTables(f.db);
   assert.equal(fs.existsSync(f.options.backupDirectory), false);
 });
@@ -77,7 +77,7 @@ test('legacy WAL catalogs retain every row, likes, errors, covers and unfinished
   } finally {
     snapshot.close();
   }
-  assert.equal(f.db.pragma('user_version', { simple: true }), 1);
+  assert.equal(f.db.pragma('user_version', { simple: true }), CURRENT_SCHEMA_VERSION);
   const indexes = f.db
     .prepare('SELECT name, "unique" FROM pragma_index_list(?)')
     .all('audio-tracks');
@@ -99,7 +99,7 @@ test('missing legacy journal is created and platform indexes are maintained with
   assert.ok(
     f.db.prepare("SELECT name FROM sqlite_master WHERE name='idx_audio_tracks_path_binary'").get()
   );
-  assert.equal(f.db.pragma('user_version', { simple: true }), 1);
+  assert.equal(f.db.pragma('user_version', { simple: true }), CURRENT_SCHEMA_VERSION);
 });
 
 test('later migrations run once in order and a failed multi-step upgrade rolls back completely', (t) => {
@@ -107,7 +107,7 @@ test('later migrations run once in order and a failed multi-step upgrade rolls b
   const before = rows(f.db);
   let calls = 0;
   const second = {
-    version: 2,
+    version: CURRENT_SCHEMA_VERSION + 1,
     name: 'Test additional column',
     up(db) {
       calls++;
@@ -116,7 +116,7 @@ test('later migrations run once in order and a failed multi-step upgrade rolls b
     }
   };
   const broken = {
-    version: 3,
+    version: CURRENT_SCHEMA_VERSION + 2,
     name: 'Test interruption',
     up() {
       throw new Error('injected migration failure');
@@ -138,7 +138,7 @@ test('later migrations run once in order and a failed multi-step upgrade rolls b
     ...catalogMigrations,
     second,
     {
-      version: 3,
+      version: CURRENT_SCHEMA_VERSION + 2,
       name: 'Test support table',
       up(db) {
         db.exec('CREATE TABLE test_support (id)');
@@ -146,7 +146,7 @@ test('later migrations run once in order and a failed multi-step upgrade rolls b
     }
   ];
   migrateCatalog(f.db, { ...f.options, migrations: success });
-  assert.equal(f.db.pragma('user_version', { simple: true }), 3);
+  assert.equal(f.db.pragma('user_version', { simple: true }), CURRENT_SCHEMA_VERSION + 2);
   migrateCatalog(f.db, { ...f.options, migrations: success });
   assert.equal(calls, 2);
 });
@@ -209,7 +209,7 @@ test('a lock failure leaves the old catalog intact and a later retry succeeds', 
     assert.equal(f.db.pragma('user_version', { simple: true }), 0);
     assert.deepEqual(rows(f.db), before);
     migrateCatalog(f.db, f.options);
-    assert.equal(f.db.pragma('user_version', { simple: true }), 1);
+    assert.equal(f.db.pragma('user_version', { simple: true }), CURRENT_SCHEMA_VERSION);
   } finally {
     if (other.inTransaction) other.exec('ROLLBACK');
     other.close();
@@ -235,7 +235,7 @@ const workerSource = `const {parentPort,workerData}=require('node:worker_threads
 try {db=new Database(workerData.filename,{timeout:5000}); let calls=0;
 parentPort.postMessage('ready'); parentPort.once('message',()=>{try{
 const steps=catalogMigrations.map(step=>({...step,up(handle){calls++;step.up(handle)}}));
-if(workerData.interrupt)steps.push({version:2,up(handle){handle.exec('ALTER TABLE albums ADD COLUMN interrupted; UPDATE "audio-tracks" SET like=0'); parentPort.postMessage('inside'); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0)}});
+if(workerData.interrupt)steps.push({version:steps.length+1,up(handle){handle.exec('ALTER TABLE albums ADD COLUMN interrupted; UPDATE "audio-tracks" SET like=0'); parentPort.postMessage('inside'); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0)}});
 const result=migrateCatalog(db,{backupDirectory:workerData.backups,migrations:steps}); parentPort.postMessage({result,calls});
 }catch(error){parentPort.postMessage({error:error.message})}finally{db.close();parentPort.close()}})
 }catch(error){parentPort.postMessage({error:error.message});db?.close();parentPort.close()}})()`;
@@ -279,7 +279,7 @@ test('two simultaneous starts apply the baseline only once', async (t) => {
   );
   assert.equal(
     replies.reduce((sum, reply) => sum + reply.calls, 0),
-    1
+    catalogMigrations.length
   );
 });
 
@@ -299,7 +299,7 @@ test('terminating a worker inside an upgrade rolls back data, DDL and version', 
   await w.terminate();
   const recovered = new Database(f.filename);
   try {
-    assert.equal(recovered.pragma('user_version', { simple: true }), 1);
+    assert.equal(recovered.pragma('user_version', { simple: true }), CURRENT_SCHEMA_VERSION);
     assert.deepEqual(rows(recovered), before);
     assert.equal(
       recovered
@@ -309,5 +309,27 @@ test('terminating a worker inside an upgrade rolls back data, DDL and version', 
     );
   } finally {
     recovered.close();
+  }
+});
+
+test('version 1 upgrades add restore records while preserving the old catalog and snapshot', (t) => {
+  const f = fixture(t);
+  f.db.exec('DROP TABLE tag_repair_backups');
+  f.db.pragma('user_version = 1');
+  const before = f.db.prepare('SELECT * FROM "audio-tracks"').all();
+  const result = migrateCatalog(f.db, f.options);
+  assert.equal(result.from, 1);
+  assert.equal(result.to, CURRENT_SCHEMA_VERSION);
+  assert.deepEqual(f.db.prepare('SELECT * FROM "audio-tracks"').all(), before);
+  assert.deepEqual(f.db.prepare('SELECT * FROM tag_repair_backups').all(), []);
+  const snapshot = new Database(result.backup, { readonly: true });
+  try {
+    assert.equal(snapshot.pragma('user_version', { simple: true }), 1);
+    assert.equal(
+      snapshot.prepare("SELECT name FROM sqlite_master WHERE name='tag_repair_backups'").get(),
+      undefined
+    );
+  } finally {
+    snapshot.close();
   }
 });

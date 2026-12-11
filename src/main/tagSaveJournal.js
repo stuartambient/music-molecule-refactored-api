@@ -26,12 +26,19 @@ export function listTagSaveJobs(db) {
     }));
 }
 export const pendingTagSaveSummary = (db) =>
-  listTagSaveJobs(db).map(({ track_id, id, phase, error, revision }) => ({
+  listTagSaveJobs(db).map(({ track_id, id, phase, error, revision, expected }) => ({
     track_id,
     id,
     phase,
     error,
-    revision
+    revision,
+    ...(expected.__repair || expected.__rebuild || expected.__restore
+      ? {
+          operation: expected.__restore ? 'restore' : expected.__repair ? 'repair' : 'rebuild',
+          backupPath: (expected.__repair || expected.__rebuild || expected.__restore).backupPath,
+          ...(expected.__restore?.safetyPath ? { safetyPath: expected.__restore.safetyPath } : {})
+        }
+      : {})
   }));
 export function createTagSaveJournal(db) {
   db.exec(createTagSaveJobsTable);
@@ -48,7 +55,16 @@ export function createTagSaveJournal(db) {
         expected: JSON.stringify(expected),
         now: new Date().toISOString()
       }),
-    finish: (id) => db.prepare('DELETE FROM tag_save_jobs WHERE track_id=?').run(id),
+    finish: (id) =>
+      db.transaction(() => {
+        const job = db.prepare('SELECT expected_json FROM tag_save_jobs WHERE track_id=?').get(id);
+        const backup = job && JSON.parse(job.expected_json).__repair?.backupPath;
+        if (backup)
+          db.prepare(
+            "UPDATE tag_repair_backups SET status='available' WHERE track_id=? AND backup_path=?"
+          ).run(id, backup);
+        return db.prepare('DELETE FROM tag_save_jobs WHERE track_id=?').run(id);
+      })(),
     failed: (id, error) =>
       db
         .prepare(

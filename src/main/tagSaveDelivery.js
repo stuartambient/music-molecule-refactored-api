@@ -9,7 +9,7 @@ export function createTagSaveQueue({ createWorker, onChange = () => {} }) {
         const send = (value) => {
           if (target && !target.isDestroyed()) target.send('updated-tags', value);
         };
-        send({ status: 'starting' });
+        send({ status: 'starting', affected: data.map(({ track_id, id }) => ({ track_id, id })) });
         let finished = false,
           result,
           failure;
@@ -57,7 +57,9 @@ export function createTagSaveQueue({ createWorker, onChange = () => {} }) {
           else fail(error);
         }
       });
-    const result = queue.then(run, run).finally(() => { pending--; });
+    const result = queue.then(run, run).finally(() => {
+      pending--;
+    });
     queue = result.catch(() => {});
     return result;
   };

@@ -223,7 +223,7 @@ async function checkWriteStatus(file) {
   return null;
 }
 
-export async function parseMeta(files, op, findRoot, onProgress = () => {}) {
+export async function parseMeta(files, op, findRoot, onProgress = () => {}, recoveryReader) {
   MpegAudioFileSettings.defaultTagTypes = TagTypes.Id3v2;
   FlacFileSettings.defaultTagTypes = TagTypes.Xiph;
   const filesMetadata = [];
@@ -238,7 +238,9 @@ export async function parseMeta(files, op, findRoot, onProgress = () => {}) {
         total: files.length,
         currentFile: filePath
       });
-      myFile = await File.createFromPath(filePath);
+      const recovered = recoveryReader ? recoveryReader(filePath) : null;
+      myFile = recovered?.file || (await File.createFromPath(filePath));
+      const properties = recovered?.properties || myFile.properties;
 
       const mmInfo = await getCatalogTagInfo(filePath); // { warnings, tags: meta.native }
       const tagWarnings = mmInfo.warnings ? true : undefined;
@@ -254,10 +256,10 @@ export async function parseMeta(files, op, findRoot, onProgress = () => {}) {
         ...(op === 'new' ? { like: 0 } : {}),
         albumArtists: checkDataType(myFile.tag.albumArtists),
         album: checkDataType(myFile.tag.album),
-        audioBitrate: checkDataType(myFile.properties.audioBitrate),
-        audioSampleRate: checkDataType(myFile.properties.audioSampleRate),
+        audioBitrate: checkDataType(properties.audioBitrate),
+        audioSampleRate: checkDataType(properties.audioSampleRate),
         beatsPerMinute: checkDataType(myFile.tag.beatsPerMinute),
-        codecs: checkDataType(myFile.properties.description),
+        codecs: checkDataType(properties.description),
         composers: checkDataType(myFile.tag.composers),
         conductor: checkDataType(myFile.tag.conductor),
         copyright: checkDataType(myFile.tag.copyright),
@@ -265,11 +267,13 @@ export async function parseMeta(files, op, findRoot, onProgress = () => {}) {
         disc: checkDataType(myFile.tag.disc),
         discCount: checkDataType(myFile.tag.discCount),
         description: checkDataType(myFile.tag.description),
-        duration: checkDataType(myFile.properties.durationMilliseconds),
+        duration: checkDataType(properties.durationMilliseconds),
         encoder: checkDataType(encoder, 'encoder'),
         encodedBy: checkDataType(encodedBy, 'encoded_by'),
         encoderSettings: checkDataType(encoderSettings, 'encoder_settings'),
-        error: null,
+        error: recovered
+          ? `Audio information recovered; file unchanged. Unverified tag/audio boundary (${recovered.skippedBytes} bytes before validated frames). Tag editing remains disabled.`
+          : null,
         genres: checkDataType(myFile.tag.genres),
         isCompilation: checkDataType(myFile.tag.isCompilation),
         isrc: checkDataType(myFile.tag.isrc),

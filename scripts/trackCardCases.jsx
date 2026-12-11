@@ -56,7 +56,10 @@ window.tagEditApi = {
   showChild: async (request) => searches.push(request),
   updateTags: async (edits) => {
     saves.push(edits);
-    emit('updated-tags', { status: 'starting' });
+    emit('updated-tags', {
+      status: 'starting',
+      affected: edits.map((edit) => ({ track_id: edit.track_id, id: edit.id }))
+    });
     let result;
     if (fail)
       result = {
@@ -112,12 +115,18 @@ window.trackCardTests = (async () => {
     const field = document.getElementById('track-card-' + key);
     const menuEvent = new Event('contextmenu', { bubbles: true, cancelable: true });
     field.dispatchEvent(menuEvent);
-    assert(menuEvent.defaultPrevented && editMenus.at(-1)?.[1] === 'tag-context-menu',
-      'Missing native editing menu for ' + key);
+    assert(
+      menuEvent.defaultPrevented && editMenus.at(-1)?.[1] === 'tag-context-menu',
+      'Missing native editing menu for ' + key
+    );
   }
   const menusBefore = editMenus.length;
-  document.querySelector('.track-card-header').dispatchEvent(new Event('contextmenu', { bubbles: true }));
-  document.getElementById('track-card-isCompilation').dispatchEvent(new Event('contextmenu', { bubbles: true }));
+  document
+    .querySelector('.track-card-header')
+    .dispatchEvent(new Event('contextmenu', { bubbles: true }));
+  document
+    .getElementById('track-card-isCompilation')
+    .dispatchEvent(new Event('contextmenu', { bubbles: true }));
   assert(editMenus.length === menusBefore, 'Text editing menu opened outside text fields');
   assert(button('Save changes').disabled, 'Unchanged form can save');
   await change('title', 'Updated title');
@@ -129,8 +138,10 @@ window.trackCardTests = (async () => {
   const resultBounds = document.querySelector('.tag-save-panel').getBoundingClientRect();
   const bodyBounds = scrollBody.getBoundingClientRect();
   const headerBounds = document.querySelector('.track-card-header').getBoundingClientRect();
-  assert(resultBounds.top >= headerBounds.bottom && resultBounds.bottom <= bodyBounds.bottom,
-    'Save result is obscured by the header or outside the visible body');
+  assert(
+    resultBounds.top >= headerBounds.bottom && resultBounds.bottom <= bodyBounds.bottom,
+    'Save result is obscured by the header or outside the visible body'
+  );
   assert(Object.keys(saves[0][0].updates).join(',') === 'title', 'Unchanged fields were submitted');
   assert(
     document.getElementById('track-card-title').value === 'Updated title' &&
@@ -138,19 +149,36 @@ window.trackCardTests = (async () => {
     'Confirmed save did not reset baseline'
   );
   const originalPicker = window.tagEditApi.selectImageFromFolder;
-  let resolvePicker, pickerCalls = 0;
+  let resolvePicker,
+    pickerCalls = 0;
   window.tagEditApi.selectImageFromFolder = () => {
     pickerCalls++;
-    return new Promise((resolve) => { resolvePicker = resolve; });
+    return new Promise((resolve) => {
+      resolvePicker = resolve;
+    });
   };
-  await act(async () => { button('Choose image…').click(); button('Choose image…').click(); });
-  assert(pickerCalls === 1 && button('Choose image…').disabled && button('Save changes').disabled,
-    'Repeated activation opened overlapping image pickers');
+  await act(async () => {
+    button('Choose image…').click();
+    button('Choose image…').click();
+  });
+  assert(
+    pickerCalls === 1 && button('Choose image…').disabled && button('Save changes').disabled,
+    'Repeated activation opened overlapping image pickers'
+  );
   await act(async () => resolvePicker());
-  assert(!button('Choose image…').disabled && button('Save changes').disabled, 'Cancelled picker did not release controls or dirtied artwork');
-  await act(async () => { button('Choose image…').click(); button('Choose image…').click(); });
+  assert(
+    !button('Choose image…').disabled && button('Save changes').disabled,
+    'Cancelled picker did not release controls or dirtied artwork'
+  );
+  await act(async () => {
+    button('Choose image…').click();
+    button('Choose image…').click();
+  });
   assert(pickerCalls === 2, 'Picker did not reopen after cancel or opened twice');
-  await act(async () => { emit('save-image-folder', 'C:/Fixture/front.png'); resolvePicker(); });
+  await act(async () => {
+    emit('save-image-folder', 'C:/Fixture/front.png');
+    resolvePicker();
+  });
   window.tagEditApi.selectImageFromFolder = originalPicker;
   await click(button('Save changes'));
   assert(
@@ -251,12 +279,21 @@ window.trackCardTests = (async () => {
     'Unsupported format is editable'
   );
   for (const extension of ['m4a', 'ogg', 'opus', 'ape']) {
-    await act(async () => emit('send-to-child', { listType: 'single-track', results: {
-      ...other, track_id: extension, audiotrack: `C:/Fixture/test.${extension}`
-    } }));
-    assert(document.body.textContent.includes('Experimental tag editing') &&
-      !document.getElementById('track-card-title').matches(':disabled'),
-      `Experimental ${extension} is not clearly labelled and editable`);
+    await act(async () =>
+      emit('send-to-child', {
+        listType: 'single-track',
+        results: {
+          ...other,
+          track_id: extension,
+          audiotrack: `C:/Fixture/test.${extension}`
+        }
+      })
+    );
+    assert(
+      document.body.textContent.includes('Experimental tag editing') &&
+        !document.getElementById('track-card-title').matches(':disabled'),
+      `Experimental ${extension} is not clearly labelled and editable`
+    );
   }
   await act(async () =>
     emit('send-to-child', { listType: 'single-track', results: { ...track, error: 'Read failed' } })
@@ -265,6 +302,150 @@ window.trackCardTests = (async () => {
     document.body.textContent.includes('Recheck') && button('Save changes').disabled,
     'Track Error did not lock form'
   );
+  await act(async () =>
+    emit('send-to-child', {
+      listType: 'single-track',
+      results: { ...track, audiotrack: 'C:/Fixture/bad.mp3', error: 'MPEG audio header not found' }
+    })
+  );
+  assert(button('Rebuild tags…'), 'MP3 Track Error does not offer tag rebuilding');
+  let rebuildRequests = 0;
+  window.tagEditApi.rebuildTrackTags = async () => {
+    rebuildRequests++;
+    return { cancelled: true };
+  };
+  await click(button('Rebuild tags…'));
+  assert(
+    rebuildRequests === 1 &&
+      button('Save changes').disabled &&
+      document.getElementById('track-card-title').value === track.title,
+    'Cancelled tag rebuild changed the form or bypassed the Track Error'
+  );
+  let repairRequests = 0;
+  window.tagEditApi.repairTrackTags = async () => {
+    repairRequests++;
+    return { cancelled: true };
+  };
+  await click(button('Repair tags…'));
+  assert(
+    repairRequests === 1 && button('Save changes').disabled,
+    'Cancelled repair changed the card'
+  );
+  await act(async () =>
+    emit('updated-tags', {
+      status: 'success',
+      operation: 'read-recovery',
+      passed: [{ track_id: track.track_id }],
+      failed: [],
+      pending: [],
+      outcomes: [
+        {
+          track_id: track.track_id,
+          success: true,
+          operation: 'read-recovery',
+          outcome: 'Metadata/audio information recovered; file unchanged'
+        }
+      ],
+      res: {
+        files: [
+          {
+            ...track,
+            audiotrack: 'C:/Fixture/bad.mp3',
+            title: 'Recovered title',
+            error: 'Audio information recovered; file unchanged. Tag editing remains disabled.'
+          }
+        ]
+      }
+    })
+  );
+  assert(
+    document.getElementById('track-card-title').value === 'Recovered title' &&
+      document.getElementById('track-card-title').matches(':disabled') &&
+      button('Save changes').disabled,
+    'Read-only recovery did not refresh the title or unlocked tag editing'
+  );
+  await act(async () =>
+    emit('updated-tags', {
+      status: 'success',
+      operation: 'repair',
+      passed: [{ track_id: track.track_id }],
+      failed: [],
+      pending: [],
+      res: { files: [{ ...track, audiotrack: 'C:/Fixture/bad.mp3', error: null }] }
+    })
+  );
+  await change('title', 'My unfinished title');
+  await act(async () =>
+    emit('updated-tags', {
+      status: 'failed',
+      passed: [],
+      failed: [
+        { track_id: track.track_id, id: 'C:/Fixture/bad.mp3', error: 'MPEG audio header not found' }
+      ],
+      outcomes: [
+        {
+          track_id: track.track_id,
+          id: 'C:/Fixture/bad.mp3',
+          success: false,
+          catalog: { status: 'error_recorded', error: 'MPEG audio header not found' }
+        }
+      ],
+      pending: [],
+      res: {
+        files: [
+          { ...track, audiotrack: 'C:/Fixture/bad.mp3', error: 'MPEG audio header not found' }
+        ]
+      }
+    })
+  );
+  assert(
+    document.getElementById('track-card-title').value === 'My unfinished title' &&
+      document.getElementById('track-card-title').matches(':disabled') &&
+      button('Repair tags…'),
+    'Failed save did not apply the catalog error immediately or discarded the draft'
+  );
+  const repairRow = { ...track, audiotrack: 'C:/Fixture/bad.mp3', error: null };
+  await act(async () =>
+    emit('updated-tags', {
+      status: 'success',
+      operation: 'repair',
+      passed: [{ track_id: track.track_id }],
+      outcomes: [{ track_id: track.track_id, success: true, operation: 'repair' }],
+      res: { files: [repairRow] },
+      failed: []
+    })
+  );
+  assert(
+    document.getElementById('track-card-title').value === 'My unfinished title' &&
+      !document.getElementById('track-card-title').matches(':disabled'),
+    'Successful repair discarded the failed-save draft or kept the form locked'
+  );
+  await change('title', track.title);
+  current = { ...repairRow };
+  fail = true;
+  await change('title', 'Keep this unsaved draft');
+  await click(button('Save changes'));
+  window.tagEditApi.repairTrackTags = async () => {
+    const message = {
+      status: 'success',
+      operation: 'repair',
+      passed: [{ track_id: track.track_id }],
+      outcomes: [{ track_id: track.track_id, success: true, operation: 'repair' }],
+      res: { files: [repairRow] },
+      failed: []
+    };
+    emit('updated-tags', message);
+    return message;
+  };
+  await click(button('Repair tags…'));
+  assert(
+    document.getElementById('track-card-title').value === 'Keep this unsaved draft' &&
+      !button('Save changes').disabled,
+    'Metadata-preserving repair discarded the single-track draft'
+  );
+  await change('title', repairRow.title);
+  fail = false;
+
   await act(async () =>
     emit('send-to-child', {
       listType: 'single-track',
@@ -301,6 +482,158 @@ window.trackCardTests = (async () => {
     firstColumn.right < secondColumn.left &&
       secondColumn.right <= document.querySelector('.track-card').getBoundingClientRect().right,
     'Long first-column values crowd or clip the second column'
+  );
+  const repairedPath = track.audiotrack.replace(/\.flac$/i, '.mp3');
+  await act(async () =>
+    emit('send-to-child', {
+      listType: 'single-track',
+      results: {
+        ...track,
+        track_id: 'long-fields',
+        audiotrack: repairedPath
+      }
+    })
+  );
+  window.tagEditApi.getTagRepairBackups = async () => [
+    {
+      track_id: 'long-fields',
+      id: repairedPath,
+      backupPath: repairedPath + '.mm-tag-backup-test.bak'
+    },
+    { track_id: 'another-repaired-track', id: 'L:/Other.mp3', backupPath: 'L:/Other.mp3.bak' }
+  ];
+  await act(async () =>
+    emit('updated-tags', {
+      status: 'success',
+      operation: 'repair',
+      passed: [{ track_id: 'long-fields', track: repairedPath }],
+      outcomes: [
+        {
+          track_id: 'long-fields',
+          id: repairedPath,
+          success: true,
+          operation: 'repair',
+          backupPath: repairedPath + '.mm-tag-backup-test.bak'
+        }
+      ],
+      failed: [],
+      pending: [],
+      res: { files: [] }
+    })
+  );
+  await click(button('View result'));
+  assert(
+    document.querySelector('dialog').textContent.includes('Original backup:'),
+    'Repair result fixture did not include its backup record'
+  );
+  await click(
+    [...document.querySelector('dialog').querySelectorAll('button')].find(
+      (node) => node.textContent === 'Close'
+    )
+  );
+  assert(
+    document
+      .querySelector('[aria-label="Repair backups"]')
+      ?.textContent.includes('Original repair backups · 1'),
+    'Individual form did not scope the backup count to its current track'
+  );
+  assert(
+    !button('Restore original…'),
+    'Individual form shows a redundant standalone restore button'
+  );
+  await click(button('Review backups'));
+  assert(
+    [...document.querySelector('dialog').querySelectorAll('button')].some(
+      (node) => node.textContent === 'Restore original…'
+    ),
+    'Review backups lost its restore action'
+  );
+  assert(
+    document.querySelector('dialog').textContent.includes(repairedPath.split('/').pop()) &&
+      !document.querySelector('dialog').textContent.includes('Other.mp3'),
+    'Individual backup review includes another track'
+  );
+  window.tagEditApi.getPendingTagSaves = async () => [
+    {
+      track_id: 'long-fields',
+      id: repairedPath,
+      phase: 'incomplete',
+      error: 'Previous repair record',
+      backupPath: repairedPath + '.bak'
+    }
+  ];
+  // Switching must also close a backup review opened for the previous track.
+  await act(async () =>
+    emit('send-to-child', {
+      listType: 'single-track',
+      results: {
+        ...track,
+        track_id: 'unrepaired-next-track'
+      }
+    })
+  );
+  assert(
+    !document.querySelector('[aria-label="Repair backups"]') &&
+      !document.querySelector('dialog') &&
+      !button('Review backups'),
+    'Backup review from the repaired track carried over to the next track'
+  );
+  assert(
+    !document.querySelector('[aria-label="Latest save"]') && !button('View result'),
+    'Previous track latest result and backup record carried over to the next form'
+  );
+  assert(
+    !document.querySelector('.tag-save-attention-toggle'),
+    'Previous track unfinished backup record carried into the next form'
+  );
+  await act(async () =>
+    emit('updated-tags', {
+      status: 'success',
+      operation: 'repair',
+      passed: [{ track_id: 'long-fields', track: repairedPath }],
+      outcomes: [
+        {
+          track_id: 'long-fields',
+          id: repairedPath,
+          success: true,
+          operation: 'repair',
+          backupPath: repairedPath + '.mm-tag-backup-test.bak'
+        }
+      ],
+      failed: [],
+      pending: [],
+      res: { files: [] }
+    })
+  );
+  assert(
+    !document.querySelector('[aria-label="Latest save"]') && !button('View result'),
+    'Late repair result for the previous track appeared in the next form'
+  );
+
+  await act(async () =>
+    emit('send-to-child', {
+      listType: 'single-track',
+      results: {
+        ...track,
+        track_id: 'long-fields',
+        audiotrack: repairedPath
+      }
+    })
+  );
+  assert(
+    document.querySelector('[aria-label="Repair backups"]') && button('Review backups'),
+    'Returning to the repaired track lost its backup review'
+  );
+  window.tagEditApi.getPendingTagSaves = async () => [];
+  window.tagEditApi.getTagRepairBackups = async () => [];
+  await act(async () =>
+    emit('updated-tags', {
+      status: 'success',
+      passed: [],
+      failed: [],
+      pending: [],
+      res: { files: [] }
+    })
   );
   current = { ...track };
   fail = false;

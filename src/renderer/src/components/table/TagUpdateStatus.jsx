@@ -1,13 +1,26 @@
+import { useTagRepairBackups } from '../../utility/tagRepairBackups';
 import { useEffect, useId, useRef, useState } from 'react';
 import useIpcEvent from '../../hooks/useIpcEvent';
 import TagSaveReport from './TagSaveReport';
 import './styles/TagSaveStatus.css';
 
-const TagUpdateState = ({ updateStatus, setUpdateStatus, setTagReport }) => {
+const TagUpdateState = ({ updateStatus, setUpdateStatus, setTagReport, backupTrackId }) => {
+  const allBackups = useTagRepairBackups();
+  const backups =
+    backupTrackId === undefined
+      ? allBackups
+      : allBackups.filter((file) => file.track_id === backupTrackId);
+  useEffect(() => {
+    setView((current) => (current === 'backups' ? null : current));
+  }, [backupTrackId]);
   const pendingVersion = useRef(0);
   const attentionId = useId();
   const [attentionOpen, setAttentionOpen] = useState(false);
-  const [pending, setPending] = useState([]);
+  const [allPending, setPending] = useState([]);
+  const pending =
+    backupTrackId === undefined
+      ? allPending
+      : allPending.filter((file) => file.track_id === backupTrackId);
   const [actionError, setActionError] = useState('');
   const [report, setReport] = useState(null);
   const [view, setView] = useState(null);
@@ -31,7 +44,8 @@ const TagUpdateState = ({ updateStatus, setUpdateStatus, setTagReport }) => {
   const recheck = async () => {
     setActionError('');
     try {
-      await window.tagEditApi.retryTagSaves();
+      if (backupTrackId === undefined) await window.tagEditApi.retryTagSaves();
+      else await window.tagEditApi.retryTagSaves(backupTrackId);
     } catch (error) {
       setActionError(error.message);
     }
@@ -50,7 +64,13 @@ const TagUpdateState = ({ updateStatus, setUpdateStatus, setTagReport }) => {
     }
     if (version === pendingVersion.current) {
       setPending(result.pending);
-      if (!result.pending.length) {
+      if (
+        !(
+          backupTrackId === undefined
+            ? result.pending
+            : result.pending.filter((file) => file.track_id === backupTrackId)
+        ).length
+      ) {
         setView(null);
         setAttentionOpen(false);
       }
@@ -59,8 +79,32 @@ const TagUpdateState = ({ updateStatus, setUpdateStatus, setTagReport }) => {
 
   const handleUpdateTagsStatus = (msg) => {
     if (!msg?.status) return;
+    const scope = (files = []) =>
+      backupTrackId === undefined ? files : files.filter((file) => file.track_id === backupTrackId);
+    const targets = [
+      ...(msg.passed || []),
+      ...(msg.failed || []),
+      ...(msg.affected || []),
+      ...(msg.outcomes || []),
+      ...(msg.res?.files || [])
+    ];
+    // Another editor's batch, or a late result for the previous track, must not
+    // replace this form's latest result. Persistent backups refresh separately.
+    if (backupTrackId !== undefined && !scope(targets).length) return;
+    const passed = scope(msg.passed),
+      failed = scope(msg.failed),
+      affected = scope(msg.affected);
+    const outcomes = msg.outcomes ? scope(msg.outcomes) : undefined;
+    const status =
+      backupTrackId !== undefined && msg.status === 'partial_status'
+        ? failed.length
+          ? passed.length
+            ? 'partial_status'
+            : 'failed'
+          : 'success'
+        : msg.status;
     const version = ++pendingVersion.current;
-    setUpdateStatus(msg.status);
+    setUpdateStatus(status);
     if (msg.pending) {
       setPending(msg.pending);
       if (!msg.pending.length) setAttentionOpen(false);
@@ -76,15 +120,15 @@ const TagUpdateState = ({ updateStatus, setUpdateStatus, setTagReport }) => {
       setReport(null);
       return;
     }
-    const { status, passed = [], failed = [], affected = [] } = msg;
     const nextReport = {
       status,
+      operation: msg.operation || outcomes?.[0]?.operation,
       passed,
       failed,
       affected,
-      outcomes: msg.outcomes,
+      outcomes,
       error: msg.error || (status === 'error' ? msg.message || 'Tag update failed.' : ''),
-      trackIds: (msg.res?.files || []).map((file) => file.track_id)
+      trackIds: scope(msg.res?.files).map((file) => file.track_id)
     };
     setReport(nextReport);
     setTagReport(nextReport);
@@ -104,13 +148,29 @@ const TagUpdateState = ({ updateStatus, setUpdateStatus, setTagReport }) => {
   const confirmed = report?.passed.length || 0;
   const latestTitle =
     updateStatus === 'success'
-      ? 'Saved and checked'
+      ? report?.operation === 'restore'
+        ? 'Original restored and catalog refreshed'
+        : report?.operation === 'read-recovery'
+          ? 'Metadata/audio information recovered; file unchanged'
+          : report?.operation === 'repair'
+            ? 'Tags repaired and checked'
+            : report?.operation === 'rebuild'
+              ? 'Tags rebuilt and checked'
+              : 'Saved and checked'
       : updateStatus === 'partial_status'
         ? 'Partly saved'
         : 'Save needs attention';
   const latestDescription =
     updateStatus === 'success'
-      ? `${confirmed} ${confirmed === 1 ? 'file' : 'files'} saved and catalog updated.`
+      ? report?.operation === 'restore'
+        ? 'The original file was restored and checked. A safety copy of the previous file is retained; original Track Errors may return.'
+        : report?.operation === 'read-recovery'
+          ? 'Catalog updated from a read-only search. Track Error and editing restriction remain; no file or tags were written.'
+          : report?.operation === 'repair'
+            ? 'Metadata and artwork preserved; catalog updated. Original file backup retained.'
+            : report?.operation === 'rebuild'
+              ? 'Blank tags created and catalog updated. Original file backup retained.'
+              : `${confirmed} ${confirmed === 1 ? 'file' : 'files'} saved and catalog updated.`
       : 'Open the result to see what was saved and what could not be confirmed.';
   const pendingReport = {
     title: 'Files needing attention',
@@ -121,11 +181,28 @@ const TagUpdateState = ({ updateStatus, setUpdateStatus, setTagReport }) => {
     affected: [],
     outcomes: pending.map((file) => ({ ...file, outcome: 'Needs attention' }))
   };
-  const visibleReport = view === 'pending' ? pendingReport : report;
+  const visibleReport =
+    view === 'backups'
+      ? {
+          title: 'Original repair backups',
+          kind: 'backups',
+          status: 'success',
+          passed: [],
+          failed: [],
+          outcomes: backups.map((file) => ({
+            ...file,
+            success: true,
+            canRestore: true,
+            outcome: 'Original backup available'
+          }))
+        }
+      : view === 'pending'
+        ? pendingReport
+        : report;
 
   return (
     <>
-      {(busy || hasLatest || pending.length > 0 || actionError) && (
+      {(busy || hasLatest || pending.length > 0 || backups.length > 0 || actionError) && (
         <section className="tag-save-panel" aria-label="Tag saves">
           <header className="tag-save-panel-heading">
             <h3>Tag saves</h3>
@@ -171,6 +248,19 @@ const TagUpdateState = ({ updateStatus, setUpdateStatus, setTagReport }) => {
                   </button>
                 </div>
               )}
+            </section>
+          )}
+          {backups.length > 0 && (
+            <section className="tag-save-row tag-save-backups" aria-label="Repair backups">
+              <div className="tag-save-copy">
+                <strong>Original repair backups · {backups.length}</strong>
+                <p>Restore a file to its state before repair.</p>
+              </div>
+              <div className="tag-save-actions">
+                <button type="button" disabled={busy} onClick={() => setView('backups')}>
+                  Review backups
+                </button>
+              </div>
             </section>
           )}
           {pending.length > 0 && attentionOpen && (

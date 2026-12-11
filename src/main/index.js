@@ -1,3 +1,4 @@
+import { getRepairBackup, repairBackupSummaries } from './tagRepairBackups.js';
 import {
   app,
   shell,
@@ -1227,7 +1228,13 @@ guardedIpc.handle('get-shuffled-tracks', async (_, args) => {
 const tagSaveQueue = createTagSaveQueue({
   createWorker: createUpdateTagsWorker,
   onChange: (result, sender) => {
-    publishEditorCatalogChanges(result.res.files.map((row) => row.audiotrack), sender);
+    if (result.outcomes?.some((file) => (['rebuild', 'repair', 'read-recovery', 'restore'].includes(file.operation) && file.success) || file.catalog?.status === 'error_recorded')) {
+      for (const name of ['table-data', 'track-card']) {
+        const editor = getWindow(name);
+        if (editor && !editor.isDestroyed() && editor.webContents !== sender)
+          editor.webContents.send('updated-tags', result);
+      }
+    } else publishEditorCatalogChanges(result.res.files.map((row) => row.audiotrack), sender);
     if (mainWindow && !mainWindow.isDestroyed()) {
       mainWindow.webContents.send('catalog-tracks-updated', result.res.files);
       mainWindow.webContents.send('updated-tags', 'updated-tags');
@@ -1244,6 +1251,30 @@ const queueTagSave = (event, data, mode = 'save') =>
   });
 
 guardedIpc.handle('get-pending-tag-saves', () => pendingTagSaveSummary(getDB()));
+guardedIpc.handle('get-tag-repair-backups', async () => {
+  const records = repairBackupSummaries(getDB());
+  const available = await Promise.all(records.map(async record => {
+    try { const info = await fs.promises.lstat(record.backupPath); return info.isFile() && !info.isSymbolicLink() ? record : null; }
+    catch { return null; }
+  }));
+  return available.filter(Boolean);
+});
+guardedIpc.handle('restore-track-backup', async (event, id) => {
+  const record = getRepairBackup(getDB(), id);
+  if (!record || record.audiotrack !== record.file_path) throw new Error('No original repair backup is available for this track.');
+  const answer = await dialog.showMessageBox(BrowserWindow.fromWebContents(event.sender), {
+    type: 'warning', title: 'Restore original file',
+    message: 'Replace this file with its original repair backup?',
+    detail: `${record.file_path}\n\nOriginal backup: ${record.backup_path}\n\nAny tag edits saved since the repair will be replaced. A verified safety copy of the current file will be retained beside it. Unsaved editor drafts are kept. The catalog will be refreshed from the restored original; its Track Error may return.`,
+    buttons: ['Cancel', 'Restore original'], defaultId: 0, cancelId: 0, noLink: true
+  });
+  if (answer.response !== 1) return { cancelled: true };
+  const current = getRepairBackup(getDB(), id);
+  if (!current || current.updated_at !== record.updated_at || current.backup_path !== record.backup_path || current.audiotrack !== record.file_path)
+    throw new Error('The repair backup changed. Review it again before restoring.');
+  return queueTagSave(event, [{ track_id: id, id: record.file_path, updates: {}, backupRevision: record.updated_at, backupPath: record.backup_path }], 'restore');
+});
+
 guardedIpc.handle('update-tags', (event, data) => {
   if (getWindow('track-card')?.webContents === event.sender) {
     if (data.length !== 1) throw new Error('The track card saves one track at a time.');
@@ -1255,7 +1286,32 @@ guardedIpc.handle('update-tags', (event, data) => {
   }
   return queueTagSave(event, data);
 });
-guardedIpc.handle('retry-tag-saves', (event) => queueTagSave(event, [], 'recover'));
+guardedIpc.handle('retry-tag-saves', (event, trackId) => queueTagSave(event, trackId ? [{ track_id: trackId }] : [], 'recover'));
+
+const requestTagRecovery = (mode) => async (event, id) => {
+  const lookup = () => getDB().prepare('SELECT * FROM "audio-tracks" WHERE track_id = ?').get(id);
+  const row = lookup();
+  if (!row || !/\.mp3$/i.test(row.audiotrack)) throw new Error('Tag recovery is currently available for cataloged MP3 files only.');
+  if (!row.error && !pendingTagSaveSummary(getDB()).some((file) => file.track_id === id))
+    throw new Error('Tag recovery is available after a track error or unfinished tag save.');
+  const repairing = mode === 'repair';
+  const answer = await dialog.showMessageBox(BrowserWindow.fromWebContents(event.sender), {
+    type: repairing ? 'question' : 'warning',
+    title: repairing ? 'Repair tags — keep metadata and artwork' : 'Last resort — remove and rebuild tags',
+    message: repairing ? 'Repair this file while keeping all metadata and embedded artwork?' : 'Remove all tags and embedded artwork from this file?',
+    detail: `${row.audiotrack}\n\n${repairing
+      ? 'Verified zero padding or a leading block before a fully validated, independently starting MP3 stream can be removed. Existing tags, embedded artwork and audio must remain byte-for-byte identical. Your unsaved edits are kept. If repair cannot be verified, a bounded read-only search may recover metadata/audio information into the catalog. The file stays unchanged and its Track Error/editing restriction remains.'
+      : 'Try Repair tags first. This last-resort option creates blank tags and removes all metadata and embedded artwork. Unsaved edits will be discarded if recovery succeeds.'} A physical repair or rebuild replaces any previous unfinished-save record and keeps a full original backup beside the file. Read-only recovery leaves existing unfinished-save records intact and needs no new backup.`,
+    buttons: ['Cancel', repairing ? 'Repair and keep tags' : 'Remove and rebuild tags'], defaultId: 0, cancelId: 0,
+    noLink: true
+  });
+  if (answer.response !== 1) return { cancelled: true };
+  if (lookup()?.audiotrack !== row.audiotrack) throw new Error('The catalog entry changed. Open the track again.');
+  return queueTagSave(event, [{ track_id: id, id: row.audiotrack, updates: {} }], mode);
+};
+guardedIpc.handle('repair-track-tags', requestTagRecovery('repair'));
+guardedIpc.handle('rebuild-track-tags', requestTagRecovery('rebuild'));
+
 guardedIpc.handle('forget-tag-save', (_event, record) =>
   tagSaveQueue({ workerPath: dbPath, data: [record], mode: 'forget', logDir, target: null })
 );

@@ -523,6 +523,7 @@ const AGGrid = () => {
     }
     if (val.passed?.length) {
       setUndos((current) => reconcileTagSaveResult(current, submittedUndos.current, val).remaining);
+      setRedos((current) => reconcileTagSaveResult(current, new Set(), val).remaining);
     }
   };
 

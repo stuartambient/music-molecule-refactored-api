@@ -332,7 +332,10 @@ test('the real bundled save worker verifies and refreshes a file in the supplied
   // Scanner paths use forward slashes, while Windows folder pickers return backslashes.
   if (process.platform === 'win32') {
     file.id = file.id.replaceAll('\\', '/');
-    db.prepare('UPDATE "audio-tracks" SET audiotrack=? WHERE track_id=?').run(file.id, file.track_id);
+    db.prepare('UPDATE "audio-tracks" SET audiotrack=? WHERE track_id=?').run(
+      file.id,
+      file.track_id
+    );
   }
   db.prepare('INSERT OR IGNORE INTO roots(root) VALUES (?)').run(temporaryRoot);
 
@@ -427,6 +430,339 @@ test('the real bundled save worker verifies and refreshes a file in the supplied
   } finally {
     getDB().pragma(`user_version = ${beforeVersion}`);
   }
+  const invokeRecovery = (mode, selected = file, updates = {}) =>
+    new Promise((resolve, reject) => {
+      const worker = new Worker(workerFile, {
+        workerData: {
+          workerPath: dbPath,
+          mode,
+          data:
+            mode === 'recover'
+              ? selected.onlyRetry
+                ? [{ track_id: selected.track_id }]
+                : []
+              : [{ ...selected, updates }]
+        }
+      });
+      let result;
+      const timer = setTimeout(() => {
+        void worker.terminate();
+        reject(new Error('Recovery worker timed out'));
+      }, 10000);
+      worker.on('message', (reply) => {
+        result = reply;
+      });
+      worker.once('error', (error) => {
+        clearTimeout(timer);
+        reject(error);
+      });
+      worker.once('exit', (code) => {
+        clearTimeout(timer);
+        code === 0 ? resolve(result) : reject(new Error('Recovery worker failed'));
+      });
+      worker.postMessage('');
+    });
+  // A restored damaged file at a healthy catalog path is discovered by an edit.
+  const replaced = await track('replaced-after-healing');
+  const seeded = await runTagSaveBatch({
+    ...options,
+    edits: [{ ...replaced, updates: { title: 'Known title', album: 'Known album' } }]
+  });
+  assert.equal(seeded.status, 'success');
+  const beforeReplacement = saved(replaced.track_id);
+  const openedReplacement = File.createFromPath(replaced.id);
+  const replacementBoundary = openedReplacement.mediaStartPosition;
+  const replacementEnd = openedReplacement.mediaEndPosition;
+  openedReplacement.dispose();
+  const taggedBytes = fs.readFileSync(replaced.id);
+  const payload = taggedBytes.subarray(replacementBoundary, replacementEnd);
+  fs.writeFileSync(
+    replaced.id,
+    Buffer.concat([
+      taggedBytes.subarray(0, replacementBoundary),
+      Buffer.alloc(1035, 7),
+      payload,
+      payload,
+      taggedBytes.subarray(replacementEnd)
+    ])
+  );
+  const damagedBytes = fs.readFileSync(replaced.id);
+  db.exec(
+    `CREATE TRIGGER reject_error_record BEFORE UPDATE ON "audio-tracks" WHEN NEW.track_id='${replaced.track_id}' BEGIN SELECT RAISE(ABORT,'Simulated error-record failure'); END;`
+  );
+  let failedRecord;
+  try {
+    failedRecord = await invokeRecovery('save', replaced, { title: 'Keep this unfinished edit' });
+  } finally {
+    db.exec('DROP TRIGGER reject_error_record');
+  }
+  assert.equal(failedRecord.status, 'failed');
+  assert.equal(failedRecord.outcomes[0].catalog.status, 'failed');
+  assert.equal(saved(replaced.track_id).error, null);
+  assert.match(failedRecord.failed[0].error, /Simulated error-record failure/);
+  assert(pendingTagSaveSummary(db).some((row) => row.track_id === replaced.track_id));
+  const failedSave = await invokeRecovery('save', replaced, { title: 'Keep this unfinished edit' });
+  assert.equal(failedSave.status, 'failed', JSON.stringify(failedSave));
+  assert.equal(failedSave.outcomes[0].catalog.status, 'error_recorded');
+  assert.match(failedSave.outcomes[0].verification.fileReadError, /MPEG audio header not found/);
+  assert.match(saved(replaced.track_id).error, /MPEG audio header not found/);
+  assert.deepEqual(saved(replaced.track_id), {
+    ...beforeReplacement,
+    error: saved(replaced.track_id).error
+  });
+  assert.equal(failedSave.res.files[0].error, saved(replaced.track_id).error);
+  assert.deepEqual(fs.readFileSync(replaced.id), damagedBytes);
+  const fromResult = failedSave.outcomes[0];
+  const repairedResult = await invokeRecovery('repair', {
+    track_id: fromResult.track_id,
+    id: fromResult.id
+  });
+  assert.equal(repairedResult.status, 'success', JSON.stringify(repairedResult));
+  assert.equal(repairedResult.operation, 'repair');
+  assert.equal(repairedResult.res.files[0].error, null);
+  assert.equal(saved(replaced.track_id).error, null);
+  assert.equal(saved(replaced.track_id).title, 'Known title');
+  assert.equal(saved(replaced.track_id).album, 'Known album');
+  assert.equal(saved(replaced.track_id).like, 1);
+  assert.deepEqual(fs.readFileSync(repairedResult.outcomes[0].backupPath), damagedBytes);
+  assert(!pendingTagSaveSummary(db).some((row) => row.track_id === replaced.track_id));
+  const { repairBackupSummaries } = await import('../src/main/tagRepairBackups.js');
+  assert(repairBackupSummaries(db).some((row) => row.track_id === replaced.track_id));
+  const { default: ReopenedDB } = await import('better-sqlite3');
+  const reopenedBackups = new ReopenedDB(dbPath);
+  try {
+    assert(
+      repairBackupSummaries(reopenedBackups).some((row) => row.track_id === replaced.track_id)
+    );
+  } finally {
+    reopenedBackups.close();
+  }
+  const laterSave = await invokeRecovery('save', replaced, { title: 'Saved after repair' });
+  assert.equal(laterSave.status, 'success', JSON.stringify(laterSave));
+  assert(repairBackupSummaries(db).some((row) => row.track_id === replaced.track_id));
+  const laterBytes = fs.readFileSync(replaced.id);
+  db.exec(
+    `CREATE TRIGGER reject_restore_catalog BEFORE UPDATE ON "audio-tracks" WHEN NEW.track_id='${replaced.track_id}' BEGIN SELECT RAISE(ABORT,'Simulated restore catalog failure'); END;`
+  );
+  let restoredFailure;
+  try {
+    restoredFailure = await invokeRecovery('restore', replaced);
+  } finally {
+    db.exec('DROP TRIGGER reject_restore_catalog');
+  }
+  assert.equal(restoredFailure.status, 'failed', JSON.stringify(restoredFailure));
+  assert.equal(restoredFailure.outcomes[0].verification.status, 'confirmed');
+  assert.equal(restoredFailure.outcomes[0].catalog.status, 'failed');
+  assert.deepEqual(fs.readFileSync(replaced.id), damagedBytes);
+  assert.deepEqual(fs.readFileSync(restoredFailure.outcomes[0].safetyPath), laterBytes);
+  assert.equal(
+    pendingTagSaveSummary(db).find((row) => row.track_id === replaced.track_id).operation,
+    'restore'
+  );
+  const unrelatedPending = await track('unrelated-recheck');
+  createTagSaveJournal(db).begin(unrelatedPending, { title: 'Leave this unfinished edit alone' });
+  const restoredRetry = await invokeRecovery('recover', {
+    track_id: replaced.track_id,
+    onlyRetry: true
+  });
+  assert.equal(restoredRetry.status, 'success', JSON.stringify(restoredRetry));
+  assert.equal(restoredRetry.operation, 'restore');
+  assert(
+    pendingTagSaveSummary(db).some((row) => row.track_id === unrelatedPending.track_id),
+    'Single-track recheck touched another unfinished save'
+  );
+  createTagSaveJournal(db).finish(unrelatedPending.track_id);
+  assert.deepEqual(fs.readFileSync(replaced.id), damagedBytes);
+  assert.match(saved(replaced.track_id).error, /MPEG audio header not found/);
+  assert.equal(saved(replaced.track_id).title, 'Known title');
+  assert.equal(saved(replaced.track_id).like, 1);
+  assert(!repairBackupSummaries(db).some((row) => row.track_id === replaced.track_id));
+  assert(!pendingTagSaveSummary(db).some((row) => row.track_id === replaced.track_id));
+
+  db.prepare('UPDATE "audio-tracks" SET error=? WHERE track_id=?').run(
+    'Test tag error',
+    file.track_id
+  );
+  db.exec(
+    `CREATE TRIGGER reject_rebuild_refresh BEFORE UPDATE ON "audio-tracks" WHEN NEW.track_id='${file.track_id}' AND NEW.error IS NULL BEGIN SELECT RAISE(ABORT,'Simulated rebuild catalog failure'); END;`
+  );
+  let rebuilt;
+  try {
+    rebuilt = await invokeRecovery('rebuild');
+  } finally {
+    db.exec('DROP TRIGGER reject_rebuild_refresh');
+  }
+  assert.equal(rebuilt.status, 'failed', JSON.stringify(rebuilt));
+  assert.equal(rebuilt.outcomes[0].verification.status, 'confirmed');
+  assert.equal(rebuilt.outcomes[0].catalog.status, 'failed');
+  assert(rebuilt.outcomes[0].backupPath && fs.existsSync(rebuilt.outcomes[0].backupPath));
+  assert.deepEqual(fs.readFileSync(rebuilt.outcomes[0].backupPath), beforeAudio);
+  const pending = pendingTagSaveSummary(db).find((entry) => entry.track_id === file.track_id);
+  assert.equal(pending.operation, 'rebuild');
+  assert.equal(pending.backupPath, rebuilt.outcomes[0].backupPath);
+  const rebuiltHash = digest(file.id);
+  const recovered = await invokeRecovery('recover');
+  assert.equal(recovered.status, 'success', JSON.stringify(recovered));
+  assert.equal(recovered.operation, 'rebuild');
+  assert.equal(recovered.outcomes[0].backupPath, pending.backupPath);
+  assert.equal(saved(file.track_id).error, null);
+  assert.equal(saved(file.track_id).title, null);
+  assert.equal(saved(file.track_id).like, 1);
+  assert.equal(digest(file.id), rebuiltHash, 'Catalog retry rewrote the rebuilt file');
+  assert.equal(recovered.pending.length, 0);
+
+  const repairFile = await track('preserved-worker');
+  const art = path.join(temporaryRoot, 'preserved-art.png');
+  fs.copyFileSync(fileURLToPath(new URL('../build/icon.png', import.meta.url)), art);
+  const tagged = await runTagSaveBatch({
+    ...options,
+    edits: [
+      {
+        ...repairFile,
+        updates: {
+          title: 'Preserved title',
+          performers: 'Preserved performer',
+          album: 'Preserved album',
+          'picture-location': art
+        }
+      }
+    ]
+  });
+  assert.equal(tagged.status, 'success');
+  const opened = File.createFromPath(repairFile.id);
+  const tagEnd = opened.mediaStartPosition;
+  opened.dispose();
+  const originalBytes = fs.readFileSync(repairFile.id);
+  fs.writeFileSync(
+    repairFile.id,
+    Buffer.concat([
+      originalBytes.subarray(0, tagEnd),
+      Buffer.alloc(1044),
+      originalBytes.subarray(tagEnd)
+    ])
+  );
+  const faultyOriginal = fs.readFileSync(repairFile.id);
+  const { readRepairSnapshot } = await import('../src/main/rebuildTrackTags.js');
+  const preservedSnapshot = await readRepairSnapshot(repairFile.id);
+  db.prepare('UPDATE "audio-tracks" SET error=? WHERE track_id=?').run(
+    'MPEG audio header not found',
+    repairFile.track_id
+  );
+  db.exec(
+    `CREATE TRIGGER reject_preserve_refresh BEFORE UPDATE ON "audio-tracks" WHEN NEW.track_id='${repairFile.track_id}' AND NEW.error IS NULL BEGIN SELECT RAISE(ABORT,'Simulated repair catalog failure'); END;`
+  );
+  let repaired;
+  try {
+    repaired = await invokeRecovery('repair', repairFile);
+  } finally {
+    db.exec('DROP TRIGGER reject_preserve_refresh');
+  }
+  assert.equal(repaired.status, 'failed', JSON.stringify(repaired));
+  assert.equal(repaired.outcomes[0].verification.status, 'confirmed');
+  assert.deepEqual(await readRepairSnapshot(repairFile.id), preservedSnapshot);
+  assert.deepEqual(fs.readFileSync(repaired.outcomes[0].backupPath), faultyOriginal);
+  const pendingRepair = pendingTagSaveSummary(db).find(
+    (entry) => entry.track_id === repairFile.track_id
+  );
+  assert.equal(pendingRepair.operation, 'repair');
+  assert.equal(pendingRepair.backupPath, repaired.outcomes[0].backupPath);
+  const repairedHash = digest(repairFile.id);
+  const refreshed = await invokeRecovery('recover');
+  assert.equal(refreshed.status, 'success', JSON.stringify(refreshed));
+  assert.equal(refreshed.operation, 'repair');
+  assert.equal(saved(repairFile.track_id).title, 'Preserved title');
+  assert.equal(saved(repairFile.track_id).performers, 'Preserved performer');
+  assert.equal(saved(repairFile.track_id).album, 'Preserved album');
+  assert.equal(saved(repairFile.track_id).pictures, 1);
+  assert.equal(saved(repairFile.track_id).like, 1);
+  assert.equal(saved(repairFile.track_id).error, null);
+  assert.equal(digest(repairFile.id), repairedHash, 'Catalog retry modified the preserved tags');
+  assert.equal(refreshed.pending.length, 0);
+
+  // Unknown nonzero prefix: read-only fallback must keep error, likes, pending saves,
+  // metadata/artwork and original bytes, including when the catalog rejects the update.
+  const dependentAudio = Buffer.from(mp3, 'base64');
+  dependentAudio[4] = 1; // Retained MPEG2.5 first frame needs unavailable preceding data.
+  const stable = fs.readFileSync(repairFile.id);
+  const tagFile = File.createFromPath(repairFile.id);
+  const boundary = tagFile.mediaStartPosition;
+  tagFile.dispose();
+  fs.writeFileSync(
+    repairFile.id,
+    Buffer.concat([
+      stable.subarray(0, boundary),
+      Buffer.alloc(1035, 7),
+      dependentAudio,
+      Buffer.from(mp3, 'base64')
+    ])
+  );
+  db.prepare('UPDATE "audio-tracks" SET title=NULL,error=? WHERE track_id=?').run(
+    'MPEG audio header not found',
+    repairFile.track_id
+  );
+  const readHash = digest(repairFile.id);
+  const journal = createTagSaveJournal(db);
+  journal.begin(repairFile, { title: 'Unfinished user edit' });
+  const pendingBefore = pendingTagSaveSummary(db);
+  db.exec(
+    `CREATE TRIGGER reject_read_refresh BEFORE UPDATE ON "audio-tracks" WHEN NEW.track_id='${repairFile.track_id}' BEGIN SELECT RAISE(ABORT,'Simulated read catalog failure'); END;`
+  );
+  let readFailure;
+  try {
+    readFailure = await invokeRecovery('repair', repairFile);
+  } finally {
+    db.exec('DROP TRIGGER reject_read_refresh');
+  }
+  assert.equal(readFailure.status, 'error');
+  assert.equal(saved(repairFile.track_id).title, null);
+  assert.equal(digest(repairFile.id), readHash);
+  assert.deepEqual(pendingTagSaveSummary(db), pendingBefore);
+  const readResult = await invokeRecovery('repair', repairFile);
+  assert.equal(readResult.status, 'success', JSON.stringify(readResult));
+  assert.equal(readResult.operation, 'read-recovery');
+  assert.match(readResult.outcomes[0].outcome, /file unchanged/);
+  assert.match(saved(repairFile.track_id).error, /editing remains disabled/);
+  assert.equal(saved(repairFile.track_id).title, 'Preserved title');
+  assert.equal(saved(repairFile.track_id).pictures, 1);
+  assert.equal(saved(repairFile.track_id).like, 1);
+  assert.equal(digest(repairFile.id), readHash);
+  assert.deepEqual(pendingTagSaveSummary(db), pendingBefore);
+  journal.finish(repairFile.track_id);
+
+  // With an independently starting complete chain, physical repair is allowed.
+  fs.writeFileSync(
+    repairFile.id,
+    Buffer.concat([
+      stable.subarray(0, boundary),
+      Buffer.alloc(1035, 7),
+      Buffer.from(mp3, 'base64'),
+      Buffer.from(mp3, 'base64')
+    ])
+  );
+  const structuralOriginal = fs.readFileSync(repairFile.id);
+  db.exec(
+    `CREATE TRIGGER reject_structural_refresh BEFORE UPDATE ON "audio-tracks" WHEN NEW.track_id='${repairFile.track_id}' AND NEW.error IS NULL BEGIN SELECT RAISE(ABORT,'Simulated structural catalog failure'); END;`
+  );
+  let structural;
+  try {
+    structural = await invokeRecovery('repair', repairFile);
+  } finally {
+    db.exec('DROP TRIGGER reject_structural_refresh');
+  }
+  assert.equal(structural.status, 'failed', JSON.stringify(structural));
+  assert.equal(structural.outcomes[0].verification.status, 'confirmed');
+  assert.equal(structural.outcomes[0].catalog.status, 'failed');
+  assert.deepEqual(fs.readFileSync(structural.outcomes[0].backupPath), structuralOriginal);
+  const structuralHash = digest(repairFile.id);
+  const retry = await invokeRecovery('recover');
+  assert.equal(retry.status, 'success', JSON.stringify(retry));
+  assert.equal(retry.operation, 'repair');
+  assert.equal(saved(repairFile.track_id).error, null);
+  assert.equal(saved(repairFile.track_id).title, 'Preserved title');
+  assert.equal(saved(repairFile.track_id).pictures, 1);
+  assert.equal(saved(repairFile.track_id).like, 1);
+  assert.equal(digest(repairFile.id), structuralHash);
+  assert.equal(retry.pending.length, 0);
 });
 
 test('forget removes only the reviewed recovery record and leaves files and catalog entries intact', async () => {
@@ -510,26 +846,67 @@ test('experimental AAC/ALAC M4A, Vorbis and Opus saves verify on disk and refres
     return;
   }
   const image = path.join(temporaryRoot, 'experimental.png');
-  fs.writeFileSync(image, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8X8AAAAASUVORK5CYII=', 'base64'));
-  for (const [name, ext, codec] of [['aac', 'm4a', 'aac'], ['alac', 'm4a', 'alac'], ['vorbis', 'ogg', 'libvorbis'], ['opus', 'opus', 'libopus']]) {
+  fs.writeFileSync(
+    image,
+    Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8X8AAAAASUVORK5CYII=',
+      'base64'
+    )
+  );
+  for (const [name, ext, codec] of [
+    ['aac', 'm4a', 'aac'],
+    ['alac', 'm4a', 'alac'],
+    ['vorbis', 'ogg', 'libvorbis'],
+    ['opus', 'opus', 'libopus']
+  ]) {
     const id = path.join(temporaryRoot, `experimental-${name}.${ext}`);
-    const generated = spawnSync('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=0.4', '-c:a', codec, '-metadata', 'title=Before', id], { windowsHide: true });
+    const generated = spawnSync(
+      'ffmpeg',
+      [
+        '-y',
+        '-v',
+        'error',
+        '-f',
+        'lavfi',
+        '-i',
+        'sine=frequency=440:duration=0.4',
+        '-c:a',
+        codec,
+        '-metadata',
+        'title=Before',
+        id
+      ],
+      { windowsHide: true }
+    );
     assert.equal(generated.status, 0, generated.stderr?.toString());
     const [row] = await parseMeta([id], 'new', root);
     assert.equal(row.error, null, `${name}: ${row.error}`);
     assert.equal(insertFiles(db, [row]).success, true);
     const file = { id, track_id: row.track_id };
-    const updates = { title: 'Experimental title', album: 'Test album', performers: 'Test performer', genres: 'Ambient', year: 2026, track: 3, conductor: 'Test conductor' };
+    const updates = {
+      title: 'Experimental title',
+      album: 'Test album',
+      performers: 'Test performer',
+      genres: 'Ambient',
+      year: 2026,
+      track: 3,
+      conductor: 'Test conductor'
+    };
     const result = await runTagSaveBatch({ ...options, edits: [{ ...file, updates }] });
     assert.equal(result.status, 'success', `${name}: ${JSON.stringify(result.outcomes)}`);
     assert.equal(saved(file.track_id).title, updates.title);
     assert.equal(saved(file.track_id).conductor, updates.conductor);
     for (const artwork of [image, '-']) {
-      const art = await runTagSaveBatch({ ...options, edits: [{ ...file, updates: { 'picture-location': artwork } }] });
+      const art = await runTagSaveBatch({
+        ...options,
+        edits: [{ ...file, updates: { 'picture-location': artwork } }]
+      });
       assert.equal(art.status, 'success', `${name} artwork: ${JSON.stringify(art.outcomes)}`);
       assert.equal(saved(file.track_id).pictures, artwork === '-' ? 0 : 1);
     }
-    const decoded = spawnSync('ffmpeg', ['-v', 'error', '-i', id, '-f', 'null', '-'], { windowsHide: true });
+    const decoded = spawnSync('ffmpeg', ['-v', 'error', '-i', id, '-f', 'null', '-'], {
+      windowsHide: true
+    });
     assert.equal(decoded.status, 0, `${name}: ${decoded.stderr?.toString()}`);
   }
 });
@@ -538,4 +915,42 @@ process.on('exit', () => {
   closeDB();
   hooks.deregister();
   fs.rmSync(temporaryRoot, { recursive: true, force: true });
+});
+
+test('temporary write and read access failures do not label a healthy file corrupt', async () => {
+  const file = await track('temporary-access');
+  const before = saved(file.track_id);
+  try {
+    const writeFailure = await runTagSaveBatch({
+      ...options,
+      edits: [{ ...file, updates: { title: 'Not written' } }],
+      write: () => {
+        throw Object.assign(new Error('EPERM: file is locked'), { code: 'EPERM' });
+      }
+    });
+    assert.equal(writeFailure.status, 'failed');
+    assert.equal(saved(file.track_id).error, null);
+    assert.equal(writeFailure.outcomes[0].catalog.status, 'updated');
+    const open = File.createFromPath;
+    try {
+      File.createFromPath = () => {
+        throw Object.assign(new Error('EACCES: read denied'), { code: 'EACCES' });
+      };
+      const readFailure = await runTagSaveBatch({
+        ...options,
+        edits: [{ ...file, updates: { title: 'Not written' } }],
+        write: () => ({ errors: [] })
+      });
+      assert.equal(readFailure.status, 'failed');
+      assert.equal(readFailure.outcomes[0].catalog.status, 'failed');
+      assert.equal(readFailure.outcomes[0].verification.fileReadError, undefined);
+      assert.equal(readFailure.res.files.length, 0);
+      assert.equal(saved(file.track_id).error, null);
+      assert.equal(saved(file.track_id).like, before.like);
+    } finally {
+      File.createFromPath = open;
+    }
+  } finally {
+    createTagSaveJournal(db).finish(file.track_id);
+  }
 });

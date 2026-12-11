@@ -2,7 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { randomUUID } from 'node:crypto';
-import { catalogTables, validateCatalogTables, ensureCatalogIndexes } from './catalogSchema.js';
+import {
+  catalogTables,
+  validateCatalogTables,
+  ensureCatalogIndexes,
+  createTagRepairBackupsTable
+} from './catalogSchema.js';
 
 export const catalogMigrations = [
   {
@@ -10,6 +15,13 @@ export const catalogMigrations = [
     name: 'Adopt the existing catalog and tag-save journal',
     up(db) {
       for (const [, ddl] of catalogTables) db.exec(ddl);
+    }
+  },
+  {
+    version: 2,
+    name: 'Retain original backups after tag repairs',
+    up(db) {
+      db.exec(createTagRepairBackupsTable);
     }
   }
 ];

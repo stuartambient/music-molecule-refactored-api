@@ -1,11 +1,13 @@
 import { useState } from 'react';
+import RebuildTagsButton from '../RebuildTagsButton';
 import { IoMdRefreshCircle } from 'react-icons/io';
 import './styles/RescanButtonRenderer.css';
 
 const RescanButtonRenderer = ({ data }) => {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
-  if (!data?.error) return null;
+  if (!data?.track_id) return null;
+  if (!data.error) return <RebuildTagsButton track={data} disabled={pending} restoreOnly />;
 
   async function handleRescanTrack() {
     setPending(true);
@@ -32,6 +34,7 @@ const RescanButtonRenderer = ({ data }) => {
       >
         <IoMdRefreshCircle />
       </button>
+      <RebuildTagsButton track={data} disabled={pending} />
       <span className="rescan-msg">{error || data.error}</span>
     </div>
   );

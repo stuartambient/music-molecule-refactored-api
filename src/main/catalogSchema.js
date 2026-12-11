@@ -63,17 +63,29 @@ export const createTagSaveJobsTable = `CREATE TABLE IF NOT EXISTS tag_save_jobs 
     phase TEXT NOT NULL, error TEXT, updated_at TEXT NOT NULL
   )`;
 
+export const createTagRepairBackupsTable = `CREATE TABLE IF NOT EXISTS tag_repair_backups (
+    track_id TEXT PRIMARY KEY, file_path TEXT NOT NULL, backup_path TEXT NOT NULL,
+    original_hash TEXT NOT NULL, repaired_hash TEXT NOT NULL, status TEXT NOT NULL,
+    safety_path TEXT, updated_at TEXT NOT NULL
+  )`;
+
 export const catalogTables = [
   ['audio-tracks', createAudioTracks],
   ['albums', createAlbumsTable],
   ['roots', createRootsTable],
-  ['tag_save_jobs', createTagSaveJobsTable]
+  ['tag_save_jobs', createTagSaveJobsTable],
+  ['tag_repair_backups', createTagRepairBackupsTable]
 ];
 
 export function validateCatalogTables(db, { allowMissingJournal = false } = {}) {
   for (const [name, ddl] of catalogTables) {
     const columns = db.prepare('SELECT name, pk FROM pragma_table_info(?)').all(name);
-    if (allowMissingJournal && name === 'tag_save_jobs' && !columns.length) continue;
+    if (
+      allowMissingJournal &&
+      ['tag_save_jobs', 'tag_repair_backups'].includes(name) &&
+      !columns.length
+    )
+      continue;
     const declared = ddl
       .slice(ddl.indexOf('(') + 1, ddl.lastIndexOf(')'))
       .split(',')
