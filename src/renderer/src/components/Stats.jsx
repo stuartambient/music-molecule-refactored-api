@@ -17,7 +17,7 @@ const categoryHelp = {
   directories: 'Browse by file location — drive and folders — independently of tags.'
 };
 
-const Stats = () => {
+const Stats = ({ visible = true }) => {
   const { state /* dispatch */ } = useAudioPlayer();
   const [statReq, setStatReq] = useState('totalmedia');
   const [revision, setRevision] = useState(0);
@@ -79,6 +79,8 @@ const Stats = () => {
 
     const observer = new ResizeObserver((entries) => {
       for (let entry of entries) {
+        // Hidden tabs have no layout; retain the virtual list’s last usable size.
+        if (!entry.contentRect.width || !entry.contentRect.height) continue;
         setDimensions({
           width: entry.contentRect.width,
           height: entry.contentRect.height
@@ -161,7 +163,10 @@ const Stats = () => {
     <>
       {' '}
       {/* <div className={`stats ${state.mainTheme}`}> */}
-      <ul className={`stats--nav ${state.mainTheme}`}>
+      <ul
+        className={`stats--nav ${state.mainTheme}`}
+        style={visible ? undefined : { display: 'none' }}
+      >
         <li
           className={statReq === 'totalmedia' ? 'stat stat-selected' : 'stat'}
           id="totalmedia"
@@ -260,7 +265,7 @@ const Stats = () => {
         </li>
       </ul>
       {/* </div> */}
-      <div className="stats--results">
+      <div className="stats--results" style={visible ? undefined : { display: 'none' }}>
         {categoryHelp[statReq] && (
           <div className="stats-category-help" role="note">
             <p>{categoryHelp[statReq]}</p>

@@ -646,8 +646,16 @@ const audioPlayerReducer = (state, action) => {
     }
 
     case 'load-playlist': {
+      // A new M3U replaces the Playlist, so release its previous playback even
+      // when that track also occurs in the new file. Later loading batches only
+      // extend the rows: they must not interrupt playback started from this list.
+      const replacingPlayback = action.replacePlayback !== false;
+      const next = replacingPlayback && state.activeList === 'playlistActive'
+        ? audioPlayerReducer(state, { type: 'reset', pause: true, selectionList: 'playlistActive' })
+        : state;
       return {
-        ...state,
+        ...next,
+        ...(replacingPlayback ? { listSelections: withoutListSelection(next, 'playlistActive') } : {}),
         playlistTracks: action.playlistTracks
       };
     }

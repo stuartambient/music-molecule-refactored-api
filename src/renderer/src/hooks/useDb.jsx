@@ -92,39 +92,49 @@ const useAlbumTracks = (pattern, dispatch, cache) => {
 
 const useTopHundredArtistsStat = (revision = 0) => {
   const [topHundredArtists, setTopHundredArtists] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   useEffect(() => {
     let subscribed = true;
-    const getTopHundredArtists = async () => {
-      const topHundredArtistsRequest = await window.ipcApi.artistsByNumTracks();
-      if (topHundredArtistsRequest && subscribed) {
-        console.log('top hundred artist request: ', topHundredArtistsRequest);
-        setTopHundredArtists(topHundredArtistsRequest);
-      } else {
-        return;
+    setLoading(true);
+    setError(null);
+    const load = async () => {
+      try {
+        const artists = await window.ipcApi.artistsByNumTracks();
+        if (subscribed) setTopHundredArtists(artists || []);
+      } catch (error) {
+        if (subscribed) setError(error.message || 'Could not load artists.');
+      } finally {
+        if (subscribed) setLoading(false);
       }
     };
-    getTopHundredArtists();
+    load();
     return () => (subscribed = false);
   }, [revision]);
-  return { topHundredArtists };
+  return { topHundredArtists, loading, error };
 };
 
 const useGenres = (setGenres, revision = 0) => {
-  /* const [genres, setGenres] = useState([]); */
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   useEffect(() => {
     let subscribed = true;
-    const getGenres = async () => {
-      const genresRequest = await window.ipcApi.genresStat();
-      if (genresRequest && subscribed) {
-        setGenres(genresRequest);
-      } else {
-        return 'no results';
+    setLoading(true);
+    setError(null);
+    const load = async () => {
+      try {
+        const genres = await window.ipcApi.genresStat();
+        if (subscribed) setGenres(genres || []);
+      } catch (error) {
+        if (subscribed) setError(error.message || 'Could not load genres.');
+      } finally {
+        if (subscribed) setLoading(false);
       }
     };
-    getGenres();
+    load();
     return () => (subscribed = false);
   }, [setGenres, revision]);
-  /* return genres; */
+  return { loading, error };
 };
 
 const useAllAlbumsCovers = (
@@ -183,12 +193,14 @@ const usePlaylistDialog = (req, playlistTracks, dispatch, setPlaylistReq) => {
           (progress) => {
             setPlaylistProgress({ checked: progress.checked, total: progress.total });
             if (!progress.tracks.length) return;
+            const replacingPlayback = !loaded.length;
             loaded = [...loaded, ...progress.tracks];
             expectedPlaylist = loaded;
             currentPlaylist.current = loaded;
             dispatch({
               type: liked ? 'load-liked-playlist' : 'load-playlist',
               playlistTracks: loaded,
+              replacePlayback: !liked && replacingPlayback,
               partial: true
             });
           }
@@ -198,14 +210,16 @@ const usePlaylistDialog = (req, playlistTracks, dispatch, setPlaylistReq) => {
             if (loaded.length && currentPlaylist.current === expectedPlaylist) {
               dispatch({
                 type: liked ? 'load-liked-playlist' : 'load-playlist',
-                playlistTracks: loaded
+                playlistTracks: loaded,
+                replacePlayback: false
               });
             }
             setPlaylistReq('');
           } else {
             dispatch({
               type: liked ? 'load-liked-playlist' : 'load-playlist',
-              playlistTracks: openpl
+              playlistTracks: openpl,
+              replacePlayback: !liked && !loaded.length
             });
             setPlaylistReq('');
           }

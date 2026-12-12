@@ -27,6 +27,10 @@ function App() {
   const musicDrop = useMusicDrop(state, dispatch);
   useTrayPlayback(state, dispatch);
   const [artworkExpanded, setArtworkExpanded] = useState(false);
+  const [tagsVisited, setTagsVisited] = useState(false);
+  useEffect(() => {
+    if (state.tagEditor) setTagsVisited(true);
+  }, [state.tagEditor]);
   const openArtwork = useCallback(async () => {
     setArtworkExpanded(true);
     try {
@@ -396,7 +400,7 @@ function App() {
           )}
         </Player>
       ) : null}
-      {state.tagEditor && <Stats />}
+      {(state.tagEditor || tagsVisited) && <Stats visible={Boolean(state.tagEditor)} />}
       {state.minimalmode && <Controls handlePlayerControls={handlePlayerControls} />}
 
       {state.player || state.miniModePlaylist || state.home || state.update || state.tagEditor ? (
@@ -407,7 +411,9 @@ function App() {
       <ScanProgress
         visible={
           !artworkExpanded &&
-          Boolean(state.minimalmode || state.library || state.home || state.update || state.tagEditor)
+          Boolean(
+            state.minimalmode || state.library || state.home || state.update || state.tagEditor
+          )
         }
       />
       <PlaybackError />

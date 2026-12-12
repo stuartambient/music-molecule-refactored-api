@@ -328,6 +328,30 @@ window.mpvTests = (async () => {
     results.push(
       'PASS mpv removal advances the active Playlist track in full/mini modes and stops without a successor'
     );
+    for (const mini of [false, true]) {
+      await send({ type: 'player-minimode', minimalmode: mini, player: true, home: false });
+      await send({ type: 'load-playlist', playlistTracks: queue.slice(0, 2), replacePlayback: true });
+      await send({ type: 'select-track', track: queue[0], index: 0,
+        list: 'playlistActive', queue: queue.slice(0, 2), play: true });
+      await wait(() => state.delay && !state.pause && state.audioRef.current.currentTime > 0.05,
+        'M3U replacement source did not play');
+      const previousEngine = state.audioRef.current.transport;
+      await send({ type: 'load-playlist', playlistTracks: [queue[1]], partial: true, replacePlayback: true });
+      await wait(() => !state.playbackTrack && state.pause && !state.active && previousEngine.disposed,
+        'Loading another M3U did not stop and unload old mpv playback');
+      assert(state.title === '' && state.album === '' && state.minimalmode === mini,
+        'M3U replacement retained metadata or changed player mode');
+      await send({ type: 'select-track', track: queue[1], index: 0,
+        list: 'playlistActive', queue: [queue[1]], play: true });
+      await wait(() => state.delay && !state.pause && state.audioRef.current.currentTime > 0.05,
+        'New partially loaded M3U did not play');
+      const newEngine = state.audioRef.current.transport;
+      await send({ type: 'load-playlist', playlistTracks: [queue[1], queue[0]], replacePlayback: false });
+      assert(state.active === queue[1].track_id && !state.pause && !newEngine.disposed &&
+        state.audioRef.current.transport === newEngine, 'M3U completion interrupted newly started playback');
+      await send({ type: 'reset', pause: true });
+    }
+    results.push('PASS M3U replacement unloads old mpv playback in full/compact modes; later loading preserves new playback');
     return results;
   } finally {
     await act(async () => root.unmount());

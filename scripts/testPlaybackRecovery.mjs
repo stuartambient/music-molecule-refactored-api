@@ -527,3 +527,54 @@ test('retry creates a fresh media load and normal metadata/ended events work aft
   audio.dispatchEvent(new Event('error'));
   assert.equal(errors.length, 1);
 });
+
+test('replacing an M3U stops and unloads previous Playlist playback, including paused and shared tracks', () => {
+  for (const pause of [false, true]) {
+    for (const playlistTracks of [[c], [c, b, a]]) {
+      const playing = { ...select(initial(), b, 1), pause, playbackStartTime: 42,
+        pendingAdvance: { play: true }, cover: 'old artwork', duration: '3:00' };
+      const replaced = reducer(playing, { type: 'load-playlist', playlistTracks,
+        partial: true, replacePlayback: true });
+      assert.equal(replaced.playbackTrack, null);
+      assert.deepEqual(replaced.playbackQueue, []);
+      assert.equal(replaced.active, '');
+      assert.equal(replaced.activeList, '');
+      assert.equal(replaced.pause, true);
+      assert.equal(replaced.playbackStartTime, 0);
+      assert.equal(replaced.playbackRequest, playing.playbackRequest + 1);
+      assert.equal(replaced.title, '');
+      assert.equal(replaced.artist, '');
+      assert.equal(replaced.album, '');
+      assert.equal(replaced.duration, '');
+      assert.notEqual(replaced.cover, 'old artwork');
+      assert.equal(replaced.pendingAdvance, null);
+      assert.equal(replaced.listSelections.playlistActive, undefined);
+      assert.equal(replaced.playlistTracks, playlistTracks);
+    }
+  }
+});
+
+test('later M3U batches and completion preserve playback started from its newly loaded tracks', () => {
+  const old = select(initial(), a, 0);
+  const first = reducer(old, { type: 'load-playlist', playlistTracks: [b], replacePlayback: true, partial: true });
+  const playingNew = select(first, b, 0);
+  for (const partial of [true, false]) {
+    const extended = reducer(playingNew, { type: 'load-playlist', playlistTracks: [b, c],
+      replacePlayback: false, partial });
+    assert.equal(extended.playbackTrack, b);
+    assert.equal(extended.active, 'b');
+    assert.equal(extended.pause, false);
+    assert.equal(extended.playbackRequest, playingNew.playbackRequest);
+    assert.equal(reducer(extended, { type: 'advance-track', direction: 1 }).active, 'c');
+  }
+});
+
+test('loading an M3U leaves playback originating in Tracks or expanded Albums alone', () => {
+  for (const list of ['tracklistActive', 'albumTracksActive']) {
+    const playing = select({ ...initial(), tracks: [a,b,c] }, b, 1, list);
+    const loaded = reducer(playing, { type: 'load-playlist', playlistTracks: [c], replacePlayback: true });
+    assert.equal(loaded.playbackTrack, b);
+    assert.equal(loaded.playbackRequest, playing.playbackRequest);
+    assert.equal(loaded.pause, false);
+  }
+});

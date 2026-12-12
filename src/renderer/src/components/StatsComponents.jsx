@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import List from './List';
+import SearchLoading from './SearchLoading';
 import { openChildWindow } from './ChildWindows/openChildWindow';
 import { useTotalTracksStat, useTopHundredArtistsStat, useGenres } from '../hooks/useDb';
 import useIpcEvent from '../hooks/useIpcEvent';
@@ -98,7 +99,7 @@ const useTrackLoader = (type, value, reset) => {
 };
 
 export const TopHundredArtists = ({ dimensions, revision = 0 }) => {
-  const { topHundredArtists } = useTopHundredArtistsStat(revision);
+  const { topHundredArtists, loading, error } = useTopHundredArtistsStat(revision);
   const [selectedArtist, setSelectedArtist] = useState(null);
 
   /* console.log('artistsList: ', artistsList); */
@@ -112,25 +113,29 @@ export const TopHundredArtists = ({ dimensions, revision = 0 }) => {
   };
 
   return (
-    <List
-      data={topHundredArtists}
-      height="100%" // Specify the desired height of the list
-      width="100%"
-      className="stats--list"
-      onClick={handleArtistClick}
-      stat="stat-artists"
-      dimensions={dimensions}
-      tableStatus={tableStatus}
-      initTable={initTable}
-      amountLoaded={topHundredArtists.length}
-    />
+    <div className="stats-category-list" aria-busy={loading}>
+      <SearchLoading loading={loading} requestKey={revision} label="Loading artists…" />
+      {error && <p role="alert">{error}</p>}
+      <List
+        data={topHundredArtists}
+        height="100%" // Specify the desired height of the list
+        width="100%"
+        className="stats--list"
+        onClick={handleArtistClick}
+        stat="stat-artists"
+        dimensions={dimensions}
+        tableStatus={tableStatus}
+        initTable={initTable}
+        amountLoaded={topHundredArtists.length}
+      />
+    </div>
   );
 };
 
 export const Genres = ({ dimensions, revision = 0 }) => {
   const [genres, setGenres] = useState([]);
   const [selectedGenre, setSelectedGenre] = useState(null);
-  useGenres(setGenres, revision);
+  const { loading, error } = useGenres(setGenres, revision);
   //useGenre(genre, setGenre);
   useTrackLoader('genre', selectedGenre, setSelectedGenre);
 
@@ -150,18 +155,22 @@ export const Genres = ({ dimensions, revision = 0 }) => {
   }, [genres]);
 
   return (
-    <List
-      height="100%"
-      width="100%"
-      className="stats--list"
-      data={genresSorted}
-      onClick={handleGenreClick}
-      stat="stat-genres"
-      dimensions={dimensions}
-      tableStatus={tableStatus}
-      initTable={initTable}
-      amountLoaded={genres.length}
-    />
+    <div className="stats-category-list" aria-busy={loading}>
+      <SearchLoading loading={loading} requestKey={revision} label="Loading genres…" />
+      {error && <p role="alert">{error}</p>}
+      <List
+        height="100%"
+        width="100%"
+        className="stats--list"
+        data={genresSorted}
+        onClick={handleGenreClick}
+        stat="stat-genres"
+        dimensions={dimensions}
+        tableStatus={tableStatus}
+        initTable={initTable}
+        amountLoaded={genres.length}
+      />
+    </div>
   );
 };
 

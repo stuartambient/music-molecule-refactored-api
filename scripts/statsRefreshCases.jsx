@@ -1,4 +1,4 @@
-/* global document, window, requestAnimationFrame, MouseEvent */
+/* global document, window, requestAnimationFrame, MouseEvent, Event, HTMLInputElement */
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import Stats from '../src/renderer/src/components/Stats';
@@ -17,14 +17,16 @@ let totals = { tracks: 3, albums: 1 };
 let categoryLoads = 0;
 const trackLoads = [];
 let pendingRoot;
+let pendingArtists;
+let pendingGenres;
 window.ipcApi = {
   on: (channel, callback) => {
     if (!listeners.has(channel)) listeners.set(channel, new Set());
     listeners.get(channel).add(callback);
     return () => listeners.get(channel).delete(callback);
   },
-  artistsByNumTracks: async () => artists,
-  genresStat: async () => genres,
+  artistsByNumTracks: async () => pendingArtists ? new Promise((resolve, reject) => { pendingArtists.resolve = resolve; pendingArtists.reject = reject; }) : artists,
+  genresStat: async () => pendingGenres ? new Promise((resolve, reject) => { pendingGenres.resolve = resolve; pendingGenres.reject = reject; }) : genres,
   totalTracksStat: async () => totals,
   distinctDirectories: async () => ['I:/Music'],
   getAlbumsByRoot: async () =>
@@ -59,15 +61,16 @@ window.statsRefreshTests = (async () => {
     document.getElementById('root') ||
       document.body.appendChild(Object.assign(document.createElement('div'), { id: 'root' }))
   );
-  await act(async () =>
+  const renderTags = (visible = true) => act(async () =>
     root.render(
       <MainAudioContext.Provider value={{ state: { mainTheme: 'basic' }, dispatch: () => {} }}>
         <div style={{ display: 'grid', gridTemplateColumns: '200px 700px', height: 600 }}>
-          <Stats />
+          <Stats visible={visible} />
         </div>
       </MainAudioContext.Provider>
     )
   );
+  await renderTags();
   await settle();
   totals = { tracks: 4, albums: 2 };
   await emit('updated-tags', 'updated-tags');
@@ -195,12 +198,75 @@ window.statsRefreshTests = (async () => {
     'Editor close retained loading or a late highlight'
   );
 
+  await click('input[type="checkbox"]');
+  await settle();
+  await renderTags(false);
+  await settle();
+  assert(window.getComputedStyle(document.querySelector('.stats--nav')).display === 'none', 'Hidden Tags navigation occupies layout');
+  assert(window.getComputedStyle(document.querySelector('.stats--results')).display === 'none', 'Hidden Tags results occupy layout');
+  await renderTags();
+  await settle();
+  assert(document.querySelector('#directories').classList.contains('stat-selected'), 'Returning to Tags lost its category');
+  assert(document.querySelector('input[type="checkbox"]').checked, 'Returning to Tags lost its checked root');
+  assert(document.body.textContent.includes('New Album'), 'Returning to Tags lost its root albums');
+
+  for (const [selector, label] of [['#topArtists', 'artists'], ['#genres', 'genres']]) {
+    const pending = {};
+    if (label === 'artists') pendingArtists = pending;
+    else pendingGenres = pending;
+    await click(selector);
+    await settle();
+    await act(async () => new Promise(resolve => window.setTimeout(resolve, 230)));
+    assert(document.querySelector('.search-loading')?.textContent.includes(`Loading ${label}`), `${label} has no loading indicator`);
+    assert(document.querySelector('.stats-category-list').getAttribute('aria-busy') === 'true', `${label} is not marked busy`);
+    await act(async () => pending.resolve(label === 'artists' ? artists : genres));
+    await settle();
+    assert(!document.querySelector('.search-loading'), `${label} loading indicator remained after completion`);
+    if (label === 'artists') pendingArtists = null;
+    else pendingGenres = null;
+  }
+  pendingGenres = {};
+  await emit('updated-tags', 'updated-tags');
+  await settle();
+  await act(async () => pendingGenres.reject(new Error('Genre query failed')));
+  await settle();
+  assert(!document.querySelector('.search-loading') && document.querySelector('[role="alert"]')?.textContent.includes('Genre query failed'), 'Failed request left an endless loader or hid its error');
+  pendingGenres = null;
+
+  artists = Array.from({length: 200}, (_, index) => ({performers: `Session Artist ${index}`, count: 1}));
+  await click('#topArtists');
+  await emit('updated-tags', 'updated-tags');
+  await settle();
+  await act(async () => {
+    const input = document.querySelector('input[placeholder="search"]');
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'Session');
+    input.dispatchEvent(new Event('input', {bubbles: true}));
+  });
+  await settle();
+  await click('input[data-list="artists"]');
+  const scroller = document.querySelector('.stats--list');
+  await act(async () => { scroller.scrollTop = 800; scroller.dispatchEvent(new Event('scroll')); });
+  await settle();
+  const position = scroller.scrollTop;
+  assert(position > 0, 'Fixture did not scroll');
+  await renderTags(false);
+  await settle();
+  await renderTags();
+  await settle();
+  assert(document.querySelector('#topArtists').classList.contains('stat-selected'), 'Artist category reset');
+  assert(document.querySelector('input[placeholder="search"]').value === 'Session', 'Tags search reset');
+  assert(document.querySelector('.list-header-deselect').classList.contains('alert'), 'Artist selection reset');
+  assert(Math.abs(scroller.scrollTop - position) < 2, 'Tags scroll position reset');
+  assert(categoryLoads === trackLoads.length, 'Returning to Tags reloaded the editor');
+
   await act(async () => root.unmount());
   assert(
     [...listeners.values()].every((set) => set.size === 0),
     'Unmount leaked listeners'
   );
   return [
+    'PASS Artists and Genres show delayed loading feedback and clear it on completion or failure',
+    'PASS Tags category, checked roots, search, multi-selection and scroll survive hiding and returning',
     'PASS root loading waits for editor completion, ignores obsolete replies, supports retry, and clears on failure or close',
     'PASS tag saves refresh Artists, Genres and directory albums; only catalog changes refresh Total Media',
     'PASS directory selection survives refresh, late unchecked-root responses are ignored',
