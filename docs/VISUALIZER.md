@@ -16,7 +16,7 @@ Butterchurn uses the stable Butterchurn 2.6.7 WebGL engine. It supports mpv and 
 
 The existing analyser sends 1024 unsigned mono samples resampled to 44.1 kHz, with a bounded analyser window for higher output rates. Both visualizer channels receive this actual mono snapshot for now. Butterchurn performs its own spectral analysis. Built-in playback adds no microphone, audible output or second file decoder.
 
-Thirty-four credited presets are included from the MIT-licensed butterchurn-presets 2.4.7 collection. Their equations are precompiled into static functions in milkdropPresets.js; runtime evaluation and arbitrary imported presets are disabled by the unchanged script CSP. Built-in data-image textures are permitted. The source collection is not a runtime dependency. Original names, source hashes and the full license are retained in the module. Source: https://github.com/jberg/butterchurn-presets
+Thirty-four credited presets are included from the MIT-licensed butterchurn-presets 2.4.7 collection. Their equations are precompiled into static functions in milkdropPresets.mjs; runtime evaluation and arbitrary imported presets are disabled by the unchanged script CSP. Built-in data-image textures are permitted. The source collection is not a runtime dependency. Original names, source hashes and the full license are retained in the module. Source: https://github.com/jberg/butterchurn-presets
 
 Select a preset or use Next. Auto blends to the next preset after 45 seconds of playback; pausing freezes that clock. Reduced-motion mode disables automatic changes. Intensity adjusts only the visualizer's waveform gain, not playback volume. Controls last only for this window/session.
 

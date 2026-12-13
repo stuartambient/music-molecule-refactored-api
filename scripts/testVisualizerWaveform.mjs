@@ -6,7 +6,7 @@ import {
   analyserWindowSize
 } from '../src/renderer/src/utility/visualizerWaveform.js';
 import { validateIpcArguments } from '../src/main/ipcValidation.js';
-import { milkdropPresets } from '../src/renderer/src/utility/milkdropPresets.js';
+import { milkdropPresets } from '../src/renderer/src/utility/milkdropPresets.mjs';
 
 test('real waveform snapshots preserve tone frequency at standard and high output rates', () => {
   for (const rate of [44100, 48000, 96000, 192000, 384000]) {

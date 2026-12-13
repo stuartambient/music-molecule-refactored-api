@@ -39,7 +39,7 @@ async function generateButterchurnNotices() {
       'Review the changed Butterchurn or math-extension source before packaging notices.'
     );
   const compiled = await import(
-    pathToFileURL(path.join(root, 'src/renderer/src/utility/milkdropPresets.js')).href
+    pathToFileURL(path.join(root, 'src/renderer/src/utility/milkdropPresets.mjs')).href
   );
   const compiledCredits = compiled.milkdropPresets.map(({ name, sourceSha256 }) => ({
     name,

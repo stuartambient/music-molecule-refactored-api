@@ -1,5 +1,5 @@
 import butterchurnModule from 'butterchurn';
-import { milkdropPresets, initialMilkdropPresetName } from './milkdropPresets.js';
+import { milkdropPresets, initialMilkdropPresetName } from './milkdropPresets.mjs';
 const butterchurn = butterchurnModule.default || butterchurnModule;
 export const milkdropPresetNames = milkdropPresets.map((preset) => preset.name);
 
