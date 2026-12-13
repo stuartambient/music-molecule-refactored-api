@@ -50,3 +50,5 @@ ProfilingData
 
 # Application icon emitted into every main-process bundle.
 !/src/main/assets/app-icon.png
+
+!/src/main/assets/installBeatdropPack.ps1

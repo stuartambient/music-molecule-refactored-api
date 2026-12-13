@@ -3,6 +3,7 @@ import classNames from 'classnames';
 import { useAudioPlayer } from './mainAudioContext';
 import useMusicDrop from './hooks/useMusicDrop';
 import useTrayPlayback from './hooks/useTrayPlayback';
+import useVisualizer from './hooks/useVisualizer';
 import useIpcEvent from './hooks/useIpcEvent';
 import { normalizeMainTheme } from '../../shared/themePreferences';
 
@@ -26,6 +27,7 @@ function App() {
   const { state, dispatch } = useAudioPlayer();
   const musicDrop = useMusicDrop(state, dispatch);
   useTrayPlayback(state, dispatch);
+  useVisualizer(state);
   const [artworkExpanded, setArtworkExpanded] = useState(false);
   const [tagsVisited, setTagsVisited] = useState(false);
   useEffect(() => {

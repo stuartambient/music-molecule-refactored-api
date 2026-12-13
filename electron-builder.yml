@@ -5,6 +5,9 @@ directories:
 files:
   - '!**/.vscode/*'
   - '!src/*'
+  - '!scripts/**'
+  - '!docs/**'
+  - '!experiments/**'
   - '!vendor/**'
   - '!dist/**'
   - '!dist-msix-test/**'
@@ -13,6 +16,13 @@ files:
   - '!electron.vite.config.{js,ts,mjs,cjs}'
   - '!{.eslintignore,.eslintrc.cjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
 extraResources:
+  - from: './scripts/beatdropPreview'
+    to: './beatdrop-preview'
+    filter: ['main.cjs', 'backend.cjs', 'receiver.cjs', 'presets.cjs', 'runtime.cjs', 'preload.cjs', 'renderer.js', 'preset-panel.js', 'preview.html', 'preview.css']
+  - from: './src/shared/visualizerPresentation.cjs'
+    to: './beatdrop-preview/presentation.cjs'
+  - from: './src/main/beatdropPreviewMetadata.cjs'
+    to: './beatdrop-preview/metadata.cjs'
   - from: './src/main/preferences.json'
     to: './preferences.json'
 

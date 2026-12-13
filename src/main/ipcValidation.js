@@ -244,10 +244,44 @@ const emptyChannels = [
   'restart-application',
   'child-ready',
   'get-pending-tag-saves',
-  'get-tag-repair-backups'
+  'get-tag-repair-backups',
+  'get-visualizer-state',
+  'visualizer-ready'
 ];
 const validators = Object.fromEntries(emptyChannels.map((channel) => [channel, noArgs]));
 Object.assign(validators, {
+  'visualizer-style': argsOf(oneOf('milkdrop')),
+  'visualizer-action': argsOf(oneOf('fullscreen', 'exit-fullscreen', 'close')),
+  'visualizer-frame': argsOf(
+    (value) =>
+      keys(value, [
+        'title',
+        'artist',
+        'playing',
+        'source',
+        'level',
+        'peak',
+        'available',
+        'waveform',
+        'trackId'
+      ]) &&
+      (value.trackId === undefined || text(value.trackId, 1024)) &&
+      (value.waveform === undefined ||
+        (value.source === 'builtin' &&
+          Array.isArray(value.waveform) &&
+          value.waveform.length === 1024 &&
+          value.waveform.every(
+            (sample) => Number.isInteger(sample) && sample >= 0 && sample <= 255
+          ))) &&
+      text(value.title, 8192) &&
+      text(value.artist, 8192) &&
+      bool(value.playing) &&
+      bool(value.available) &&
+      oneOf('mpv', 'builtin')(value.source) &&
+      [value.level, value.peak].every(
+        (number) => Number.isFinite(number) && number >= 0 && number <= 1
+      )
+  ),
   'tag-data-loaded': argsOf(id),
   'tag-load-started': argsOf(id),
   'open-track-editor': argsOf(id),

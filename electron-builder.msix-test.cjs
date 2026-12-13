@@ -16,7 +16,12 @@ module.exports = {
     main: './out-msix-test/main/index.js',
     version: process.env.MUSIC_MOLECULE_MSIX_TEST_VERSION || require('./package.json').version
   },
-  extraResources: [{ from: 'build/test-preferences.json', to: 'preferences.json' }],
+  extraResources: [
+    ...base.extraResources.filter(
+      (resource) => resource.to !== './preferences.json' && resource.to !== 'preferences.json'
+    ),
+    { from: 'build/test-preferences.json', to: 'preferences.json' }
+  ],
   win: { ...base.win, executableName: 'music-molecule-msix-test', signAndEditExecutable: true },
   publish: null
 };

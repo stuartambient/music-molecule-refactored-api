@@ -1,0 +1,83 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:"
+    />
+    <link rel="stylesheet" href="preview.css" />
+    <title>Music Molecule — BeatDrop preview</title>
+  </head>
+  <body>
+    <canvas data-sizing="fit"></canvas>
+    <header>
+      <span><i></i>music molecule <b>/ BeatDrop preview</b></span>
+      <div>
+        <button id="restart" title="Restart the visualizer without interrupting music">
+          Restart
+        </button>
+        <button id="next" disabled>Next preset</button>
+        <button id="fullscreen">Fullscreen ↗</button>
+      </div>
+    </header>
+    <p id="waiting">Waiting for BeatDrop’s live visuals…</p>
+    <section class="song-info" hidden aria-live="polite">
+      <p id="song-status"></p>
+      <h1 id="song-title"></h1>
+      <p id="song-artist"></p>
+    </section>
+    <footer>
+      <span id="status">Connecting to Spout</span>
+      <details class="presets-controls">
+        <summary>Presets</summary>
+        <section class="preset-panel">
+          <p id="current-preset">Loading preset collection…</p>
+          <input
+            id="preset-search"
+            type="search"
+            placeholder="Search presets or authors"
+            aria-label="Search presets"
+          />
+          <p id="preset-count"></p>
+          <select id="preset-list" size="6" aria-label="Preset selection"></select>
+          <div class="preset-actions">
+            <button id="load-preset" disabled>Load preset</button
+            ><span id="preset-message" role="status"></span>
+          </div>
+          <div class="preset-settings">
+            <label><input id="auto-presets" type="checkbox" checked /> Auto</label>
+            <label
+              >Every
+              <input
+                id="preset-seconds"
+                type="number"
+                min="5"
+                max="600"
+                step="1"
+                value="30"
+                aria-label="Seconds between presets"
+              />
+              seconds</label
+            >
+          </div>
+          <p id="auto-status"></p>
+        </section>
+      </details>
+      <label class="display-mode"
+        >Display
+        <select
+          id="sizing"
+          aria-label="Visualizer display sizing"
+          title="Fit keeps proportions; Fill crops; Stretch fills the window without cropping"
+        >
+          <option value="fit">Fit</option>
+          <option value="fill">Fill</option>
+          <option value="stretch">Stretch</option>
+        </select>
+      </label>
+    </footer>
+    <script src="renderer.js"></script>
+    <script src="preset-panel.js"></script>
+  </body>
+</html>

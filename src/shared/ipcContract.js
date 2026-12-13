@@ -71,9 +71,11 @@ export const ipcContracts = {
       'clear-table',
       'show-context-menu',
       'open-album-folder',
+      'visualizer-frame',
       'update-tray-playback'
     ],
     [
+      'visualizer-visibility',
       'playlist-load-progress',
       'mpv-state',
       'tray-playback-command',
@@ -94,6 +96,11 @@ export const ipcContracts = {
       'updated-tags',
       'window-closed'
     ]
+  ),
+  visualizer: contract(
+    ['get-visualizer-state'],
+    ['visualizer-action', 'visualizer-style', 'visualizer-ready'],
+    ['visualizer-state']
   ),
   tray: contract(
     ['get-tray-playback'],

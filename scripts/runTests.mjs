@@ -28,11 +28,13 @@ const mpv = new Set([
   'testTagSavePlayback.cjs',
   'testMpvPlayback.mjs',
   'testMpvAudioSamples.mjs',
-  'testMpvRenderer.cjs'
+  'testMpvRenderer.cjs',
+  'testMpvVisualizer.mjs'
 ]);
 const groups = { unit: [], catalog: [], ui: [], audio: [], mpv: [] };
 for (const file of fs.readdirSync(path.join(root, 'scripts')).sort()) {
   if (!/^test.+\.(mjs|cjs)$/.test(file)) continue;
+  if (['testNebulaRenderer.cjs', 'testBeatdropGuard.mjs'].includes(file)) continue;
   const group = catalog.has(file)
     ? 'catalog'
     : mpv.has(file)

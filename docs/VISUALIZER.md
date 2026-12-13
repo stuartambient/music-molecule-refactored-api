@@ -1,0 +1,51 @@
+# Music visualizers
+
+Open **hamburger → Visualizer → MilkDrop…** while playing music. MilkDrop (Butterchurn) is the included visualizer. Flow, Nebula and Three.js are excluded from the app; the old experiment sources are retained under `experiments/visualizer` for reference only.
+
+The visualizer opens in its own resizable window. Fullscreen toggles fullscreen and Escape leaves it. Intensity affects the visuals, not sound. Closing or minimizing stops analysis; reopening resumes it without restarting playback. Controls are session-only. If WebGL is unavailable or lost, an explanation and Retry are shown; no different visualizer is substituted.
+
+**Visualizer → Install BeatDrop pack…** installs the optional Windows native visualizer from a recognized `.mmvisualizer` archive. Until installation succeeds, **BeatDrop…** is disabled. See [BeatDrop packaging and testing](BEATDROP_PREVIEW.md). The base download does not contain its native engine, presets or textures.
+
+The built-in streaming engine analyzes its existing output; buffered gapless playback taps the existing gain node. Neither opens a microphone, another music file or a second audible player. Analysis releases its own capture/context on close. Main-player playback, including Compact, is supported; tag-editor audition audio is separate.
+
+Manual checks: use mpv and built-in playback, pause/resume, seek, automatic next track, change output, close/reopen, fullscreen/Escape and minimize/restore.
+
+## Butterchurn prototype
+
+MilkDrop · Butterchurn uses the stable Butterchurn 2.6.7 WebGL engine. It supports mpv and the built-in playback engine, including built-in buffered gapless. It does not synthesize waveforms from the RMS meter, switch engines or capture system audio.
+
+The existing analyser sends 1024 unsigned mono samples resampled to 44.1 kHz, with a bounded analyser window for higher output rates. Both visualizer channels receive this actual mono snapshot for now. Butterchurn performs its own spectral analysis. Built-in playback adds no microphone, audible output or second file decoder.
+
+Twelve credited presets are included from the MIT-licensed butterchurn-presets 2.4.7 collection. Their equations are precompiled into static functions in milkdropPresets.js; runtime evaluation and arbitrary imported presets are disabled by the unchanged script CSP. Built-in data-image textures are permitted. The source collection is not a runtime dependency. Original names, source hashes and the full license are retained in the module. Source: https://github.com/jberg/butterchurn-presets
+
+Select a preset or use Next. Auto blends to the next preset after 45 seconds of playback; pausing freezes that clock. Reduced-motion mode disables automatic changes. Intensity adjusts only the visualizer's waveform gain, not playback volume. Controls last only for this window/session.
+
+Additional checks: `node --test scripts/testVisualizerWaveform.mjs` covers high-rate waveform resampling, byte payload validation and precompiled presets. `node scripts/testMilkdropRenderer.cjs` verifies all twelve presets under the production CSP, transitions, acknowledged pause/resume, preset controls, pause/resume and the mpv notice. `node --test scripts/testMilkdropPlayback.mjs` covers automatic preset timing and the absence of an extra audio output.
+
+## mpv waveform feed
+
+The stock bundled mpv has no supported raw-PCM tap through its JSON control interface. MilkDrop therefore uses an independent, read-only analysis decoder built from the same bundled mpv executable. This is a source-file analysis feed, not a tap of the audible player's DSP or hardware output. It opens the current file again while MilkDrop is selected. No custom mpv build or separate FFmpeg installation is needed by users.
+
+The primary mpv process retains its selected device, output rate, volume, gapless mode and queue. The analysis process has only `ao=pcm` enabled: its 44.1 kHz mono PCM goes to a private named pipe on Windows (stdout on Unix), never a sound device or an audio file. Its only disk output is an owned temporary compatibility script, removed on cleanup. Real 1024-sample windows are selected using the primary player's position. The PCM cache is capped at three seconds (264,600 bytes), with stream backpressure so the helper cannot decode an entire album into memory. This cap is for the PCM cache, not total process memory.
+
+A helper is created only while the visible MilkDrop window needs mpv audio. Closing/minimizing the window, selecting Flow/Nebula, stopping playback or quitting tears it down. Pause freezes visuals and releases the analysis helper and its file handle; resume starts fresh analysis at the held playback position. Seeks and automatic track changes resynchronize to the current source and discard obsolete data. Failed analysis is reported without stopping primary playback or continuously restarting the same failed file; reopening allows a retry. The extra process adds CPU, memory and source-file reads, and visual synchronization is approximate rather than a sample-perfect output tap.
+
+Checks: `node --test scripts/testMpvPcmAnalysis.mjs` exercises bounded backpressure, startup cancellation, cleanup and failure isolation. `node scripts/testMpvVisualizer.mjs` uses generated audio and silent native output to verify actual waveform frequency, pause/resume, seeks, automatic track changes, high-rate WAV plus FLAC/MP3/Ogg/Opus/M4A, and preservation of the primary process/output/volume. It also verifies that no decoded audio is written to disk and analysis children exit. It belongs to the optional mpv test suite. Windows native behavior has been tested; Unix pipe handling currently has a mocked lifecycle test.
+
+After a pause of at least one minute, mpv resume checks for position advancement. If native playback reports unpaused but remains stationary (without seeking or waiting for cache), one recovery reopens the same audio output and seeks to the held position. New pause, seek, stop and track changes invalidate pending recovery. A second failed progress check reports an error through the existing playback Retry flow. This is a defensive measure; the original reported 30-minute stall was not captured while stuck. Automated elapsed-time tests do not reproduce a physical device idle timeout.
+
+Preset controls are collapsed by default behind the bottom Presets button. Open it to select among twelve free credited presets, advance manually or toggle automatic transitions. Escape closes the panel. The bundled preset definitions total approximately 85 KB.
+
+Track text is pushed immediately when the main renderer changes tracks. For mpv, native service track events also publish metadata directly, independently of renderer sampling timers; late frames for a previous track cannot overwrite it. Current-track tag updates still take precedence over cached queue metadata. Long-pause checks read the exact native held position before unpausing and write diagnostic results to the application log.
+
+Routine waveform preparation during MilkDrop track changes is silent; only actual audio-analysis failures display the analysis notice.
+
+## Switching visualizers
+
+Choose MilkDrop or BeatDrop from the main Visualizer menu. One switch controller serializes selection and waits for the outgoing window/analysis/native helpers to close before opening the replacement. Selecting the current mode focuses its existing window. Rapid queued selections settle on the latest choice. A failed replacement attempts to reopen the previous mode.
+
+The replacement carries the normal window position/size and maximized/fullscreen state, including the maximized state to restore after leaving fullscreen. This state is in memory only. The two renderers still use separate OS windows; a temporary window holds a bounded snapshot of the outgoing image with a small switching label until the new renderer acknowledges its first frame. There is no simultaneous live rendering or audio crossfade. A minimized window or unavailable screenshot skips the image handoff; geometry transfer still works. Per-mode preset/control sessions restart when their window is recreated.
+
+Checks: `node --test scripts/testVisualizerSwitch.mjs scripts/testBeatdropLauncher.mjs`, `node scripts/beatdropPreview/testSwitch.cjs`, and `node scripts/beatdropPreview/testPackage.cjs`. Native checks open only their own windows and do not request music playback or scans.
+
+Both visualizers start each newly opened window with automatic preset cycling off. Users can enable Auto for that window; manual preset selection remains available.

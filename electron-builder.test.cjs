@@ -12,7 +12,12 @@ module.exports = {
   directories: { ...base.directories, output: 'dist-test' },
   files: ['out-test/**', 'package.json'],
   extraMetadata: { main: './out-test/main/index.js' },
-  extraResources: [{ from: 'build/test-preferences.json', to: 'preferences.json' }],
+  extraResources: [
+    ...base.extraResources.filter(
+      (resource) => resource.to !== './preferences.json' && resource.to !== 'preferences.json'
+    ),
+    { from: 'build/test-preferences.json', to: 'preferences.json' }
+  ],
   win: { ...base.win, executableName: 'music-molecule-test', signAndEditExecutable: true },
   publish: null
 };

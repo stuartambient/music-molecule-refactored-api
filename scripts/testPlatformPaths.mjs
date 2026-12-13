@@ -304,3 +304,24 @@ test('a disposable test-data override applies only to test profiles and must be 
     /absolute/
   );
 });
+
+test('BeatDrop packaged tests use their own catalog and cannot be redirected onto another test profile', () => {
+  const base = {
+    ...inputs,
+    platform: 'win32',
+    appData: 'C:/Users/listener/AppData/Roaming',
+    userData: 'C:/Users/listener/AppData/Roaming/music-molecule',
+    env: { MUSIC_MOLECULE_TEST_DATA_DIR: 'C:/other-profile' }
+  };
+  const dedicated = appPaths({ ...base, testProfile: true, beatdropTestProfile: true });
+  assert.equal(
+    dedicated.local,
+    path.win32.normalize('C:/Users/listener/AppData/Local/Music Molecule BeatDrop Test')
+  );
+  for (const field of ['db', 'backups', 'preferences', 'playlists', 'logs', 'userData']) {
+    assert(dedicated[field].startsWith(dedicated.local));
+    assert.notEqual(dedicated[field], appPaths({ ...base, testProfile: true })[field]);
+    assert.notEqual(dedicated[field], appPaths({ ...base, msixTestProfile: true })[field]);
+    assert.notEqual(dedicated[field], appPaths(base)[field]);
+  }
+});

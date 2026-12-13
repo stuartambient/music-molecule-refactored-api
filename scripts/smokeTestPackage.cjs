@@ -21,7 +21,7 @@ assert.ok(
 const metadata = JSON.parse(asar.extractFile(archive, 'package.json').toString());
 assert.equal(metadata.main, './out-test/main/index.js');
 assert.match(
-  asar.extractFile(archive, path.join('out-test', 'main', 'index.js')).toString(),
+  require('./compiledMain.cjs').readArchivedMain(archive, 'out-test/main'),
   /const testProfile = true;/,
   'Package is not forced into test mode'
 );

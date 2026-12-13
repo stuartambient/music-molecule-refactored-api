@@ -1,5 +1,6 @@
 import { normalizeAudioDevice, normalizeAudioDevices } from '../shared/audioOutput.js';
 import { EventEmitter } from 'node:events';
+import { performance } from 'node:perf_hooks';
 import { MpvClient } from './mpvClient.js';
 import { createMusicAvailabilityCheck } from './musicAvailability.js';
 
@@ -9,6 +10,10 @@ export class MpvService extends EventEmitter {
   constructor(options) {
     super();
     this.client = options.client || new MpvClient(options);
+    this.now = options.now || (() => performance.now());
+    this.resumeTimers = options.resumeTimers || { setTimeout, clearTimeout };
+    this.resumeEpoch = 0;
+    this.pauseStarted = null;
     this.check = options.check || ((file) => createMusicAvailabilityCheck()(file));
     this.mutations = Promise.resolve();
     this.revision = 0;
@@ -125,6 +130,7 @@ export class MpvService extends EventEmitter {
       });
   }
   async load(config, queue) {
+    this.cancelResumeWatch(true);
     const revision = ++this.revision;
     this.loading = true;
     this.pendingErrors = [];
@@ -354,7 +360,91 @@ export class MpvService extends EventEmitter {
       }
     }
   }
+  cancelResumeWatch(resetPause = false) {
+    this.resumeTimers.clearTimeout(this.resumeTimer);
+    this.resumeTimer = null;
+    this.resumeEpoch++;
+    if (resetPause) this.pauseStarted = null;
+  }
+  resumeIsCurrent(candidate) {
+    return (
+      this.session?.sessionId === candidate.sessionId &&
+      this.resumeEpoch === candidate.epoch &&
+      this.state?.entryKey === candidate.entryKey &&
+      !this.loading &&
+      !this.halted &&
+      !this.state.ended
+    );
+  }
+  watchResume(candidate, recovered = false) {
+    if (!this.resumeIsCurrent(candidate)) return;
+    this.resumeTimer = this.resumeTimers.setTimeout(
+      () => {
+        this.resumeTimer = null;
+        void this.enqueue(async () => {
+          if (!this.resumeIsCurrent(candidate)) return;
+          const [position, paused, caching, seeking] = await Promise.all([
+            this.get('time-pos'),
+            this.get('pause'),
+            this.get('paused-for-cache'),
+            this.get('seeking')
+          ]);
+          if (!this.resumeIsCurrent(candidate)) return;
+          this.emit('resume-check', {
+            trackId: this.state.trackId,
+            pauseMilliseconds: candidate.pauseMilliseconds,
+            heldPosition: candidate.position,
+            position,
+            paused,
+            caching,
+            seeking,
+            recovered
+          });
+          if (
+            paused !== false ||
+            caching === true ||
+            seeking === true ||
+            !Number.isFinite(position)
+          )
+            return;
+          if (position > candidate.position + 0.03) return;
+          if (recovered) throw new Error('mpv did not advance after reopening the audio output.');
+          this.emit('resume-recovery', {
+            trackId: this.state.trackId,
+            position: candidate.position,
+            pauseMilliseconds: candidate.pauseMilliseconds,
+            audioDevice: this.outputDevice
+          });
+          // Reopen the same output, then reset the decoder at the held position.
+          // The native playlist, volume and saved output preference are retained.
+          await this.client.command(['ao-reload']);
+          if (!this.resumeIsCurrent(candidate)) return;
+          await this.client.command(['seek', candidate.position, 'absolute+exact']);
+          if (!this.resumeIsCurrent(candidate)) return;
+          await this.client.command(['set_property', 'pause', false]);
+          if (this.resumeIsCurrent(candidate)) this.watchResume(candidate, true);
+        }).catch((error) => {
+          if (this.resumeIsCurrent(candidate))
+            this.publish('error', {
+              paused: true,
+              error: { message: `Playback could not resume. Try Retry. ${error.message}` }
+            });
+        });
+      },
+      recovered ? 2000 : 1500
+    );
+  }
   control(sessionId, operation, value) {
+    let pauseMilliseconds = 0;
+    if (this.session?.sessionId === sessionId && (operation === 'pause' || operation === 'seek')) {
+      this.cancelResumeWatch();
+      if (operation === 'pause' && value) this.pauseStarted ??= this.now();
+      if (operation === 'pause' && !value) {
+        if (this.pauseStarted !== null) pauseMilliseconds = this.now() - this.pauseStarted;
+        this.pauseStarted = null;
+      }
+    }
+    const epoch = this.resumeEpoch;
     return this.enqueue(async () => {
       if (this.session?.sessionId !== sessionId || this.halted)
         return { ok: false, cancelled: true };
@@ -380,8 +470,31 @@ export class MpvService extends EventEmitter {
         await this.refresh(sessionId);
         if (operation === 'seek') return { ok: true };
       }
-      if (operation === 'pause') await this.client.command(['set_property', 'pause', value]);
-      else if (operation === 'seek') await this.client.command(['seek', value, 'absolute+exact']);
+      if (operation === 'pause') {
+        const entryKey = this.state.entryKey;
+        // The last published position may lag native mpv by a fraction of a second.
+        // Read the held position before unpausing so that lag cannot look like progress.
+        let position = this.state.position;
+        if (!value && pauseMilliseconds >= 60000) {
+          const held = await this.get('time-pos');
+          if (Number.isFinite(held)) position = held;
+        }
+        await this.client.command(['set_property', 'pause', value]);
+        if (
+          !value &&
+          pauseMilliseconds >= 60000 &&
+          this.state.ready &&
+          Number.isFinite(position) &&
+          (!Number.isFinite(this.state.duration) || position < this.state.duration - 0.1)
+        )
+          this.watchResume({
+            sessionId,
+            epoch,
+            entryKey,
+            position,
+            pauseMilliseconds
+          });
+      } else if (operation === 'seek') await this.client.command(['seek', value, 'absolute+exact']);
       else if (operation === 'volume')
         await this.client.command(['set_property', 'volume', value * 100]);
       return { ok: true };
@@ -460,6 +573,7 @@ export class MpvService extends EventEmitter {
   stop(sessionId) {
     if (!this.session || this.session.sessionId !== sessionId)
       return Promise.resolve({ ok: false, cancelled: true });
+    this.cancelResumeWatch(true);
     ++this.revision;
     this.session = null;
     this.entries.clear();
@@ -479,6 +593,7 @@ export class MpvService extends EventEmitter {
     });
   }
   close() {
+    this.cancelResumeWatch(true);
     ++this.revision;
     this.session = null;
     clearTimeout(this.timer);

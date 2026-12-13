@@ -29,7 +29,7 @@ function run(executable, args, env = process.env) {
 }
 if (!packOnly) {
   run(process.execPath, [path.join(root, 'node_modules/electron-vite/bin/electron-vite.js'), 'build', '--config', 'electron.vite.msix-test.config.mjs']);
-  const compiled = fs.readFileSync(path.join(root, 'out-msix-test/main/index.js'), 'utf8');
+  const compiled = require('./compiledMain.cjs').readCompiledMain(path.join(root, 'out-msix-test/main'));
   if (!/const msixTestProfile = true;/.test(compiled) || !/const testProfile = true;/.test(compiled))
     throw new Error('Refusing to package: MSIX test-profile isolation was not compiled in.');
   run(process.execPath, [path.join(root, 'node_modules/electron-builder/cli.js'), '--win', '--x64', '--dir', '--config', 'electron-builder.msix-test.cjs', '--publish', 'never'],
@@ -39,7 +39,7 @@ const payload = path.join(output, 'win-unpacked');
 const archive = path.join(payload, 'resources/app.asar');
 const names = asar.listPackage(archive);
 if (names.some((name) => /\.(?:db|sqlite|sqlite3)(?:-|$)|(?:^|[/\\])\.env(?:$|\.)/.test(name))) throw new Error('Personal data was included in the package.');
-const main = asar.extractFile(archive, path.join('out-msix-test','main','index.js')).toString();
+const main = require('./compiledMain.cjs').readArchivedMain(archive, 'out-msix-test/main');
 if (!names.some((name) => /[/\\]app-icon-[^/\\]+\.png$/.test(name))) throw new Error('Bundled application icon is missing.');
 if (!/const msixTestProfile = true;/.test(main) || !/const testProfile = true;/.test(main)) throw new Error('Payload is not isolated.');
 if (fs.readFileSync(path.join(payload, 'resources/preferences.json'), 'utf8').trim() !== '{}') throw new Error('Preferences must be empty.');

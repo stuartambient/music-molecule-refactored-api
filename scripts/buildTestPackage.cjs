@@ -16,7 +16,7 @@ function run(script, args) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 run('electron-vite/bin/electron-vite.js', ['build', '--config', 'electron.vite.test.config.mjs']);
-const compiledMain = fs.readFileSync(path.join(root, 'out-test/main/index.js'), 'utf8');
+const compiledMain = require('./compiledMain.cjs').readCompiledMain(path.join(root, 'out-test/main'));
 if (!/const testProfile = true;/.test(compiledMain))
   throw new Error('Refusing to package: test-profile isolation was not compiled in.');
 run('electron-builder/cli.js', [

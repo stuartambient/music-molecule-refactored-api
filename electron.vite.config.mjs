@@ -31,7 +31,7 @@ const __dirname = dirname(__filename);
 // Sandboxed preloads cannot require local shared chunks. Keep each entry's imports separate.
 function isolatedPreloadImports() {
   const entries = new Set(
-    ['index', 'metadataEditing', 'coverSearchAlt', 'trayPopup'].map((name) =>
+    ['index', 'metadataEditing', 'coverSearchAlt', 'trayPopup', 'visualizer'].map((name) =>
       resolve(__dirname, `src/preload/${name}.js`).replaceAll('\\', '/')
     )
   );
@@ -66,6 +66,8 @@ export default defineConfig({
       sourcemap: false,
       publicDir: 'assets',
       rollupOptions: {
+        input: { index: resolve(__dirname, 'src/main/packagedEntry.js') },
+        output: { chunkFileNames: '[name]-[hash].js' },
         external: [
           'src/db/music.db'
           /*      'src/main/updateFilesWorker.js',
@@ -82,6 +84,7 @@ export default defineConfig({
         input: {
           index: resolve(__dirname, 'src/preload/index.js'),
           trayPopup: resolve(__dirname, 'src/preload/trayPopup.js'),
+          visualizer: resolve(__dirname, 'src/preload/visualizer.js'),
           metadataEditing: resolve(__dirname, 'src/preload/metadataEditing.js'),
           coverSearchAlt: resolve(__dirname, 'src/preload/coverSearchAlt.js')
         },
@@ -101,6 +104,7 @@ export default defineConfig({
         input: {
           main: resolve(__dirname, 'src/renderer/index.html'),
           trayPopup: resolve(__dirname, 'src/renderer/trayPopup.html'),
+          visualizer: resolve(__dirname, 'src/renderer/visualizer.html'),
           metadataEditing: resolve(__dirname, 'src/renderer/metadataEditing.html'),
           splash: resolve(__dirname, 'src/renderer/splash.html'),
           coverSearchAlt: resolve(__dirname, 'src/renderer/coverSearchAlt.html')

@@ -28,6 +28,15 @@ import { singleTrackEditReason } from '../shared/singleTrackFields.js';
 import { mpvExecutable, mpvRuntimeStatus } from './mpvRuntime.js';
 import { createWindowManager } from './windowManager.js';
 import { createAppTray } from './appTray.js';
+import { createVisualizerWindow } from './visualizerWindow.js';
+import visualizerSwitch from './visualizerSwitch.cjs';
+import { showVisualizerTransition } from './visualizerTransition.js';
+import previewMetadataBridge from './beatdropPreviewMetadata.cjs';
+import beatdropLauncher from './beatdropPreviewLauncher.cjs';
+import beatdropStore from './beatdropPackStore.cjs';
+import knownBeatdropPacks from './beatdropPacks.json';
+import { createBeatdropInstaller } from './beatdropInstall.js';
+import beatdropInstallScript from './assets/installBeatdropPack.ps1?asset';
 import { createTrayPopup } from './trayPopup.js';
 import trayIcon from './assets/tray.png?asset';
 import appIcon from './assets/app-icon.png?asset';
@@ -110,6 +119,12 @@ import {
 configureIpcCatalog(getDB);
 const mpvPath = mpvExecutable({ development: is.dev, resources: process.resourcesPath });
 const mpvService = new MpvService({ executable: mpvPath });
+const beatdropPackRoot = is.dev
+  ? path.join(app.getPath('userData'), 'development-visualizers', crypto.createHash('sha256').update(app.getAppPath()).digest('hex').slice(0,16), 'beatdrop')
+  : path.join(paths.local, 'visualizers', 'beatdrop');
+const beatdropPacks = beatdropStore.createBeatdropPackStore({ root: beatdropPackRoot, catalog: knownBeatdropPacks, script: beatdropInstallScript });
+const beatdropMetadataAddress = `\\\\.\\pipe\\music-molecule-beatdrop-${crypto.createHash('sha256').update(paths.local).digest('hex').slice(0, 16)}`;
+const previewMetadata = previewMetadataBridge.createMetadataPublisher({ enabled: process.platform === 'win32', address: beatdropMetadataAddress });
 const editorPreviews = createEditorPreviews({
   createService: () => new MpvService({ executable: mpvPath }),
   getCatalog: getDB,
@@ -127,14 +142,34 @@ guardedIpc.handle('editor-preview-stop', (event, sessionId) =>
 mpvService.on('state', (snapshot) => {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('mpv-state', snapshot);
 });
+const beatdropEnabled = process.platform === 'win32';
+const beatdrop = beatdropLauncher.createBeatdropPreviewLauncher({
+  enabled: beatdropEnabled,
+  entry: is.dev ? path.join(app.getAppPath(), 'scripts/beatdropPreview/main.cjs') : path.join(process.resourcesPath, 'beatdrop-preview/main.cjs'),
+  packaged: !is.dev,
+  resolveBundle: () => beatdropPacks.runtime(),
+  dataDirectory: path.join(beatdropPackRoot, 'sessions'),
+  metadataAddress: beatdropMetadataAddress,
+  icon: appIcon
+});
+const beatdropInstaller = createBeatdropInstaller({ store: beatdropPacks, getWindow: () => mainWindow, stopPreview: () => beatdrop.stop() });
+const visualizer = createVisualizerWindow({getMainWindow: () => mainWindow, service:mpvService, icon:appIcon});
+const visualizers = visualizerSwitch.createVisualizerSwitch({ milkdrop:visualizer, beatdrop, transition:showVisualizerTransition, onStatus: status => console.log('[visualizer switch]', JSON.stringify(status)) });
+guardedIpc.on('visualizer-ready', event => visualizer.rendered(event.sender));
+guardedIpc.on('visualizer-frame', (_event, frame) => visualizer.update(frame));
+guardedIpc.handle('get-visualizer-state', () => visualizer.snapshot());
+guardedIpc.on('visualizer-action', (_event, operation) => visualizer.action(operation));
+guardedIpc.on('visualizer-style', (_event, style) => visualizer.setStyle(style));
 let closingMpv = false;
 app.on('before-quit', (event) => {
   if (closingMpv) return;
   closingMpv = true;
+  previewMetadata.close();
+  const closingVisualizer = visualizers.close();
   scanSchedule.close();
   appTray.destroy();
   event.preventDefault();
-  void Promise.all([mpvService.close(), editorPreviews.close()]).finally(() => app.quit());
+  void Promise.all([mpvService.close(), editorPreviews.close(), closingVisualizer, beatdrop.close(), beatdropInstaller.close()]).finally(() => app.quit());
 });
 const droppedMusic = createDroppedMusic({ getCatalog: getDB });
 
@@ -142,6 +177,8 @@ mpvService.on('audio-devices', (devices) => {
   if (mainWindow && !mainWindow.isDestroyed())
     mainWindow.webContents.send('mpv-audio-devices-changed', devices);
 });
+mpvService.on('resume-check', details => logger.error('mpv long-pause resume diagnostic', details));
+mpvService.on('resume-recovery', details => logger.error('mpv stalled after a long pause; reopening its audio output at the held position.', details));
 mpvService.on('audio-output-notice', (notice) => {
   if (mainWindow && !mainWindow.isDestroyed())
     mainWindow.webContents.send('mpv-output-notice', notice);
@@ -463,7 +500,10 @@ const appTray = createAppTray({
   name: paths.testProfile ? 'Music Molecule — TEST PROFILE' : 'Music Molecule',
   onError: (error) => console.error('Unable to create tray icon:', error.message)
 });
-guardedIpc.on('update-tray-playback', (_event, snapshot) => appTray.update(snapshot));
+guardedIpc.on('update-tray-playback', (_event, snapshot) => {
+  appTray.update(snapshot);
+  previewMetadata.update(snapshot);
+});
 guardedIpc.handle('get-tray-playback', () => trayPopup.getSnapshot());
 guardedIpc.on('tray-popup-hover', (event, inside) => {
   if (trayPopup.owns(event.sender)) trayPopup.popupHover(inside);
@@ -571,11 +611,13 @@ function createWindow() {
   mainWindow.webContents.on('did-start-navigation', (_event, _url, inPlace, mainFrame) => {
     if (mainFrame && !inPlace) {
       appTray.update(null);
+      previewMetadata.update(null);
       void mpvService.stop(mpvService.session?.sessionId);
     }
   });
   mainWindow.webContents.on('render-process-gone', () => {
     appTray.update(null);
+    previewMetadata.update(null);
     void mpvService.stop(mpvService.session?.sessionId);
   });
   mainWindow.once('closed', () => {
@@ -1470,6 +1512,11 @@ guardedIpc.on('show-context-menu', (event, id, type, path = undefined) => {
 
   if (type === 'menu') {
     template.push(
+      beatdropLauncher.visualizerMenu({
+        visualizer: { open: () => visualizers.open('milkdrop') }, beatdrop: { open: () => visualizers.open('beatdrop') }, beatdropEnabled: beatdropEnabled && !!beatdropPacks.installed(),
+        installEnabled: beatdropEnabled, installBeatdrop: () => beatdropInstaller.install(BrowserWindow.fromWebContents(event.sender)),
+        showError: (title, message) => { if (!closingMpv) dialog.showErrorBox(title, message); }
+      }),
       {
         label: 'Settings…',
         click: () => event.sender.send('hamburger-menu-command', 'settings')
