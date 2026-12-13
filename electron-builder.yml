@@ -1,4 +1,4 @@
-appId: com.electron.app
+appId: com.musicmolecule.app
 productName: music-molecule
 directories:
   buildResources: build
@@ -32,6 +32,7 @@ extraResources:
 asarUnpack:
   - '**/*.{node,dll}'
 win:
+  icon: build/icon.ico
   executableName: music-molecule
   extraResources:
     - from: './vendor/mpv/windows-x64'

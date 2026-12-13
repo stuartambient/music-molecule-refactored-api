@@ -20,7 +20,7 @@ import { fileURLToPath } from 'url';
 import process from 'node:process';
 import fs from 'node:fs';
 import { pruneBackups } from './utility/utils.js';
-import { paths } from './paths.js';
+import { paths, windowsApplicationId } from './paths.js';
 import { createDroppedMusic } from './droppedMusic.js';
 import { MpvService } from './mpvService.js';
 import { createEditorPreviews } from './editorPreview.js';
@@ -84,7 +84,7 @@ import { createTagImagePicker } from './tagImagePicker.js';
 import { downloadCoverFile } from './coverDownloader.js';
 /* import { simulateCorruption } from './simulateDbCorruption.js'; */
 import { restoreLatestBackup } from './restoreBackup.js';
-import { electronApp, optimizer, is } from '@electron-toolkit/utils';
+import { optimizer, is } from '@electron-toolkit/utils';
 import searchCover from './folderImageCheck.js';
 
 import { getPreferencesSync, getPreferences, savePreferences } from './preferences.js';
@@ -115,6 +115,11 @@ import {
   countTracksByRoot,
   albumsByTopFolder
 } from './stats';
+
+// Set the process identity before the splash or any other BrowserWindow exists.
+// MSIX already has an identity assigned by Windows; preserve that identity.
+if (process.platform === 'win32' && !process.windowsStore)
+  app.setAppUserModelId(windowsApplicationId);
 
 configureIpcCatalog(getDB);
 const mpvPath = mpvExecutable({ development: is.dev, resources: process.resourcesPath });
@@ -709,7 +714,6 @@ app
 
     ensurePreferencesFile();
     getTheme();
-    electronApp.setAppUserModelId('com.electron.app');
     app.on('browser-window-created', (_, window) => optimizer.watchWindowShortcuts(window));
 
     databaseStatus = initializeCatalog();

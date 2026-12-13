@@ -30,6 +30,18 @@ export const paths = appPaths({
   resources: process.resourcesPath
 });
 
+// Keep Windows taskbar grouping stable across the splash and all later windows.
+// These IDs match the packaging configurations; they do not change storage paths.
+export const windowsApplicationId = beatdropTestProfile
+  ? 'com.musicmolecule.beatdrop-test'
+  : msixTestProfile
+    ? 'com.musicmolecule.msix-test'
+    : paths.testProfile
+      ? 'com.musicmolecule.test'
+      : app.isPackaged
+        ? 'com.musicmolecule.app'
+        : 'com.musicmolecule.development';
+
 // Configure Electron's storage before any windows or sessions are created.
 if (paths.testProfile) {
   for (const folder of [paths.local, paths.userData, paths.logs, paths.playlists])
