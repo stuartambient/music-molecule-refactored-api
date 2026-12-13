@@ -1,0 +1,5 @@
+# Preserve inspected archive/evidence bytes and CSV checksum across Windows checkouts.
+evidence/*.txt -text -whitespace
+beatdrop-archive-files.csv -text -whitespace
+visualizer-inventory.json text eol=lf
+VISUALIZER_LICENSE_INVENTORY.md text eol=lf

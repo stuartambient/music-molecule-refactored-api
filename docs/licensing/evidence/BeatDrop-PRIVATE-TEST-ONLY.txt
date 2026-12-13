@@ -1,0 +1,1 @@
+Private local compatibility test. Not a public release. BeatDrop/MilkDrop and Spout notices are included. The preset pack includes non-commercial ShaderToy conversions. Preset/texture rights, FFmpeg/DirectX and Microsoft runtime redistribution materials must be resolved before public release.

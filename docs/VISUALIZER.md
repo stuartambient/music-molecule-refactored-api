@@ -49,3 +49,5 @@ The replacement carries the normal window position/size and maximized/fullscreen
 Checks: `node --test scripts/testVisualizerSwitch.mjs scripts/testBeatdropLauncher.mjs`, `node scripts/beatdropPreview/testSwitch.cjs`, and `node scripts/beatdropPreview/testPackage.cjs`. Native checks open only their own windows and do not request music playback or scans.
 
 Both visualizers start each newly opened window with automatic preset cycling off. Users can enable Auto for that window; manual preset selection remains available.
+
+Licensing inventory: [component evidence and release gaps](licensing/VISUALIZER_LICENSE_INVENTORY.md). The full private BeatDrop pack remains pending public redistribution review.

@@ -1,0 +1,298 @@
+{
+  "reviewDate": "2026-12-13",
+  "applicationCommit": "5122ad6",
+  "scope": "visualizer additions; not a full application license audit",
+  "archive": {
+    "name": "BeatDrop-1.5-private.mmvisualizer",
+    "sha256": "72ea39c7051a052205fc3a27cf864270943e1bb49a86c42565e538c002090b56",
+    "bytes": 1705627966,
+    "uncompressedBytes": 1850576099,
+    "files": 13476,
+    "categories": {
+      "beatdrop-engine": {
+        "files": 1,
+        "bytes": 1243648,
+        "extensions": {
+          ".exe": 1
+        }
+      },
+      "configuration-and-other-assets": {
+        "files": 20,
+        "bytes": 1766174,
+        "extensions": {
+          ".fx": 8,
+          ".milk": 2,
+          ".ini": 3,
+          ".json": 2,
+          ".txt": 5
+        }
+      },
+      "documentation": {
+        "files": 13,
+        "bytes": 787824,
+        "extensions": {
+          ".txt": 5,
+          ".doc": 2,
+          ".pdf": 1,
+          ".html": 3,
+          ".gif": 2
+        }
+      },
+      "microsoft-runtime": {
+        "files": 12,
+        "bytes": 2675288,
+        "extensions": {
+          ".dll": 12
+        }
+      },
+      "mm-spout-helper": {
+        "files": 1,
+        "bytes": 162304,
+        "extensions": {
+          ".exe": 1
+        }
+      },
+      "native-media-and-directx": {
+        "files": 7,
+        "bytes": 24890992,
+        "extensions": {
+          ".dll": 7
+        }
+      },
+      "presets": {
+        "files": 11723,
+        "bytes": 89640404,
+        "extensions": {
+          ".milk": 11723
+        }
+      },
+      "textures": {
+        "files": 1699,
+        "bytes": 1729409465,
+        "extensions": {
+          ".jpg": 1192,
+          ".jpeg": 23,
+          ".png": 444,
+          ".gif": 8,
+          ".webm": 1,
+          ".tga": 18,
+          ".mp4": 4,
+          ".dds": 7,
+          ".jfif": 2
+        }
+      }
+    },
+    "licenseOrNoticePaths": [
+      "engine/BeatDrop Resources/docs/LICENSE.txt",
+      "engine/LICENSE.txt",
+      "engine/MICROSOFT-RUNTIME-NOTICE.txt",
+      "engine/PRESET LICENSE.txt",
+      "engine/SPOUT-LICENSE.txt"
+    ],
+    "presetsWithRightsOrShadertoyText": 128,
+    "presetsWithRightsOrShadertoyTextExamples": [
+      "engine/BeatDrop Resources/presets/Altunenes - MilkDrop2077 - Information Process3.milk",
+      "engine/BeatDrop Resources/presets/Altunenes - MilkDrop2077 - Information Process4.milk",
+      "engine/BeatDrop Resources/presets/diatribes - MilkDrop2077 - Night Cloud Dance.milk",
+      "engine/BeatDrop Resources/presets/Geiss + Se7enSlasher - High Dynamic Range (Lights in Smoke Shader Remix).milk",
+      "engine/BeatDrop Resources/presets/Incubo_'s Presets/BigWings + IkeC + MilkDrop2077 + Se7enSlasher - Heartless3 (Invertless Edit).milk",
+      "engine/BeatDrop Resources/presets/Incubo_'s Presets/BigWings + IkeC + MilkDrop2077 + Se7enSlasher - Heartless3 (Random Texture Edit + Invertless Edit).milk",
+      "engine/BeatDrop Resources/presets/Incubo_'s Presets/BigWings + IkeC + MilkDrop2077 + Se7enSlasher - Heartless3 (Random Texture Edit).milk",
+      "engine/BeatDrop Resources/presets/Incubo_'s Presets/BigWings + IkeC + Se7enSlasher - Heartfelt (Music Reactive Edit).milk",
+      "engine/BeatDrop Resources/presets/Incubo_'s Presets/BigWings + IkeC + Se7enSlasher - Heartfelt (Random Texture + Music Reactive Edit).milk",
+      "engine/BeatDrop Resources/presets/Incubo_'s Presets/BigWings + IkeC + Se7enSlasher - Heartfelt (Random Texture Edit).milk"
+    ]
+  },
+  "nativeCoreFiles": [
+    {
+      "file": "BeatDrop Resources/dlls/x64/avcodec-63.dll",
+      "bytes": 13825024,
+      "sha256": "cec6890dcf29df92ca20719df1ab0ff89444419d9885b549b5c26638ea35dc4f"
+    },
+    {
+      "file": "BeatDrop Resources/dlls/x64/avformat-63.dll",
+      "bytes": 2575360,
+      "sha256": "461a790666f51931eaea3bcd8b27906e60f53b7c84cdd89c4428b3828a29a065"
+    },
+    {
+      "file": "BeatDrop Resources/dlls/x64/avutil-61.dll",
+      "bytes": 883712,
+      "sha256": "6e2ca38fe8c1ac41ae2846b6bbc310c1df238285a659bab0db48c9de988377d5"
+    },
+    {
+      "file": "BeatDrop Resources/dlls/x64/d3dx9_31.dll",
+      "bytes": 3977496,
+      "sha256": "84167b7df7e97c63f0cc15c1d272cdc7bba942f6f36a8801aec9840825891d0d"
+    },
+    {
+      "file": "BeatDrop Resources/dlls/x64/d3dx9_43.dll",
+      "bytes": 2401112,
+      "sha256": "84b900dbd7fa978d6e0caee26fc54f2f61d92c9c75d10b35f00e3e82cd1d67b4"
+    },
+    {
+      "file": "BeatDrop Resources/dlls/x64/swresample-7.dll",
+      "bytes": 128000,
+      "sha256": "68de3faa219d4971e92cfceaba7437f4a14d71286518d69dd6b70ace63d844b6"
+    },
+    {
+      "file": "BeatDrop Resources/dlls/x64/swscale-10.dll",
+      "bytes": 1100288,
+      "sha256": "196daf3b3ae940a039d1d2111e9bca76bbb8887b6bd659ebd1a142f1c606bf39"
+    },
+    {
+      "file": "BeatDrop_x64.exe",
+      "bytes": 1243648,
+      "sha256": "543fa5ab83d6d6199fc396de9bbc593769011fc012a7f0f872f65f888045e3e5"
+    },
+    {
+      "file": "concrt140.dll",
+      "bytes": 367976,
+      "sha256": "7707c325b7cc7a238b6d49113415606095d34b71fd87d9bd0fa02c4996cf0a0e"
+    },
+    {
+      "file": "msvcp140.dll",
+      "bytes": 652224,
+      "sha256": "dc1a23807996fa7876a73df67568e1d447e11c100bdcd55bd93c16102b342264"
+    },
+    {
+      "file": "msvcp140_1.dll",
+      "bytes": 35688,
+      "sha256": "bc62834072e3e2174924d486140e2dc4cac49f051122146a26373bcefc7404ee"
+    },
+    {
+      "file": "msvcp140_2.dll",
+      "bytes": 271728,
+      "sha256": "04f59ef26e5b13b0cacf3eb23b4cb31bb6eb6f82d488bb9621787f9fd291a95e"
+    },
+    {
+      "file": "msvcp140_atomic_wait.dll",
+      "bytes": 58816,
+      "sha256": "060d73773fe26183a3ec3bc4dc2e3c0823d64699abb12a599f8a3793e16e968b"
+    },
+    {
+      "file": "msvcp140_codecvt_ids.dll",
+      "bytes": 31168,
+      "sha256": "a60dae421c4bc9f027a62096452082b42cc426ad3312c6ba4f3cf68ec9ab4032"
+    },
+    {
+      "file": "receiver.exe",
+      "bytes": 162304,
+      "sha256": "6d2bcc71d2351d5827932699801ffa00094de6d981db5f6f65257031dcbe0b26"
+    },
+    {
+      "file": "vcamp140.dll",
+      "bytes": 426344,
+      "sha256": "a6e14fa654db66fc2ed2692634f7321f2eab0c7343230e1c48daded4d638e166"
+    },
+    {
+      "file": "vccorlib140.dll",
+      "bytes": 351592,
+      "sha256": "4a4730b1c8651824615496cd3567443a38ce0d5d6882c43169f0c5a99ec9aa83"
+    },
+    {
+      "file": "vcomp140.dll",
+      "bytes": 213872,
+      "sha256": "d5ef4be381928612d118ada9aa8700bd2e23d46abe1124d7ec716897cf1b2012"
+    },
+    {
+      "file": "vcruntime140.dll",
+      "bytes": 176496,
+      "sha256": "79fff492268d30dd8a9b0d36ad40f9fb1128fe9c94f3b1fb5059f31a38584055"
+    },
+    {
+      "file": "vcruntime140_1.dll",
+      "bytes": 50624,
+      "sha256": "6355ae86da8aa1ae02abd22dec90ef1cf84157eb208312380674dfe056912a47"
+    },
+    {
+      "file": "vcruntime140_threads.dll",
+      "bytes": 38760,
+      "sha256": "56c2245321016fb228ab344d453e043108bb666a0bb64464cb6f90e6be8faaf4"
+    }
+  ],
+  "milkdropPresets": [
+    {
+      "name": "Flexi, martin + geiss - dedicated to the sherwin maxawow",
+      "sourceSha256": "8a1bede49e522123d591028868b817aaa65508a270cd4b98ef6d0c67adb87b13"
+    },
+    {
+      "name": "martin - blue mountains",
+      "sourceSha256": "3a6dd486dca932a080c2d9a5047e65774887deafb52c6869a8386a5cc5413f67"
+    },
+    {
+      "name": "martin - angel flight",
+      "sourceSha256": "1e58ddc7e75e5a27be3dcd7521faab08494fd700d369b076fb316db0a624222c"
+    },
+    {
+      "name": "Geiss - Aurora",
+      "sourceSha256": "96d8c092ad13582f2a4fc5b70501a0ecf37cbb9053a57d3d1c45e7c31a23b82b"
+    },
+    {
+      "name": "Flexi - alien fish pond",
+      "sourceSha256": "5b0bfba228563ce2890d4a53fae699a93bda94d0d4ca8f46f2396a54ab6c9b9d"
+    },
+    {
+      "name": "Flexi - infused with the spiral",
+      "sourceSha256": "fee506c9bf0cfafc281272a2c23bd4bb51924c42e093fe9d24e72a6095d425f1"
+    },
+    {
+      "name": "Flexi - jellyfish jam",
+      "sourceSha256": "d378be9c2552bb072410ac89a2c1108d207f52bec4161a2efd23919c0e6b7038"
+    },
+    {
+      "name": "Flexi - mindblob 2.0",
+      "sourceSha256": "3b2efa00123b6277f57e8ac8a4aeba74ebc4f798013701b8402c566bc185938a"
+    },
+    {
+      "name": "Geiss - Cosmic Dust 2 - cloud journey",
+      "sourceSha256": "17e91e60057d00dca07bdcfecde7dec0b008faffaa1e09e027827a29ba30ee93"
+    },
+    {
+      "name": "Geiss - Confetti",
+      "sourceSha256": "aecd155e0224edf02ef101c4957330b69c745cdf84cfe1dc82f5e19180a5168f"
+    },
+    {
+      "name": "martin - castle in the air",
+      "sourceSha256": "ca5061a538e2ee488094028936be6f2e7e09d086dfb47ef7f5452f0a449f3791"
+    },
+    {
+      "name": "martin - deep blue",
+      "sourceSha256": "e44c8802d84b87fc63f8ca8a8be882ba180c77108725ea87359799b0f6024163"
+    }
+  ],
+  "spoutRevision": "2bd42d21cd1825b2fd61224d914c555e59545ab5",
+  "ffmpegBinaryEvidence": {
+    "avcodec-63.dll": {
+      "configuration": [
+        "--prefix='C:/vcpkg/packages/ffmpeg_x64-windows' --toolchain=msvc --enable-pic --disable-doc --enable-runtime-cpudetect --disable-autodetect --target-os=win32 --enable-w32threads --enable-d3d11va --enable-d3d12va --enable-dxva2 --enable-mediafoundation --cc=cl.exe --host-cc=cl.exe --cxx=cl.exe --windres=rc.exe --ld=link.exe --ar='ar-lib lib.exe' --ranlib=':' --disable-ffmpeg --disable-ffplay --disable-ffprobe --enable-avcodec --enable-avdevice --enable-avformat --enable-avfilter --enable-swresample --enable-swscale --disable-alsa --disable-amf --disable-libaom --disable-libass --disable-avisynth --disable-bzlib --disable-libdav1d --disable-libsvtav1 --disable-libfdk-aac --disable-libfontconfig --disable-libharfbuzz --disable-libfreetype --disable-libfribidi --disable-iconv --disable-libilbc --disable-lzma --disable-libmp3lame --disable-libmodplug --disable-cuda --disable-nvenc --disable-nvdec --disable-cuvid --disable-ffnvcodec --disable-opencl --disable-opengl --disable-libopenh264 --disable-libopenjpeg --disable-libopenmpt --disable-openssl --enable-schannel --disable-libopus --disable-sdl2 --disable-libsnappy --disable-libsoxr --disable-libspeex --disable-libssh --disable-libtensorflow --disable-libtesseract --disable-libtheora --disable-libtwolame --disable-libvorbis --disable-libvpx --disable-vulkan --disable-libwebp --disable-libx264 --disable-libx265 --disable-libxml2 --disable-zlib --disable-libsrt --disable-libvpl --disable-vaapi --disable-libzmq --disable-librubberband --enable-cross-compile --disable-static --enable-shared --extra-cflags='-DHAVE_UNISTD_H=0' --pkg-config='C:/vcpkg/downloads/tools/msys2/3e71d1f8e22ab23f/mingw64/bin/pkg-config.exe' --enable-optimizations --extra-cflags=-MD --extra-cxxflags=-MD --extra-ldflags='-libpath:D:/a/BeatDrop-Music-Visualizer/BeatDrop-Music-Visualizer/vcpkg_installed/x64-windows/lib' --arch=x86_64 --enable-asm --enable-x86asm"
+      ],
+      "license_strings": []
+    },
+    "avformat-63.dll": {
+      "configuration": [
+        "--prefix='C:/vcpkg/packages/ffmpeg_x64-windows' --toolchain=msvc --enable-pic --disable-doc --enable-runtime-cpudetect --disable-autodetect --target-os=win32 --enable-w32threads --enable-d3d11va --enable-d3d12va --enable-dxva2 --enable-mediafoundation --cc=cl.exe --host-cc=cl.exe --cxx=cl.exe --windres=rc.exe --ld=link.exe --ar='ar-lib lib.exe' --ranlib=':' --disable-ffmpeg --disable-ffplay --disable-ffprobe --enable-avcodec --enable-avdevice --enable-avformat --enable-avfilter --enable-swresample --enable-swscale --disable-alsa --disable-amf --disable-libaom --disable-libass --disable-avisynth --disable-bzlib --disable-libdav1d --disable-libsvtav1 --disable-libfdk-aac --disable-libfontconfig --disable-libharfbuzz --disable-libfreetype --disable-libfribidi --disable-iconv --disable-libilbc --disable-lzma --disable-libmp3lame --disable-libmodplug --disable-cuda --disable-nvenc --disable-nvdec --disable-cuvid --disable-ffnvcodec --disable-opencl --disable-opengl --disable-libopenh264 --disable-libopenjpeg --disable-libopenmpt --disable-openssl --enable-schannel --disable-libopus --disable-sdl2 --disable-libsnappy --disable-libsoxr --disable-libspeex --disable-libssh --disable-libtensorflow --disable-libtesseract --disable-libtheora --disable-libtwolame --disable-libvorbis --disable-libvpx --disable-vulkan --disable-libwebp --disable-libx264 --disable-libx265 --disable-libxml2 --disable-zlib --disable-libsrt --disable-libvpl --disable-vaapi --disable-libzmq --disable-librubberband --enable-cross-compile --disable-static --enable-shared --extra-cflags='-DHAVE_UNISTD_H=0' --pkg-config='C:/vcpkg/downloads/tools/msys2/3e71d1f8e22ab23f/mingw64/bin/pkg-config.exe' --enable-optimizations --extra-cflags=-MD --extra-cxxflags=-MD --extra-ldflags='-libpath:D:/a/BeatDrop-Music-Visualizer/BeatDrop-Music-Visualizer/vcpkg_installed/x64-windows/lib' --arch=x86_64 --enable-asm --enable-x86asm"
+      ],
+      "license_strings": []
+    },
+    "avutil-61.dll": {
+      "configuration": [
+        "--prefix='C:/vcpkg/packages/ffmpeg_x64-windows' --toolchain=msvc --enable-pic --disable-doc --enable-runtime-cpudetect --disable-autodetect --target-os=win32 --enable-w32threads --enable-d3d11va --enable-d3d12va --enable-dxva2 --enable-mediafoundation --cc=cl.exe --host-cc=cl.exe --cxx=cl.exe --windres=rc.exe --ld=link.exe --ar='ar-lib lib.exe' --ranlib=':' --disable-ffmpeg --disable-ffplay --disable-ffprobe --enable-avcodec --enable-avdevice --enable-avformat --enable-avfilter --enable-swresample --enable-swscale --disable-alsa --disable-amf --disable-libaom --disable-libass --disable-avisynth --disable-bzlib --disable-libdav1d --disable-libsvtav1 --disable-libfdk-aac --disable-libfontconfig --disable-libharfbuzz --disable-libfreetype --disable-libfribidi --disable-iconv --disable-libilbc --disable-lzma --disable-libmp3lame --disable-libmodplug --disable-cuda --disable-nvenc --disable-nvdec --disable-cuvid --disable-ffnvcodec --disable-opencl --disable-opengl --disable-libopenh264 --disable-libopenjpeg --disable-libopenmpt --disable-openssl --enable-schannel --disable-libopus --disable-sdl2 --disable-libsnappy --disable-libsoxr --disable-libspeex --disable-libssh --disable-libtensorflow --disable-libtesseract --disable-libtheora --disable-libtwolame --disable-libvorbis --disable-libvpx --disable-vulkan --disable-libwebp --disable-libx264 --disable-libx265 --disable-libxml2 --disable-zlib --disable-libsrt --disable-libvpl --disable-vaapi --disable-libzmq --disable-librubberband --enable-cross-compile --disable-static --enable-shared --extra-cflags='-DHAVE_UNISTD_H=0' --pkg-config='C:/vcpkg/downloads/tools/msys2/3e71d1f8e22ab23f/mingw64/bin/pkg-config.exe' --enable-optimizations --extra-cflags=-MD --extra-cxxflags=-MD --extra-ldflags='-libpath:D:/a/BeatDrop-Music-Visualizer/BeatDrop-Music-Visualizer/vcpkg_installed/x64-windows/lib' --arch=x86_64 --enable-asm --enable-x86asm"
+      ],
+      "license_strings": []
+    },
+    "swresample-7.dll": {
+      "configuration": [
+        "--prefix='C:/vcpkg/packages/ffmpeg_x64-windows' --toolchain=msvc --enable-pic --disable-doc --enable-runtime-cpudetect --disable-autodetect --target-os=win32 --enable-w32threads --enable-d3d11va --enable-d3d12va --enable-dxva2 --enable-mediafoundation --cc=cl.exe --host-cc=cl.exe --cxx=cl.exe --windres=rc.exe --ld=link.exe --ar='ar-lib lib.exe' --ranlib=':' --disable-ffmpeg --disable-ffplay --disable-ffprobe --enable-avcodec --enable-avdevice --enable-avformat --enable-avfilter --enable-swresample --enable-swscale --disable-alsa --disable-amf --disable-libaom --disable-libass --disable-avisynth --disable-bzlib --disable-libdav1d --disable-libsvtav1 --disable-libfdk-aac --disable-libfontconfig --disable-libharfbuzz --disable-libfreetype --disable-libfribidi --disable-iconv --disable-libilbc --disable-lzma --disable-libmp3lame --disable-libmodplug --disable-cuda --disable-nvenc --disable-nvdec --disable-cuvid --disable-ffnvcodec --disable-opencl --disable-opengl --disable-libopenh264 --disable-libopenjpeg --disable-libopenmpt --disable-openssl --enable-schannel --disable-libopus --disable-sdl2 --disable-libsnappy --disable-libsoxr --disable-libspeex --disable-libssh --disable-libtensorflow --disable-libtesseract --disable-libtheora --disable-libtwolame --disable-libvorbis --disable-libvpx --disable-vulkan --disable-libwebp --disable-libx264 --disable-libx265 --disable-libxml2 --disable-zlib --disable-libsrt --disable-libvpl --disable-vaapi --disable-libzmq --disable-librubberband --enable-cross-compile --disable-static --enable-shared --extra-cflags='-DHAVE_UNISTD_H=0' --pkg-config='C:/vcpkg/downloads/tools/msys2/3e71d1f8e22ab23f/mingw64/bin/pkg-config.exe' --enable-optimizations --extra-cflags=-MD --extra-cxxflags=-MD --extra-ldflags='-libpath:D:/a/BeatDrop-Music-Visualizer/BeatDrop-Music-Visualizer/vcpkg_installed/x64-windows/lib' --arch=x86_64 --enable-asm --enable-x86asm"
+      ],
+      "license_strings": []
+    },
+    "swscale-10.dll": {
+      "configuration": [
+        "--prefix='C:/vcpkg/packages/ffmpeg_x64-windows' --toolchain=msvc --enable-pic --disable-doc --enable-runtime-cpudetect --disable-autodetect --target-os=win32 --enable-w32threads --enable-d3d11va --enable-d3d12va --enable-dxva2 --enable-mediafoundation --cc=cl.exe --host-cc=cl.exe --cxx=cl.exe --windres=rc.exe --ld=link.exe --ar='ar-lib lib.exe' --ranlib=':' --disable-ffmpeg --disable-ffplay --disable-ffprobe --enable-avcodec --enable-avdevice --enable-avformat --enable-avfilter --enable-swresample --enable-swscale --disable-alsa --disable-amf --disable-libaom --disable-libass --disable-avisynth --disable-bzlib --disable-libdav1d --disable-libsvtav1 --disable-libfdk-aac --disable-libfontconfig --disable-libharfbuzz --disable-libfreetype --disable-libfribidi --disable-iconv --disable-libilbc --disable-lzma --disable-libmp3lame --disable-libmodplug --disable-cuda --disable-nvenc --disable-nvdec --disable-cuvid --disable-ffnvcodec --disable-opencl --disable-opengl --disable-libopenh264 --disable-libopenjpeg --disable-libopenmpt --disable-openssl --enable-schannel --disable-libopus --disable-sdl2 --disable-libsnappy --disable-libsoxr --disable-libspeex --disable-libssh --disable-libtensorflow --disable-libtesseract --disable-libtheora --disable-libtwolame --disable-libvorbis --disable-libvpx --disable-vulkan --disable-libwebp --disable-libx264 --disable-libx265 --disable-libxml2 --disable-zlib --disable-libsrt --disable-libvpl --disable-vaapi --disable-libzmq --disable-librubberband --enable-cross-compile --disable-static --enable-shared --extra-cflags='-DHAVE_UNISTD_H=0' --pkg-config='C:/vcpkg/downloads/tools/msys2/3e71d1f8e22ab23f/mingw64/bin/pkg-config.exe' --enable-optimizations --extra-cflags=-MD --extra-cxxflags=-MD --extra-ldflags='-libpath:D:/a/BeatDrop-Music-Visualizer/BeatDrop-Music-Visualizer/vcpkg_installed/x64-windows/lib' --arch=x86_64 --enable-asm --enable-x86asm"
+      ],
+      "license_strings": []
+    }
+  },
+  "fileManifest": "docs/licensing/beatdrop-archive-files.csv",
+  "fileManifestSha256": "4cc5ebbc51d1cdf8aae0b1610c29073ac29f9ddc6d2b35da987f089a47ddad9a"
+}

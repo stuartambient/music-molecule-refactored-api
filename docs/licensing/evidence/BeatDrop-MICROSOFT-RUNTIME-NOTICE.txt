@@ -1,0 +1,2 @@
+App-local x64 Visual C++ Runtime 14.52.37025 extracted without installation from Microsoft-signed vc_redist.x64.exe. Source: https://aka.ms/vc14/vc_redist.x64.exe
+See https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files for deployment and license terms. This bundle is a private local test.
