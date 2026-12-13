@@ -1,5 +1,5 @@
 import butterchurnModule from 'butterchurn';
-import { milkdropPresets } from './milkdropPresets.js';
+import { milkdropPresets, initialMilkdropPresetName } from './milkdropPresets.js';
 const butterchurn = butterchurnModule.default || butterchurnModule;
 export const milkdropPresetNames = milkdropPresets.map((preset) => preset.name);
 
@@ -60,7 +60,13 @@ export function createMilkdrop(canvas, onUnavailable, onPreset) {
     onPreset?.(next);
   }
   try {
-    preset(2, 0); // Start with martin’s night-sky preset.
+    preset(
+      Math.max(
+        0,
+        milkdropPresets.findIndex((item) => item.name === initialMilkdropPresetName)
+      ),
+      0
+    );
   } catch (error) {
     dispose();
     throw error;

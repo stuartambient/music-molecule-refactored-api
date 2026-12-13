@@ -15,7 +15,7 @@ if (!process.versions.electron) {
       env,
       stdio: 'inherit',
       windowsHide: true,
-      timeout: 120000
+      timeout: 240000
     });
     if (result.error) throw result.error;
     process.exitCode = result.status ?? 1;
@@ -61,6 +61,19 @@ if (!process.versions.electron) {
         path.join(fixture, 'fixture.js'),
         `
     window.policyFailures=[];window.addEventListener('securitypolicyviolation',event=>window.policyFailures.push(event.violatedDirective));
+    window.shaderFailures=[];
+    const getContext=HTMLCanvasElement.prototype.getContext;
+    const observedContexts=new WeakSet();
+    HTMLCanvasElement.prototype.getContext=function(...args){
+      const gl=getContext.apply(this,args);
+      if(args[0]==='webgl2' && gl && !observedContexts.has(gl)){
+        observedContexts.add(gl);
+        const link=gl.linkProgram;
+        gl.linkProgram=function(program){link.call(this,program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))window.shaderFailures.push(gl.getProgramInfoLog(program));};
+      }
+      return gl;
+    };
+
     window.testFrame={title:'Generated music',artist:'Butterchurn test',source:'builtin',playing:true,available:true,level:.25,peak:.7,waveform:Array(1024).fill(128)};
     window.visualizerApi={getVisualizerState:async()=>window.testFrame,on:(_channel,callback)=>{window.testReceive=callback;return()=>{};},visualizerAction:()=>{}};
     setInterval(()=>{if(!window.testFrame.playing || window.pauseSignal)return;const t=performance.now()/1000;window.testFrame.waveform=Array.from({length:1024},(_,i)=>{const p=t+i/44100;return Math.round(128+(40*Math.sin(p*80*Math.PI*2)+32*Math.sin(p*440*Math.PI*2)+20*Math.sin(p*3500*Math.PI*2))*(.7+.3*Math.sin(t*9)));});window.testReceive?.({...window.testFrame});},80);
@@ -108,7 +121,7 @@ if (!process.versions.electron) {
         await win.webContents.executeJavaScript(
           `document.querySelector('select[aria-label="Butterchurn preset"]').options.length`
         ),
-        12
+        34
       );
       assert.equal(
         await win.webContents.executeJavaScript('window.policyFailures.length'),
@@ -156,6 +169,13 @@ if (!process.versions.electron) {
         true,
         'The preset panel must reopen after dismissal'
       );
+      assert.equal(
+        await win.webContents.executeJavaScript(
+          "document.querySelector('.visualizer-render-error')?.textContent || ''"
+        ),
+        '',
+        'Initial preset failed to render'
+      );
       const clip = { x: 200, y: 160, width: 560, height: 240 };
       const image = await win.webContents.capturePage(clip);
       const bitmap = image.toBitmap();
@@ -170,11 +190,27 @@ if (!process.versions.electron) {
         false,
         'Automatic preset cycling should start off'
       );
-      for (let index = 0; index < 12; index++) {
+      const captureDirectory = path.join(
+        __dirname,
+        '../dist-msix-test/diagnostics/butterchurn-expanded'
+      );
+      fs.mkdirSync(captureDirectory, { recursive: true });
+      for (let index = 0; index < 34; index++) {
         await win.webContents.executeJavaScript(
           `(()=>{const select=document.querySelector('select[aria-label="Butterchurn preset"]');select.value='${index}';select.dispatchEvent(new Event('change',{bubbles:true}));})()`
         );
         await wait(3300);
+        console.log('Rendered preset', index + 1, 'of 34');
+        assert.deepEqual(
+          await win.webContents.executeJavaScript('window.shaderFailures'),
+          [],
+          'Preset shader failed to link: ' + index
+        );
+        if ([10, 11, 16, 19, 24, 25, 29, 30, 33].includes(index))
+          fs.writeFileSync(
+            path.join(captureDirectory, 'preset-' + index + '.png'),
+            (await win.webContents.capturePage()).toPNG()
+          );
         assert.equal(
           await win.webContents.executeJavaScript(
             `document.querySelector('select[aria-label="Butterchurn preset"]').value`
@@ -276,7 +312,7 @@ if (!process.versions.electron) {
       assert.equal(await win.webContents.executeJavaScript('window.policyFailures.length'), 0);
       fs.writeFileSync(path.join(fixture, 'complete'), 'passed');
       console.log(
-        'PASS all twelve Butterchurn presets load under the production CSP, blend and pause/resume'
+        'PASS all 34 Butterchurn presets load under the production CSP, blend and pause/resume'
       );
       console.log(
         'PASS Butterchurn is the included visualizer; routine mpv preparation stays silent while analysis errors remain visible'

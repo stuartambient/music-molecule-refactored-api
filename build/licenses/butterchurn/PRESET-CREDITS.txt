@@ -1,0 +1,109 @@
+Butterchurn preset credits
+Collection: butterchurn-presets 2.4.7 (declared MIT)
+Source: https://github.com/jberg/butterchurn-presets
+Archive: https://registry.npmjs.org/butterchurn-presets/-/butterchurn-presets-2.4.7.tgz
+Archive SHA256: d9c067b354e4ed87b3a1dace1dc59c9d64e6a99300a82d5fa086f696e35204a7
+
+Music Molecule precompiles the selected equations into static JavaScript and normalizes empty equation placeholders for its renderer. Original preset names, author/remix credits and raw-source hashes are retained. These credits identify the selected collection; they do not assert permission for unrelated presets or image packs.
+
+1. Flexi, martin + geiss - dedicated to the sherwin maxawow
+   Source SHA256: 8a1bede49e522123d591028868b817aaa65508a270cd4b98ef6d0c67adb87b13
+
+2. martin - blue mountains
+   Source SHA256: 3a6dd486dca932a080c2d9a5047e65774887deafb52c6869a8386a5cc5413f67
+
+3. martin - angel flight
+   Source SHA256: 1e58ddc7e75e5a27be3dcd7521faab08494fd700d369b076fb316db0a624222c
+
+4. Geiss - Aurora
+   Source SHA256: 96d8c092ad13582f2a4fc5b70501a0ecf37cbb9053a57d3d1c45e7c31a23b82b
+
+5. Flexi - alien fish pond
+   Source SHA256: 5b0bfba228563ce2890d4a53fae699a93bda94d0d4ca8f46f2396a54ab6c9b9d
+
+6. Flexi - infused with the spiral
+   Source SHA256: fee506c9bf0cfafc281272a2c23bd4bb51924c42e093fe9d24e72a6095d425f1
+
+7. Flexi - jellyfish jam
+   Source SHA256: d378be9c2552bb072410ac89a2c1108d207f52bec4161a2efd23919c0e6b7038
+
+8. Flexi - mindblob 2.0
+   Source SHA256: 3b2efa00123b6277f57e8ac8a4aeba74ebc4f798013701b8402c566bc185938a
+
+9. martin - castle in the air
+   Source SHA256: ca5061a538e2ee488094028936be6f2e7e09d086dfb47ef7f5452f0a449f3791
+
+10. martin - deep blue
+   Source SHA256: e44c8802d84b87fc63f8ca8a8be882ba180c77108725ea87359799b0f6024163
+
+11. Geiss - 3 layers (Tunnel Mix)
+   Source SHA256: e7236edd8665d733c2679f346e8d5395895c50dcb3c752eb81bdbd3c6198d6dc
+
+12. Geiss - All-Spark
+   Source SHA256: 57e1877dec57a7e2af2b0bfb7b635fb06be351f0ab93a827601dc9572d48a35d
+
+13. Geiss - Bas Relief
+   Source SHA256: 71aeed5e0171c443433956f8acf5e4c1b2132c07a06c17660838a87306eab08b
+
+14. Geiss - Beat Dots 2
+   Source SHA256: 211f8a799132d5c515e2ebd8c0c0139a75c71f5285fe45ab96b868aa44ba8d66
+
+15. Geiss - Digitunnel
+   Source SHA256: a7be708fa425bd8afd21ffbb07ac583841ff2a0a50f572cbca4bae55cb784b43
+
+16. Geiss - Aurora 2
+   Source SHA256: ec255400d4a4543bf686d2e49a41e891da88bd5677f8642e80b7e0e2b1c8ed08
+
+17. martin - butterflies
+   Source SHA256: 367b8635f09a8b026abd56b529815069d71a438b94d614a7e5b838e5b00245e5
+
+18. martin - crystal palace
+   Source SHA256: bff99c450c8914837caa7a4f70189b5d2ca9565f3cd87c56942d9ccea441984b
+
+19. martin - dark galaxy
+   Source SHA256: 7ca49bf29907b84d3d34cd6546dfbe9391c9134819919a98a30155cca8d3bec3
+
+20. martin - electric pool
+   Source SHA256: 8a46725b40f17319111e83e486e9ee3f44c9c853603e8fab6bb1e910086a282e
+
+21. martin - glassball dance
+   Source SHA256: 4beedf26ac8f6d145d968bf9ee0ce9048d8af8748d91d446a4d08ce94fc4246e
+
+22. martin - liquid gold
+   Source SHA256: 43a0a2f9c1cfe28a489a281c4695e0f9563a8aa8118d53a7c1ff8d9be2a94260
+
+23. martin - moonlight splash
+   Source SHA256: 2eee0a2a040698b7a9f09ac46e498a90b5678f2fafc6d8544f90015603a439f5
+
+24. martin - neon space ps3
+   Source SHA256: e71090400ac0eb78804b00ca340f1e06470edc14bd7cb9efc9b52a046c9fbdac
+
+25. martin - starfield sectors (Ati fix)
+   Source SHA256: 132a69303bd13ea1ed27d3d5f234e7ecc2f9444ac127e353cd7632a2280a98bc
+
+26. martin - stormy sea (2010 update)
+   Source SHA256: 5e5ed12ad67f22fdbafdb6b07a9d86629ef8f10b6a9c2dd86ebe4c47b1cce7c9
+
+27. Flexi - alien fader
+   Source SHA256: 9a218c3a7fce6759a910ba4353aeba9d26ce2f8447b97eefa179faa0617b0750
+
+28. Flexi - self similarity 7
+   Source SHA256: e66a1e2b87f894494c7af2bc45b3b3c536227affc3e7a80615c82fe51ac5708e
+
+29. Flexi - hue burst
+   Source SHA256: e85cf98f202c828bc25071864049fe1c01da59fb2c22d63c42068cb3456ef743
+
+30. Flexi - molten neon fire spirit
+   Source SHA256: 14052f8910628e9b902f777ee340540b8dfb82e77e7c1265df4026e56c1c805d
+
+31. Rovastar - Hyperspace
+   Source SHA256: f5d22a9e0bad9ca5cda4dbee54668d8cda0bde73f8c35e0b931422696b3279ad
+
+32. Rovastar - Snapshot Of Space
+   Source SHA256: 569c927ff44bd3522d1e3a24a5c4941bbb734f03346df4a2fcd0413e35c5ad00
+
+33. shifter - liquid circuitry
+   Source SHA256: 2460de57c4d86d66708b8fff2ac7c707e5d01dc5e75224c51c129d922cc8ee85
+
+34. Unchained - Ghostlight Whisper
+   Source SHA256: ecf192f3365f0e5faf0af427a5f74e37da304c722c70a18ac439f7feaba9ae80

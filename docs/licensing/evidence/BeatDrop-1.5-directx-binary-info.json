@@ -1,0 +1,18 @@
+[
+  {
+    "name": "d3dx9_31.dll",
+    "sha256": "84167b7df7e97c63f0cc15c1d272cdc7bba942f6f36a8801aec9840825891d0d",
+    "fileVersion": "9.15.779.0000",
+    "productVersion": "9.15.779.0000",
+    "signatureStatus": "Valid",
+    "signer": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US"
+  },
+  {
+    "name": "d3dx9_43.dll",
+    "sha256": "84b900dbd7fa978d6e0caee26fc54f2f61d92c9c75d10b35f00e3e82cd1d67b4",
+    "fileVersion": "9.29.952.3111",
+    "productVersion": "9.29.952.3111",
+    "signatureStatus": "Valid",
+    "signer": "CN=Microsoft Corporation, OU=MOPR, O=Microsoft Corporation, L=Redmond, S=Washington, C=US"
+  }
+]

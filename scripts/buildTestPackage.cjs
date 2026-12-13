@@ -29,6 +29,7 @@ run('electron-builder/cli.js', [
   'never'
 ]);
 const output = path.join(root, 'dist-test');
+require('./buildButterchurnNotices.cjs').verifyButterchurnNotices(path.join(output, 'win-unpacked/resources'));
 fs.writeFileSync(
   path.join(output, 'Start Music Molecule Test.cmd'),
   '@echo off\r\nsetlocal\r\nset "MUSIC_MOLECULE_TEST_PROFILE=1"\r\nstart "" "%~dp0win-unpacked\\music-molecule-test.exe" --test-profile\r\n'

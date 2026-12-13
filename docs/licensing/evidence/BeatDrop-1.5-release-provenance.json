@@ -1,0 +1,28 @@
+{
+  "reviewed": "2026-12-13",
+  "releaseUrl": "https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer/releases/tag/v1.5",
+  "releaseId": 392485038,
+  "published": "2026-09-21T18:24:03Z",
+  "releaseUpdated": "2026-10-23T07:18:35Z",
+  "targetCommitish": "master",
+  "resolvedTagCommit": "fb3a2bbf9d48d3b9d6deb422a256b79db96b87f5",
+  "resolvedCommitDate": "2026-10-04T18:28:27Z",
+  "assets": [
+    {
+      "name": "BeatDrop.v1.5.Installer.exe",
+      "size": 1905308993,
+      "digest": "sha256:ad6e5b63f3c77bd72105a6dfee3881af3814f4831df9155566caa0665e108889",
+      "created": "2026-10-04T18:38:36Z",
+      "updated": "2026-10-04T18:40:37Z",
+      "url": "https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer/releases/download/v1.5/BeatDrop.v1.5.Installer.exe"
+    },
+    {
+      "name": "BeatDrop.v1.5.Portable.zip",
+      "size": 1921102138,
+      "digest": "sha256:d56dcdc6bccdebcee0ef83da05d37f52d41280ef5a6d12b54ccc51c5d857fee1",
+      "created": "2026-10-04T18:36:25Z",
+      "updated": "2026-10-04T18:38:36Z",
+      "url": "https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer/releases/download/v1.5/BeatDrop.v1.5.Portable.zip"
+    }
+  ]
+}

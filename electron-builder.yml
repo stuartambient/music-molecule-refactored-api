@@ -15,7 +15,10 @@ files:
   - '!website-preview/**'
   - '!electron.vite.config.{js,ts,mjs,cjs}'
   - '!{.eslintignore,.eslintrc.cjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
+beforePack: './scripts/buildButterchurnNotices.cjs'
 extraResources:
+  - from: './build/licenses/butterchurn'
+    to: './licenses/butterchurn'
   - from: './scripts/beatdropPreview'
     to: './beatdrop-preview'
     filter: ['main.cjs', 'backend.cjs', 'receiver.cjs', 'presets.cjs', 'runtime.cjs', 'preload.cjs', 'renderer.js', 'preset-panel.js', 'preview.html', 'preview.css']

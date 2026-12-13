@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -57,8 +58,17 @@ test('only bounded real-audio byte snapshots can cross visualizer IPC', () => {
     ])
   );
 });
-test('bundled MilkDrop presets have author credits and static precompiled functions', () => {
-  assert.equal(milkdropPresets.length, 12);
+test('bundled Butterchurn presets have author credits and static precompiled functions', () => {
+  assert.equal(milkdropPresets.length, 34);
+  const selection = JSON.parse(
+    readFileSync(new URL('./butterchurnPresets.json', import.meta.url), 'utf8')
+  );
+  assert.deepEqual(
+    milkdropPresets.map((p) => p.name),
+    selection.presets
+  );
+  assert(!milkdropPresets.some((p) => /confetti|cloud journey/i.test(p.name)));
+  assert.equal(new Set(milkdropPresets.map((p) => p.name)).size, 34);
   for (const preset of milkdropPresets) {
     assert(preset.name.includes(' - '));
     assert.match(preset.sourceSha256, /^[a-f0-9]{64}$/);

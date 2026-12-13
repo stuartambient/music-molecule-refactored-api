@@ -48,6 +48,7 @@ run('node_modules/electron-builder/cli.js', [
 ]);
 const output = path.join(root, 'dist-test/beatdrop'),
   payload = path.join(output, 'win-unpacked');
+require('./buildButterchurnNotices.cjs').verifyButterchurnNotices(path.join(payload, 'resources'));
 const names = asar.listPackage(path.join(payload, 'resources/app.asar'));
 if (names.some((name) => /\.(?:db|sqlite|sqlite3)(?:-|$)|(?:^|[/\\])\.env(?:$|\.)/.test(name)))
   throw new Error('Personal data found in package.');

@@ -1,0 +1,18 @@
+{
+  "name": "ecma-proposal-math-extensions",
+  "version": "0.0.2",
+  "license": "MIT",
+  "author": {
+    "name": "Rick Waldron"
+  },
+  "gitHead": "cbec05a7dd3d38466a9bbb2717a997b7012c6961",
+  "repository": {
+    "url": "git+https://github.com/tc39/proposal-math-extensions.git",
+    "type": "git"
+  },
+  "dist": {
+    "tarball": "https://registry.npmjs.org/ecma-proposal-math-extensions/-/ecma-proposal-math-extensions-0.0.2.tgz",
+    "integrity": "sha512-80BnDp2Fn7RxXlEr5HHZblniY4aQ97MOAicdWWpSo0vkQiISSE9wLR4SqxKsu4gCtXFBIPPzy8JMhay4NWRg/Q==",
+    "shasum": "a6a3d64819db70cee0d2e1976b6315d00e4714a0"
+  }
+}

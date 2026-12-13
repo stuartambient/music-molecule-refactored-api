@@ -4,6 +4,14 @@ Reviewed 13 December 2026, after application merge `5122ad6`.
 
 This report covers the visualizer additions: included Butterchurn, twelve selected presets, and the optional private BeatDrop 1.5 pack. It is an inventory and release-gap assessment, not public-distribution clearance or a full license audit of Music Molecule. Existing Electron, mpv and the rest of the application dependency tree need their own release review. No public package was uploaded and no permissions were requested from third parties.
 
+## Notice implementation follow-up
+
+The original inventory below records the twelve-preset snapshot. The current worktree selection has 34 presets. Butterchurn notice generation and package inclusion are now implemented; see [distributed notices, checks and remaining evidence qualification](BUTTERCHURN_NOTICES.md) and the [current preset selection](butterchurn-preset-selection.json). The math-helper package declares MIT but still lacks a standalone upstream copyright notice; the linked notice follow-up records the supporting issue reply and treats this as a documentation omission. This follow-up does not clear the BeatDrop collection or other application components.
+
+## Native dependency follow-up
+
+The [native dependency review](BEATDROP_NATIVE_DEPENDENCIES.md) now records actual FFmpeg version/license/configuration exports, a hash-verified candidate source/build kit, and Microsoft runtime/DirectX redistribution materials. Exact release-source provenance and parts of Microsoft deployment remain unresolved; the add-on remains private test material.
+
 ## Findings
 
 - **Included Butterchurn:** the engine and preset collection declare MIT licenses. The current test package contains Butterchurn's license in ASAR; the selected-preset copyright/license text survives renderer minification. Preserve these notices in the release and check the other embedded dependency notices. Individual preset attribution names are retained. The upstream collection's MIT declaration is evidence, not an independent investigation of every original preset author's rights.

@@ -3,3 +3,6 @@ evidence/*.txt -text -whitespace
 beatdrop-archive-files.csv -text -whitespace
 visualizer-inventory.json text eol=lf
 VISUALIZER_LICENSE_INVENTORY.md text eol=lf
+
+# Preserve downloaded source recipes, patches and legal evidence for recorded hashes.
+evidence/** -text -whitespace

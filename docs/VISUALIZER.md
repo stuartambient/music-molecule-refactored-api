@@ -16,11 +16,11 @@ Butterchurn uses the stable Butterchurn 2.6.7 WebGL engine. It supports mpv and 
 
 The existing analyser sends 1024 unsigned mono samples resampled to 44.1 kHz, with a bounded analyser window for higher output rates. Both visualizer channels receive this actual mono snapshot for now. Butterchurn performs its own spectral analysis. Built-in playback adds no microphone, audible output or second file decoder.
 
-Twelve credited presets are included from the MIT-licensed butterchurn-presets 2.4.7 collection. Their equations are precompiled into static functions in milkdropPresets.js; runtime evaluation and arbitrary imported presets are disabled by the unchanged script CSP. Built-in data-image textures are permitted. The source collection is not a runtime dependency. Original names, source hashes and the full license are retained in the module. Source: https://github.com/jberg/butterchurn-presets
+Thirty-four credited presets are included from the MIT-licensed butterchurn-presets 2.4.7 collection. Their equations are precompiled into static functions in milkdropPresets.js; runtime evaluation and arbitrary imported presets are disabled by the unchanged script CSP. Built-in data-image textures are permitted. The source collection is not a runtime dependency. Original names, source hashes and the full license are retained in the module. Source: https://github.com/jberg/butterchurn-presets
 
 Select a preset or use Next. Auto blends to the next preset after 45 seconds of playback; pausing freezes that clock. Reduced-motion mode disables automatic changes. Intensity adjusts only the visualizer's waveform gain, not playback volume. Controls last only for this window/session.
 
-Additional checks: `node --test scripts/testVisualizerWaveform.mjs` covers high-rate waveform resampling, byte payload validation and precompiled presets. `node scripts/testMilkdropRenderer.cjs` verifies all twelve presets under the production CSP, transitions, acknowledged pause/resume, preset controls, pause/resume and the mpv notice. `node --test scripts/testMilkdropPlayback.mjs` covers automatic preset timing and the absence of an extra audio output.
+Additional checks: `node --test scripts/testVisualizerWaveform.mjs` covers high-rate waveform resampling, byte payload validation and precompiled presets. `node scripts/testMilkdropRenderer.cjs` verifies all 34 presets under the production CSP, transitions, acknowledged pause/resume, preset controls, pause/resume and the mpv notice. `node --test scripts/testMilkdropPlayback.mjs` covers automatic preset timing and the absence of an extra audio output.
 
 ## mpv waveform feed
 
@@ -53,3 +53,17 @@ Both visualizers start each newly opened window with automatic preset cycling of
 Licensing inventory: [component evidence and release gaps](licensing/VISUALIZER_LICENSE_INVENTORY.md). The full private BeatDrop pack remains pending public redistribution review.
 
 The Butterchurn preset panel closes when clicking outside it or pressing Escape inside it. Clicking its controls keeps the panel open.
+
+## Preset selection and regeneration
+
+The current selection contains 34 presets: ten retained from the original selection and 24 additions. Cloud Journey and Confetti were removed. Auto still starts off. The added presets use generated engine textures rather than extra image files.
+
+The selected names are in `scripts/butterchurnPresets.json`. `docs/licensing/butterchurn-preset-selection.json` records the exact source paths and SHA256 values. Both reference the same MIT-declared butterchurn-presets 2.4.7 archive used previously. This records source evidence, not blanket permission for unrelated preset packs.
+
+Regenerate with `node scripts/buildButterchurnPresets.cjs "C:/path/to/butterchurn-presets-2.4.7.tgz"`. With no argument it reads the existing ignored diagnostics archive. The script verifies its pinned SHA256, reads selected archive entries without extracting files, syntax-checks equations without executing them, and writes static JavaScript with the full license notice. Normal application builds use the generated checked-in module; they do not download or execute imported presets. Renderer CSP stays unchanged.
+
+Run `node --test scripts/testVisualizerWaveform.mjs scripts/testMilkdropPlayback.mjs` and `node scripts/testMilkdropRenderer.cjs` after changing the selection. The renderer check verifies every preset after a full transition, shader linking, pause/resume, Auto off, panel dismissal and compact-window bounds. Generated test screenshots stay in the ignored diagnostics folder. The earlier licensing inventory remains a dated snapshot; use the current selection manifest for the expanded preset list.
+
+## Distributed notices
+
+The Butterchurn license texts, selected preset credits and relevant dependency notices are generated before packaging and shipped in `resources/licenses/butterchurn`. See [notice implementation and evidence](licensing/BUTTERCHURN_NOTICES.md). The math-helper package declares MIT but lacks a standalone upstream copyright notice; that qualification is retained in the shipped attribution.

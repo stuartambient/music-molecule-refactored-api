@@ -1,0 +1,328 @@
+{
+  "reviewed": "2026-12-13",
+  "status": "incomplete-exact-release-source-and-Microsoft-deployment-unresolved",
+  "sourceCandidateOnly": true,
+  "sources": {
+    "ffmpegBase": "https://github.com/FFmpeg/FFmpeg/archive/n9.0.2.tar.gz",
+    "ffmpegBaseSha512": "21bf3fbcdfd2f41ea6edeab40433fecfe362b09ecaa177a652471b54f9357011b4f74dab18245ab1c26f1a473b94205490baecb42289afd2effd603cd0b22b59",
+    "vcpkgSource": "https://github.com/microsoft/vcpkg/archive/07f4812200df3d3c931c0c8a6081d3b21fe2bf9f.tar.gz",
+    "beatdropSource": "https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer/tree/fb3a2bbf9d48d3b9d6deb422a256b79db96b87f5",
+    "beatdropRelease": "https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer/releases/tag/v1.5",
+    "ffmpegLegal": "https://ffmpeg.org/legal.html",
+    "microsoftRuntime": "https://aka.ms/vc14/vc_redist.x64.exe",
+    "runtimeEula": "https://visualstudio.microsoft.com/license-terms/vs2026-ga-visualcpp-v14-redist-runtime/",
+    "runtimeEulaDocx": "https://visualstudio.microsoft.com/wp-content/uploads/2026/07/Visual-C-V14-License-Redistributable_and_Runtime_ENU-2-1.docx",
+    "communityEulaDocx": "https://visualstudio.microsoft.com/wp-content/uploads/2026/07/Visual_Studio_2026-License-Community_ENU-2-1.docx",
+    "buildToolsEulaDocx": "https://visualstudio.microsoft.com/wp-content/uploads/2026/07/Visual_Studio_2026-License-Diagnostic_and_Build_Tools_ENU-2-1.docx",
+    "runtimeRedistribution": "https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files?view=msvc-170",
+    "vsRedist": "https://learn.microsoft.com/en-us/visualstudio/releases/2026/redistribution",
+    "directxGuidance": "https://learn.microsoft.com/en-us/windows/win32/dxtecharts/directx-setup-for-game-developers",
+    "directxNuget3": "https://api.nuget.org/v3-flatcontainer/microsoft.dxsdk.d3dx/9.29.952.3/microsoft.dxsdk.d3dx.9.29.952.3.nupkg",
+    "directxNuget8": "https://api.nuget.org/v3-flatcontainer/microsoft.dxsdk.d3dx/9.29.952.8/microsoft.dxsdk.d3dx.9.29.952.8.nupkg",
+    "projectmEvalLicense": "https://raw.githubusercontent.com/projectM-visualizer/projectm-eval/v1.0.7/LICENSE.md"
+  },
+  "evidence": [
+    {
+      "path": "docs/licensing/evidence/BeatDrop-1.5-directx-binary-info.json",
+      "bytes": 676,
+      "sha256": "7706148906d23129d23237a84004f92df1a2ee24c6eb0414dff98e02b1fa0c96"
+    },
+    {
+      "path": "docs/licensing/evidence/BeatDrop-1.5-ffmpeg-binary-info.json",
+      "bytes": 10612,
+      "sha256": "bf29cbaa7db9b587b0bc57036fca2c2debdc08ebb9b32724d73e09957a430d4f"
+    },
+    {
+      "path": "docs/licensing/evidence/BeatDrop-1.5-release-provenance.json",
+      "bytes": 1193,
+      "sha256": "44e5fe5a87c17886a08606af9e8129907fb5907b3cf4e5ccc9f87716212ed2b7"
+    },
+    {
+      "path": "docs/licensing/evidence/BeatDrop-1.5-vc-runtime-info.json",
+      "bytes": 4110,
+      "sha256": "08efee6262011211397779525e0aff3f209eb2601e9952f7ebf752bc16ffdaac"
+    },
+    {
+      "path": "docs/licensing/evidence/BeatDrop-v1.5-APPLICABLE-LICENSES.md",
+      "bytes": 440,
+      "sha256": "3da014b5355ab0228f3f9e4475201a3a754cad7ccaac81961f9604a956ad12c5"
+    },
+    {
+      "path": "docs/licensing/evidence/BeatDrop-v1.5-build-alt.yml",
+      "bytes": 6369,
+      "sha256": "935559fd7bd4998c9f60600f5450e4304bfa31222abdf760dd2341785814eb3e"
+    },
+    {
+      "path": "docs/licensing/evidence/BeatDrop-v1.5-build.yml",
+      "bytes": 6697,
+      "sha256": "faf7cfeba32a0f3f535fb6223b3ed0ac84e408abdf112fe6b35190e841c8cbca"
+    },
+    {
+      "path": "docs/licensing/evidence/BeatDrop-v1.5-CMakeLists.txt",
+      "bytes": 27,
+      "sha256": "b5650bc90edd169762a38af07791ac735b37c705735ca335930c3e0431d14fd9"
+    },
+    {
+      "path": "docs/licensing/evidence/BeatDrop-v1.5-plugin.vcxproj",
+      "bytes": 27348,
+      "sha256": "41600853e8b15c0761535569045cababbf8adb15d03d7781814395c6ef2f5c22"
+    },
+    {
+      "path": "docs/licensing/evidence/BeatDrop-v1.5-vcpkg-configuration.json",
+      "bytes": 348,
+      "sha256": "c1a9568b0d16c946c6b7eb83908a7254d44baf3963308b126109c6f66e8471ec"
+    },
+    {
+      "path": "docs/licensing/evidence/BeatDrop-v1.5-vcpkg.json",
+      "bytes": 62,
+      "sha256": "d9e4331b5948235af05b18228038d66839409cd5e0243deba431c889eb80c54c"
+    },
+    {
+      "path": "docs/licensing/evidence/FFmpeg-9.0.2-COPYING.LGPLv2.1",
+      "bytes": 26517,
+      "sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30"
+    },
+    {
+      "path": "docs/licensing/evidence/FFmpeg-9.0.2-LICENSE.md",
+      "bytes": 4346,
+      "sha256": "2e1d16c72fd74e12063776371da757322f8b77589386532f4fd8634bde7de1af"
+    },
+    {
+      "path": "docs/licensing/evidence/Microsoft-BuildTools-2026-license.docx",
+      "bytes": 44201,
+      "sha256": "ff03a242ec131e8353643612cdf58ae3d6cc9b51d7dce929351d140ba24a8b83"
+    },
+    {
+      "path": "docs/licensing/evidence/Microsoft-BuildTools-2026-license.txt",
+      "bytes": 18381,
+      "sha256": "ec67643422c7f472298558f3a8660ec6c6e55dd3080040acf4c9bd250b5d4e93"
+    },
+    {
+      "path": "docs/licensing/evidence/Microsoft-Community-2026-license.docx",
+      "bytes": 69066,
+      "sha256": "02ac07637f4a513a807cd3721c7620433fc483bc049d25784b0c10c54b05e1fb"
+    },
+    {
+      "path": "docs/licensing/evidence/Microsoft-Community-2026-license.txt",
+      "bytes": 27312,
+      "sha256": "ef616cae10d627cdc97238749de23ba1fcae68c329879c7b63ec65bfadc89c0b"
+    },
+    {
+      "path": "docs/licensing/evidence/Microsoft-DirectX-deployment-guidance.html",
+      "bytes": 60380,
+      "sha256": "880c9aea4a98b7789142cd9d7c5d81e90d65a7dd69af17bed2e0ee9113e20c47"
+    },
+    {
+      "path": "docs/licensing/evidence/Microsoft-DXSDK-D3DX-9.29.952.3-license.html",
+      "bytes": 25411,
+      "sha256": "fb184542d38ca1fc2a7d137a83f27bad3fae7bcc6d0f6f43cfdb6b2d3c81f686"
+    },
+    {
+      "path": "docs/licensing/evidence/Microsoft-DXSDK-D3DX-9.29.952.3-LICENSE.txt",
+      "bytes": 11846,
+      "sha256": "d287af0e16fbcee5c96fba66a3030e2cb09e3a782b80553a27fc0e19c76f02fb"
+    },
+    {
+      "path": "docs/licensing/evidence/Microsoft-DXSDK-D3DX-9.29.952.3-NOTICE.md",
+      "bytes": 6175,
+      "sha256": "4345a681ab4edb11118c2c60394b3cb1aba92d8921020cc1771f50143904d768"
+    },
+    {
+      "path": "docs/licensing/evidence/Microsoft-DXSDK-D3DX-9.29.952.3-README.md",
+      "bytes": 5717,
+      "sha256": "6ee2b105c5d999d3fbf89fe0469c05d19f9c1a6d00067df6ba4e55e1a6eefdd8"
+    },
+    {
+      "path": "docs/licensing/evidence/Microsoft-DXSDK-D3DX-9.29.952.8-LICENSE.txt",
+      "bytes": 11846,
+      "sha256": "d287af0e16fbcee5c96fba66a3030e2cb09e3a782b80553a27fc0e19c76f02fb"
+    },
+    {
+      "path": "docs/licensing/evidence/Microsoft-DXSDK-D3DX-9.29.952.8-NOTICE.md",
+      "bytes": 6175,
+      "sha256": "4345a681ab4edb11118c2c60394b3cb1aba92d8921020cc1771f50143904d768"
+    },
+    {
+      "path": "docs/licensing/evidence/Microsoft-DXSDK-D3DX-9.29.952.8-README.md",
+      "bytes": 6469,
+      "sha256": "75ca088678de1da6b1852c866c1c1b957e10635d6b4990312e12963b23156959"
+    },
+    {
+      "path": "docs/licensing/evidence/Microsoft-VC-redistribution-guidance.html",
+      "bytes": 60519,
+      "sha256": "f2b7c50444f66c6aaa5f70edf348f8f9b7f2e88a6d0dd99d26c191df18735a64"
+    },
+    {
+      "path": "docs/licensing/evidence/Microsoft-VCRedist-2026-license.docx",
+      "bytes": 39553,
+      "sha256": "08651651a7602fc7c0e2763de0fde1ff9f868df2780597cd1775ee9d6441c783"
+    },
+    {
+      "path": "docs/licensing/evidence/Microsoft-VCRedist-2026-license.txt",
+      "bytes": 11945,
+      "sha256": "c15f0776c632b97bc3b01dbc3090ae347bb406235ae7132601bbaba91624e4fc"
+    },
+    {
+      "path": "docs/licensing/evidence/Microsoft-VS2026-REDIST.html",
+      "bytes": 48841,
+      "sha256": "850e4c3553ad980b99604f3aed4e9f0b57bb365aaba9e8bd12ed14312e53f2a2"
+    },
+    {
+      "path": "docs/licensing/evidence/projectm-eval-1.0.7-LICENSE.md",
+      "bytes": 1117,
+      "sha256": "91323e798f8d0bb659068676dc7bce2c894b5e8cea477764f705caf4bb97e019"
+    },
+    {
+      "path": "docs/licensing/evidence/vcpkg-07f4812-ffmpeg/0003-fix-windowsinclude.patch",
+      "bytes": 306,
+      "sha256": "9030b03bcc83d9005401b05754d6dae07255b20eda327ae3fe410df94cd1fead"
+    },
+    {
+      "path": "docs/licensing/evidence/vcpkg-07f4812-ffmpeg/0004-dependencies.patch",
+      "bytes": 5168,
+      "sha256": "ae9b5c757ac7a3b35ca48184836d1362d1ff507ce26e197c22326c39e4cd8f3c"
+    },
+    {
+      "path": "docs/licensing/evidence/vcpkg-07f4812-ffmpeg/0005-fix-nasm.patch",
+      "bytes": 3409,
+      "sha256": "9f657cc2d2e62513bdfda015453b9ef078e7291a7d68974161368368e875c8be"
+    },
+    {
+      "path": "docs/licensing/evidence/vcpkg-07f4812-ffmpeg/0007-fix-lib-naming.patch",
+      "bytes": 488,
+      "sha256": "1392414bdbbdced1ccb59286c6b0420470bb3f37bbce3d6ee1a2a5f7fb7a5c68"
+    },
+    {
+      "path": "docs/licensing/evidence/vcpkg-07f4812-ffmpeg/0013-define-WINVER.patch",
+      "bytes": 415,
+      "sha256": "dba22ed5a6544fdcd4e85a3ca6b470857ba6343b63d34776fdea1823d689a35a"
+    },
+    {
+      "path": "docs/licensing/evidence/vcpkg-07f4812-ffmpeg/0024-fix-osx-host-c11.patch",
+      "bytes": 564,
+      "sha256": "1cdb52872429c852cc4358d2122cc847c7e251c149af382c61535f1de42221f2"
+    },
+    {
+      "path": "docs/licensing/evidence/vcpkg-07f4812-ffmpeg/0040-ffmpeg-add-av_stream_get_first_dts-for-chromium.patch",
+      "bytes": 1101,
+      "sha256": "3e00a2918ded31d579c1fe9619f7c81ba7d4541a27417c71d41aac054300f7d2"
+    },
+    {
+      "path": "docs/licensing/evidence/vcpkg-07f4812-ffmpeg/0045-use-prebuilt-bin2c.patch",
+      "bytes": 828,
+      "sha256": "5510a5d6cc0e6cac881157b8432dcd14672e6618c8b9e8719414e1d3c1804e21"
+    },
+    {
+      "path": "docs/licensing/evidence/vcpkg-07f4812-ffmpeg/0046-fix-msvc-detection.patch",
+      "bytes": 1379,
+      "sha256": "868ea2d15d4bdc189847d452a45e1e1caddf79e183dd4926f73530f104803a40"
+    },
+    {
+      "path": "docs/licensing/evidence/vcpkg-07f4812-ffmpeg/0047-fix-msvc-utf8.patch",
+      "bytes": 411,
+      "sha256": "76e199ae27fc8f8be518ffa45d07c152abc3a0e05e42130ae5d6b54a26bc5683"
+    },
+    {
+      "path": "docs/licensing/evidence/vcpkg-07f4812-ffmpeg/0049-fix-twolame-pkgconfig.patch",
+      "bytes": 1284,
+      "sha256": "8dcc2c5d3c4109a70892e9072d57fc3d0fe2df1359971ee02527879c00681713"
+    },
+    {
+      "path": "docs/licensing/evidence/vcpkg-07f4812-ffmpeg/0050-fix-test-ld-absolute-lib-paths.patch",
+      "bytes": 471,
+      "sha256": "24a8511c2a450d8c86bfa581eb5dd4d573facf404955b0bbf4feecfe0653c30d"
+    },
+    {
+      "path": "docs/licensing/evidence/vcpkg-07f4812-ffmpeg/0051-fix-msvc-undef-flags.patch",
+      "bytes": 508,
+      "sha256": "4acefb1d0aea70e3e241a659861f7495de413fc1693d0d9ea4387d78452b5187"
+    },
+    {
+      "path": "docs/licensing/evidence/vcpkg-07f4812-ffmpeg/0052-fix-disable-unstable-swscale-link.patch",
+      "bytes": 1139,
+      "sha256": "994fda8511b76943b9843764d52926ee8544c58fb337940ac8e617b50cdff879"
+    },
+    {
+      "path": "docs/licensing/evidence/vcpkg-07f4812-ffmpeg/build.sh.in",
+      "bytes": 3545,
+      "sha256": "ccf1187b341db53460a98a44da29bdf604a99e2c8ed08bec9173c433dd6334d6"
+    },
+    {
+      "path": "docs/licensing/evidence/vcpkg-07f4812-ffmpeg/FindFFMPEG.cmake.in",
+      "bytes": 6054,
+      "sha256": "1f2dcf314da0e83b0dc1295e1c4527ae6b53d396b5fe48b908e5b6e7c05dd2be"
+    },
+    {
+      "path": "docs/licensing/evidence/vcpkg-07f4812-ffmpeg/portfile.cmake",
+      "bytes": 40921,
+      "sha256": "0cf384c01e89e27cc27616c98e9ce6eefe6fefdbd8f02d701aaaaf1658fe3bd7"
+    },
+    {
+      "path": "docs/licensing/evidence/vcpkg-07f4812-ffmpeg/usage",
+      "bytes": 630,
+      "sha256": "68e4e0989c3e944fc4b53ce6618b4cdd18efb5d8ee791703e9c30a6c54285707"
+    },
+    {
+      "path": "docs/licensing/evidence/vcpkg-07f4812-ffmpeg/vcpkg-cmake-wrapper.cmake",
+      "bytes": 12126,
+      "sha256": "0a028878529c0219a0489f08e2cd4f03a3bfcea38d3700a070109839c8d62e5c"
+    },
+    {
+      "path": "docs/licensing/evidence/vcpkg-07f4812-ffmpeg/VCPKG-LICENSE.txt",
+      "bytes": 1073,
+      "sha256": "1ee376fc340e0aa6ad6a3581c94126e741468705096ac92263048a21daa86460"
+    },
+    {
+      "path": "docs/licensing/evidence/vcpkg-07f4812-ffmpeg/vcpkg.json",
+      "bytes": 17414,
+      "sha256": "e76d23cb69a6fd69d702a566a4f54c2a9bc449307b55bba85a1d635d809e2b6b"
+    },
+    {
+      "path": "docs/licensing/evidence/vcpkg-07f4812-ffmpeg-portfile.cmake",
+      "bytes": 40921,
+      "sha256": "0cf384c01e89e27cc27616c98e9ce6eefe6fefdbd8f02d701aaaaf1658fe3bd7"
+    },
+    {
+      "path": "docs/licensing/evidence/vcpkg-07f4812-ffmpeg-vcpkg.json",
+      "bytes": 17414,
+      "sha256": "e76d23cb69a6fd69d702a566a4f54c2a9bc449307b55bba85a1d635d809e2b6b"
+    },
+    {
+      "path": "docs/licensing/evidence/vcpkg-07f4812-projectm-eval-portfile.cmake",
+      "bytes": 1002,
+      "sha256": "e16786d13e29c75c2b8dc57198f221c09810e42e30a0dbecd7944bca2792cfdd"
+    },
+    {
+      "path": "docs/licensing/evidence/vcpkg-07f4812-projectm-eval-vcpkg.json",
+      "bytes": 488,
+      "sha256": "16c2001aff579252fb6ea602d4b092e579804758237cf7994244b53b49d99b80"
+    }
+  ],
+  "localArchives": [
+    {
+      "path": "dist-test/licensing/beatdrop-native/ffmpeg-n9.0.2.tar.gz",
+      "bytes": 17319950,
+      "sha256": "6e374ed621e48faa40639307dff48ba6fe574a509977956d2cce9669b7cc27e9"
+    },
+    {
+      "path": "dist-test/licensing/beatdrop-native/ffmpeg-source-review-candidate.zip",
+      "bytes": 22649786,
+      "sha256": "f0dcb6787b92beec6847575db8bbbc9f782bdf1dcbdd30aef14f915d42ae9d30"
+    },
+    {
+      "path": "dist-test/licensing/beatdrop-native/microsoft.dxsdk.d3dx.9.29.952.3.nupkg",
+      "bytes": 9837382,
+      "sha256": "3ce28085a061f33eb68fd152247680a708f529de2b6c3d6653f57340b8b9568c"
+    },
+    {
+      "path": "dist-test/licensing/beatdrop-native/microsoft.dxsdk.d3dx.9.29.952.8.nupkg",
+      "bytes": 9833468,
+      "sha256": "ead0906ae8a26c18a7525da7490127a2110f7c58f18293738283e30e97c6ea4b"
+    },
+    {
+      "path": "dist-test/licensing/beatdrop-native/vcpkg-07f4812200df3d3c931c0c8a6081d3b21fe2bf9f.tar.gz",
+      "bytes": 5396868,
+      "sha256": "9fba5c0e0ee3d9439aa4b6b091b6fc4da8e855e66320574cfcc0a42f7bcfecd7"
+    }
+  ]
+}

@@ -36,6 +36,7 @@ if (!packOnly) {
     { ...process.env, MUSIC_MOLECULE_MSIX_TEST_VERSION: version.split('.').slice(0,3).join('.') });
 }
 const payload = path.join(output, 'win-unpacked');
+require('./buildButterchurnNotices.cjs').verifyButterchurnNotices(path.join(payload, 'resources'));
 const archive = path.join(payload, 'resources/app.asar');
 const names = asar.listPackage(archive);
 if (names.some((name) => /\.(?:db|sqlite|sqlite3)(?:-|$)|(?:^|[/\\])\.env(?:$|\.)/.test(name))) throw new Error('Personal data was included in the package.');

@@ -12,6 +12,7 @@ const executable = path.join(output, 'win-unpacked', 'music-molecule-test.exe');
 const resources = path.join(output, 'win-unpacked', 'resources');
 const asar = require('@electron/asar');
 const archive = path.join(resources, 'app.asar');
+require('./buildButterchurnNotices.cjs').verifyButterchurnNotices(resources);
 const files = asar.listPackage(archive);
 assert.ok(files.some((file) => file.replaceAll('\\', '/').endsWith('/out-test/main/index.js')));
 assert.ok(
