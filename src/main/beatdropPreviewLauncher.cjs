@@ -220,7 +220,7 @@ function visualizerMenu({
   return {
     label: 'Visualizer',
     submenu: [
-      { label: 'MilkDrop…', click: open(visualizer) },
+      { label: 'Butterchurn…', click: open(visualizer) },
       { label: 'BeatDrop…', enabled: beatdropEnabled, click: open(beatdrop) },
       { type: 'separator' },
       {

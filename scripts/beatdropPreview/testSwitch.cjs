@@ -154,7 +154,7 @@ if (!process.versions.electron) {
       );
       assert.deepEqual(view.getBounds(), bounds);
       milkdrop.action('fullscreen');
-      await until(() => view.isFullScreen(), 'MilkDrop fullscreen did not engage');
+      await until(() => view.isFullScreen(), 'Butterchurn fullscreen did not engage');
       await pause(200);
       await controller.open('beatdrop');
       assert.equal((await beatdrop.presentation()).fullscreen, true);
@@ -169,7 +169,7 @@ if (!process.versions.electron) {
       await pause(200);
       assert.deepEqual(view.getBounds(), bounds);
       view.maximize();
-      await until(() => view.isMaximized(), 'MilkDrop maximize did not engage');
+      await until(() => view.isMaximized(), 'Butterchurn maximize did not engage');
       await controller.open('beatdrop');
       assert.equal((await beatdrop.presentation()).maximized, true);
       await controller.open('milkdrop');
@@ -202,7 +202,7 @@ if (!process.versions.electron) {
       controller = null;
       assert.equal(BrowserWindow.getAllWindows().length, 0);
       console.log(
-        'PASS native MilkDrop/BeatDrop switching, exclusive helpers, last-frame handoff, normal bounds, fullscreen and maximized restore'
+        'PASS native Butterchurn/BeatDrop switching, exclusive helpers, last-frame handoff, normal bounds, fullscreen and maximized restore'
       );
       server.close();
       app.exit(0);

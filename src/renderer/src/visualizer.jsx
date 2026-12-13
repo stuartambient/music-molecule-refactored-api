@@ -15,6 +15,7 @@ export default function Visualizer() {
   const [autoPresets, setAutoPresets] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const milkdropControls = useRef(null),
+    presetPanel = useRef(null),
     canvas = useRef(null);
   const live = useRef({ frame, intensity, autoPresets });
   live.current = { frame, intensity, autoPresets };
@@ -32,11 +33,17 @@ export default function Visualizer() {
     const escape = (event) => {
       if (event.key === 'Escape') window.visualizerApi.visualizerAction('exit-fullscreen');
     };
+    const dismissPresets = (event) => {
+      const panel = presetPanel.current;
+      if (panel?.open && !panel.contains(event.target)) panel.open = false;
+    };
+    document.addEventListener('pointerdown', dismissPresets);
     window.addEventListener('keydown', escape);
     return () => {
       mounted = false;
       off();
       window.removeEventListener('keydown', escape);
+      document.removeEventListener('pointerdown', dismissPresets);
     };
   }, []);
   useEffect(() => {
@@ -60,7 +67,7 @@ export default function Visualizer() {
       cancelAnimationFrame(raf);
       announce();
       setRenderError(
-        'MilkDrop graphics are unavailable. Try reopening the visualizer or check hardware acceleration in Settings.'
+        'Butterchurn graphics are unavailable. Try reopening the visualizer or check hardware acceleration in Settings.'
       );
     };
     function paint(now) {
@@ -115,7 +122,7 @@ export default function Visualizer() {
       <SearchLoading
         loading={!renderError && readyStyle !== style}
         requestKey={style}
-        label="Loading MilkDrop…"
+        label="Loading Butterchurn…"
       />
       <header>
         <span className="visualizer-brand">
@@ -165,7 +172,7 @@ export default function Visualizer() {
         </div>
       )}
       <footer>
-        <span className="visualizer-style">MilkDrop · Butterchurn</span>
+        <span className="visualizer-style">Butterchurn</span>
         <label>
           Intensity
           <input
@@ -180,6 +187,7 @@ export default function Visualizer() {
         </label>
         {style === 'milkdrop' && (
           <details
+            ref={presetPanel}
             className="visualizer-presets"
             onKeyDown={(event) => {
               if (event.key === 'Escape') {
@@ -194,7 +202,7 @@ export default function Visualizer() {
               <label>
                 Preset
                 <select
-                  aria-label="MilkDrop preset"
+                  aria-label="Butterchurn preset"
                   value={presetIndex}
                   onChange={(event) =>
                     milkdropControls.current?.preset(

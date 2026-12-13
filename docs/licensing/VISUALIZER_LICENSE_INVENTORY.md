@@ -2,11 +2,11 @@
 
 Reviewed 13 December 2026, after application merge `5122ad6`.
 
-This report covers the visualizer additions: included Butterchurn/MilkDrop, twelve selected presets, and the optional private BeatDrop 1.5 pack. It is an inventory and release-gap assessment, not public-distribution clearance or a full license audit of Music Molecule. Existing Electron, mpv and the rest of the application dependency tree need their own release review. No public package was uploaded and no permissions were requested from third parties.
+This report covers the visualizer additions: included Butterchurn, twelve selected presets, and the optional private BeatDrop 1.5 pack. It is an inventory and release-gap assessment, not public-distribution clearance or a full license audit of Music Molecule. Existing Electron, mpv and the rest of the application dependency tree need their own release review. No public package was uploaded and no permissions were requested from third parties.
 
 ## Findings
 
-- **Included MilkDrop:** the engine and preset collection declare MIT licenses. The current test package contains Butterchurn's license in ASAR; the selected-preset copyright/license text survives renderer minification. Preserve these notices in the release and check the other embedded dependency notices. Individual preset attribution names are retained. The upstream collection's MIT declaration is evidence, not an independent investigation of every original preset author's rights.
+- **Included Butterchurn:** the engine and preset collection declare MIT licenses. The current test package contains Butterchurn's license in ASAR; the selected-preset copyright/license text survives renderer minification. Preserve these notices in the release and check the other embedded dependency notices. Individual preset attribution names are retained. The upstream collection's MIT declaration is evidence, not an independent investigation of every original preset author's rights.
 - **Optional BeatDrop:** its BSD engine and our Spout-based helper have identifiable permissive license notices, already present in the archive. The complete preset/texture collection is not cleared. Its general preset notice explicitly identifies noncommercial ShaderToy conversions. Supplying it as an optional download does not remove redistribution obligations.
 - **Native dependencies:** FFmpeg, DirectX and Microsoft C++ runtime files are present. The archive does not contain sufficient license/source/redistribution evidence to close their review. This is a packaging/documentation gap, not evidence that these libraries cannot be distributed.
 
@@ -25,7 +25,7 @@ The archive was inspected directly with ZIP metadata and selected file reads; in
 | Component | Exact item/version | Evidence and present status | Work before public distribution |
 | --- | --- | --- | --- |
 | Butterchurn engine | npm 2.6.7 | MIT; installed LICENSE and package metadata checked. License also present at `node_modules/butterchurn/LICENSE` in test ASAR. | Preserve full notice and attribution in release materials; recheck final release artifact. |
-| Selected MilkDrop presets | 12 from butterchurn-presets 2.4.7, precompiled in `milkdropPresets.js` | Upstream collection declares MIT; full notice, original names and source hashes retained in source. Full copyright text found in built renderer. | Retain notice and names. Resolve any conflicting per-preset rights evidence if discovered. This is not the native BeatDrop preset collection. |
+| Selected Butterchurn presets | 12 from butterchurn-presets 2.4.7, precompiled in `milkdropPresets.js` | Upstream collection declares MIT; full notice, original names and source hashes retained in source. Full copyright text found in built renderer. | Retain notice and names. Resolve any conflicting per-preset rights evidence if discovered. This is not the native BeatDrop preset collection. |
 | Butterchurn dependency | @babel/runtime 7.28.3 | MIT package metadata and LICENSE retained as evidence. | Ensure applicable bundled runtime/helper notices reach release materials. |
 | Butterchurn dependency | ecma-proposal-math-extensions 0.0.2 | Package declares MIT and identifies Rick Waldron; installed package has no standalone LICENSE file. | Obtain matching upstream copyright/license evidence and check which code is embedded in Butterchurn's published bundle. |
 | BeatDrop engine | BeatDrop_x64.exe, v1.5 release payload, 1,243,648 bytes | `engine/LICENSE.txt` declares BSD-3-Clause for BeatDrop and MilkDrop2; code exceptions apply. | Preserve both copyrights, conditions and disclaimers; retain exact release provenance. Check any exceptions, including loopback-capture permission, rather than assuming BSD covers all third-party content. |
@@ -46,7 +46,7 @@ We have not contacted authors or requested permission. BeatDrop's maintainer can
 
 ## Recommended release sequence
 
-1. Finish the included MilkDrop notice/dependency checks; it is the smaller review.
+1. Finish the included Butterchurn notice/dependency checks; it is the smaller review.
 2. Ask BeatDrop's maintainer for a release-specific preset/texture license inventory and exact FFmpeg/DirectX provenance. Prepare a draft inquiry for your review before sending anything.
 3. Choose between a curated cleared add-on, obtaining permission for additional content, or leaving the full pack as a private local test. Do not describe all 11,723 presets as BSD or MIT.
 4. Resolve the native dependency materials and assemble release Third-Party Notices with source/provenance links.

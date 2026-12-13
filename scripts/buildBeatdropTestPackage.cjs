@@ -63,6 +63,6 @@ fs.writeFileSync(
 );
 fs.writeFileSync(
   path.join(output, 'READ ME.txt'),
-  'Music Molecule BeatDrop Test — private local test\r\n\r\nRun Start BeatDrop Test.cmd. Data: %LOCALAPPDATA%/Music Molecule BeatDrop Test\r\nInstall the separate .mmvisualizer archive using hamburger > Visualizer > Install BeatDrop pack. MilkDrop is included without it. Keep win-unpacked together.\r\nNo install, publication, production update or production catalog copy was performed.\r\nSee resources/beatdrop/PRIVATE TEST ONLY.txt before any redistribution.\r\n'
+  'Music Molecule BeatDrop Test — private local test\r\n\r\nRun Start BeatDrop Test.cmd. Data: %LOCALAPPDATA%/Music Molecule BeatDrop Test\r\nInstall the separate .mmvisualizer archive using hamburger > Visualizer > Install BeatDrop pack. Butterchurn is included without it. Keep win-unpacked together.\r\nNo install, publication, production update or production catalog copy was performed.\r\nSee resources/beatdrop/PRIVATE TEST ONLY.txt before any redistribution.\r\n'
 );
 console.log('Private test package ready: ' + output);

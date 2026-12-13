@@ -96,7 +96,7 @@ These cover clean close, lost parent input, unexpected engine exit, a deliberate
 
 ## Opening from MM
 
-**Hamburger → Visualizer → MilkDrop…** opens the included Butterchurn visualizer. **Install BeatDrop pack…** selects a `.mmvisualizer` archive, verifies it, shows installation progress and enables **BeatDrop…** after success. Use BeatDrop to open or refocus the native visualizer. Closing it leaves MM playback running; quitting MM waits for owned helpers to close.
+**Hamburger → Visualizer → Butterchurn…** opens the included Butterchurn visualizer. **Install BeatDrop pack…** selects a `.mmvisualizer` archive, verifies it, shows installation progress and enables **BeatDrop…** after success. Use BeatDrop to open or refocus the native visualizer. Closing it leaves MM playback running; quitting MM waits for owned helpers to close.
 
 The base app carries only the small preview UI. Engine, receiver, x64 DLLs, presets and textures are optional add-on content. Dev checkouts use a per-checkout `development-visualizers` directory under Electron userData. Packaged builds use `<MM data>/visualizers/beatdrop`, preserving isolated test/MSIX profiles. No administrator installation is needed.
 
@@ -126,7 +126,7 @@ The packaged check opens the actual menu, validates the isolated catalog, starts
 ## Optional add-on test flow
 
 1. Build with `npm run build:beatdrop:test`. The build records the known archive digest before compiling the base app. `npm run build:beatdrop:addon` can build just the archive from prepared assets; rebuild the app afterward if its recognized checksum changes.
-2. Launch `dist-test/beatdrop/Start BeatDrop Test.cmd`. MilkDrop is available immediately. Neither Flow/Nebula nor the native BeatDrop asset collection is present in the base app.
+2. Launch `dist-test/beatdrop/Start BeatDrop Test.cmd`. Butterchurn is available immediately. Neither Flow/Nebula nor the native BeatDrop asset collection is present in the base app.
 3. Choose **Visualizer → Install BeatDrop pack…** and select `dist-test/beatdrop-addons/BeatDrop-1.5-private.mmvisualizer`. Do not unpack it manually. Confirm, wait for verification/extraction, then open **BeatDrop…**.
 4. Public distribution of this full private collection remains pending preset/texture and third-party license review. No add-on download website or public update feed is configured.
 

@@ -37,7 +37,7 @@ function fixture(extra = {}) {
   });
   return { launcher, children };
 }
-test('menu includes MilkDrop and routes BeatDrop separately; uninstalled BeatDrop stays disabled', async () => {
+test('menu includes Butterchurn and routes BeatDrop separately; uninstalled BeatDrop stays disabled', async () => {
   let styles = 0,
     beats = 0;
   const menu = visualizerMenu({
@@ -46,6 +46,7 @@ test('menu includes MilkDrop and routes BeatDrop separately; uninstalled BeatDro
     beatdropEnabled: true,
     showError: assert.fail
   });
+  assert.equal(menu.submenu[0].label, 'Butterchurn…');
   menu.submenu[0].click();
   menu.submenu[1].click();
   await Promise.resolve();

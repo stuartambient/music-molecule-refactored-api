@@ -199,14 +199,14 @@ async function checkExit(instance) {
     );
     const before = hash(path.join(bundle, 'beatdrop.ini'));
     await inspector.evaluate(
-      "globalThis.__mmMenu.items.find(i=>i.label==='Visualizer').submenu.items.find(i=>i.label.startsWith('MilkDrop')).click();true"
+      "globalThis.__mmMenu.items.find(i=>i.label==='Visualizer').submenu.items.find(i=>i.label.startsWith('Butterchurn')).click();true"
     );
     await until(
       () =>
         inspector.evaluate(
           "globalThis.__mmElectron.BrowserWindow.getAllWindows().some(w=>w.webContents.getURL().includes('/visualizer.html') && w.isVisible())"
         ),
-      'MilkDrop did not open from packaged menu'
+      'Butterchurn did not open from packaged menu'
     );
     await inspector.evaluate(
       "globalThis.__mmMenu.items.find(i=>i.label==='Visualizer').submenu.items.find(i=>i.label.startsWith('BeatDrop')).click();true"
@@ -225,10 +225,10 @@ async function checkExit(instance) {
         inspector.evaluate(
           "!globalThis.__mmElectron.BrowserWindow.getAllWindows().some(w=>w.webContents.getURL().includes('/visualizer.html'))"
         ),
-      'MilkDrop remained open behind BeatDrop'
+      'Butterchurn remained open behind BeatDrop'
     );
     await inspector.evaluate(
-      "globalThis.__mmMenu.items.find(i=>i.label==='Visualizer').submenu.items.find(i=>i.label.startsWith('MilkDrop')).click();true"
+      "globalThis.__mmMenu.items.find(i=>i.label==='Visualizer').submenu.items.find(i=>i.label.startsWith('Butterchurn')).click();true"
     );
     await until(
       async () =>
@@ -236,7 +236,7 @@ async function checkExit(instance) {
         (await inspector.evaluate(
           "globalThis.__mmElectron.BrowserWindow.getAllWindows().some(w=>w.webContents.getURL().includes('/visualizer.html') && w.isVisible())"
         )),
-      'BeatDrop helpers remained when switching to MilkDrop'
+      'BeatDrop helpers remained when switching to Butterchurn'
     );
     await inspector.evaluate(
       "globalThis.__mmMenu.items.find(i=>i.label==='Visualizer').submenu.items.find(i=>i.label.startsWith('BeatDrop')).click();true"

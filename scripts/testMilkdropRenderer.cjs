@@ -61,7 +61,7 @@ if (!process.versions.electron) {
         path.join(fixture, 'fixture.js'),
         `
     window.policyFailures=[];window.addEventListener('securitypolicyviolation',event=>window.policyFailures.push(event.violatedDirective));
-    window.testFrame={title:'Generated music',artist:'MilkDrop test',source:'builtin',playing:true,available:true,level:.25,peak:.7,waveform:Array(1024).fill(128)};
+    window.testFrame={title:'Generated music',artist:'Butterchurn test',source:'builtin',playing:true,available:true,level:.25,peak:.7,waveform:Array(1024).fill(128)};
     window.visualizerApi={getVisualizerState:async()=>window.testFrame,on:(_channel,callback)=>{window.testReceive=callback;return()=>{};},visualizerAction:()=>{}};
     setInterval(()=>{if(!window.testFrame.playing || window.pauseSignal)return;const t=performance.now()/1000;window.testFrame.waveform=Array.from({length:1024},(_,i)=>{const p=t+i/44100;return Math.round(128+(40*Math.sin(p*80*Math.PI*2)+32*Math.sin(p*440*Math.PI*2)+20*Math.sin(p*3500*Math.PI*2))*(.7+.3*Math.sin(t*9)));});window.testReceive?.({...window.testFrame});},80);
    `
@@ -86,7 +86,7 @@ if (!process.versions.electron) {
       }
       await until(
         `document.querySelector('canvas')?.dataset.visualStyle==='milkdrop' && document.querySelector('canvas').width>300 && !document.querySelector('.search-loading')`,
-        'MilkDrop did not mount'
+        'Butterchurn did not mount'
       );
       await wait(700);
       assert.equal(
@@ -106,7 +106,7 @@ if (!process.versions.electron) {
       );
       assert.equal(
         await win.webContents.executeJavaScript(
-          `document.querySelector('select[aria-label="MilkDrop preset"]').options.length`
+          `document.querySelector('select[aria-label="Butterchurn preset"]').options.length`
         ),
         12
       );
@@ -115,13 +115,54 @@ if (!process.versions.electron) {
         0,
         'Preset or texture loading violated the production CSP'
       );
+      const panelPoint = await win.webContents.executeJavaScript(
+        `(()=>{const r=document.querySelector('.visualizer-preset-controls').getBoundingClientRect();return {x:Math.round(r.x+3),y:Math.round(r.y+3)};})()`
+      );
+      const clickAt = (point) => {
+        win.webContents.sendInputEvent({
+          type: 'mouseDown',
+          ...point,
+          button: 'left',
+          clickCount: 1
+        });
+        win.webContents.sendInputEvent({
+          type: 'mouseUp',
+          ...point,
+          button: 'left',
+          clickCount: 1
+        });
+      };
+      clickAt(panelPoint);
+      await wait(80);
+      assert.equal(
+        await win.webContents.executeJavaScript(
+          "document.querySelector('.visualizer-presets').open"
+        ),
+        true,
+        'Clicking inside the preset panel must leave it open'
+      );
+      clickAt({ x: 100, y: 150 });
+      await until(
+        "!document.querySelector('.visualizer-presets').open",
+        'Clicking outside did not close presets'
+      );
+      await win.webContents.executeJavaScript(
+        "document.querySelector('.visualizer-presets summary').click()"
+      );
+      assert.equal(
+        await win.webContents.executeJavaScript(
+          "document.querySelector('.visualizer-presets').open"
+        ),
+        true,
+        'The preset panel must reopen after dismissal'
+      );
       const clip = { x: 200, y: 160, width: 560, height: 240 };
       const image = await win.webContents.capturePage(clip);
       const bitmap = image.toBitmap();
       let colored = 0;
       for (let i = 0; i < bitmap.length; i += 4)
         if (Math.max(bitmap[i], bitmap[i + 1], bitmap[i + 2]) > 35) colored++;
-      assert(colored > 1000, 'MilkDrop rendered a blank canvas');
+      assert(colored > 1000, 'Butterchurn rendered a blank canvas');
       assert.equal(
         await win.webContents.executeJavaScript(
           `document.querySelector('input[aria-label="Auto change presets"]').checked`
@@ -131,12 +172,12 @@ if (!process.versions.electron) {
       );
       for (let index = 0; index < 12; index++) {
         await win.webContents.executeJavaScript(
-          `(()=>{const select=document.querySelector('select[aria-label="MilkDrop preset"]');select.value='${index}';select.dispatchEvent(new Event('change',{bubbles:true}));})()`
+          `(()=>{const select=document.querySelector('select[aria-label="Butterchurn preset"]');select.value='${index}';select.dispatchEvent(new Event('change',{bubbles:true}));})()`
         );
         await wait(3300);
         assert.equal(
           await win.webContents.executeJavaScript(
-            `document.querySelector('select[aria-label="MilkDrop preset"]').value`
+            `document.querySelector('select[aria-label="Butterchurn preset"]').value`
           ),
           String(index)
         );
@@ -192,7 +233,7 @@ if (!process.versions.electron) {
       assert.equal(
         await win.webContents.executeJavaScript('window.pausedDraws'),
         0,
-        'MilkDrop kept drawing while paused'
+        'Butterchurn kept drawing while paused'
       );
       await win.webContents.executeJavaScript(
         `window.testFrame={...window.testFrame,playing:true,title:'Resumed music'};window.testReceive(window.testFrame);`
@@ -238,7 +279,7 @@ if (!process.versions.electron) {
         'PASS all twelve Butterchurn presets load under the production CSP, blend and pause/resume'
       );
       console.log(
-        'PASS MilkDrop is the included visualizer; routine mpv preparation stays silent while analysis errors remain visible'
+        'PASS Butterchurn is the included visualizer; routine mpv preparation stays silent while analysis errors remain visible'
       );
       win.destroy();
       app.exit(0);

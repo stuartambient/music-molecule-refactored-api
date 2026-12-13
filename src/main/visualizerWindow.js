@@ -161,7 +161,7 @@ export function createVisualizerWindow({ getMainWindow, service, icon, preloadPa
         ]);
         clearTimeout(timer);
         if (!ready && !disposed && window && !window.isDestroyed())
-          throw new Error('MilkDrop did not finish opening.');
+          throw new Error('Butterchurn did not finish opening.');
       } catch (error) {
         window?.destroy();
         throw error;
