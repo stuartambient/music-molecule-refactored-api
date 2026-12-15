@@ -15,7 +15,7 @@ if (!process.versions.electron) {
       env,
       stdio: 'inherit',
       windowsHide: true,
-      timeout: 240000
+      timeout: 480000
     });
     if (result.error) throw result.error;
     process.exitCode = result.status ?? 1;
@@ -121,7 +121,7 @@ if (!process.versions.electron) {
         await win.webContents.executeJavaScript(
           `document.querySelector('select[aria-label="Butterchurn preset"]').options.length`
         ),
-        34
+        80
       );
       assert.equal(
         await win.webContents.executeJavaScript('window.policyFailures.length'),
@@ -195,18 +195,19 @@ if (!process.versions.electron) {
         '../dist-msix-test/diagnostics/butterchurn-expanded'
       );
       fs.mkdirSync(captureDirectory, { recursive: true });
-      for (let index = 0; index < 34; index++) {
+      const firstPreset = Number(process.env.MM_BUTTERCHURN_TEST_START || 0);
+      assert(Number.isInteger(firstPreset) && firstPreset >= 0 && firstPreset < 80);
+      const failedPresets = [];
+      for (let index = firstPreset; index < 80; index++) {
+        await win.webContents.executeJavaScript('window.shaderFailures = []');
         await win.webContents.executeJavaScript(
           `(()=>{const select=document.querySelector('select[aria-label="Butterchurn preset"]');select.value='${index}';select.dispatchEvent(new Event('change',{bubbles:true}));})()`
         );
         await wait(3300);
-        console.log('Rendered preset', index + 1, 'of 34');
-        assert.deepEqual(
-          await win.webContents.executeJavaScript('window.shaderFailures'),
-          [],
-          'Preset shader failed to link: ' + index
-        );
-        if ([10, 11, 16, 19, 24, 25, 29, 30, 33].includes(index))
+        console.log('Rendered preset', index + 1, 'of 80');
+        const failures = await win.webContents.executeJavaScript('window.shaderFailures');
+        if (failures.length) failedPresets.push({ index, failures });
+        if ([34, 35, 36, 37, 38, 39, 40, 41, 42, 48, 54, 64, 70, 76, 79].includes(index))
           fs.writeFileSync(
             path.join(captureDirectory, 'preset-' + index + '.png'),
             (await win.webContents.capturePage()).toPNG()
@@ -233,6 +234,7 @@ if (!process.versions.electron) {
         ),
         false
       );
+      assert.deepEqual(failedPresets, [], 'Preset shaders failed to link');
       win.setContentSize(480, 360);
       await wait(250);
       await win.webContents.executeJavaScript(
@@ -312,7 +314,7 @@ if (!process.versions.electron) {
       assert.equal(await win.webContents.executeJavaScript('window.policyFailures.length'), 0);
       fs.writeFileSync(path.join(fixture, 'complete'), 'passed');
       console.log(
-        'PASS all 34 Butterchurn presets load under the production CSP, blend and pause/resume'
+        `PASS Butterchurn presets ${firstPreset + 1}–80 load under the production CSP, blend and pause/resume`
       );
       console.log(
         'PASS Butterchurn is the included visualizer; routine mpv preparation stays silent while analysis errors remain visible'

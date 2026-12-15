@@ -216,6 +216,16 @@ export async function readRepairSnapshot(filePath) {
   };
 }
 
+export function assertTagRepairNeeded(filePath) {
+  const info = inspectRepair(filePath);
+  if (!info.skipped) {
+    const error = new Error('No supported leading-data issue was found. No tags were changed.');
+    error.code = 'NO_REPAIR_NEEDED';
+    throw error;
+  }
+  return info;
+}
+
 export async function repairTrackTags(filePath, options = {}) {
   return rebuildTrackTags(filePath, { ...options, preserveTags: true });
 }
@@ -231,9 +241,7 @@ export async function rebuildTrackTags(
     throw new Error('Select a regular audio file, not a link.');
   await fs.access(filePath, constants.R_OK | constants.W_OK);
   const originalHash = await digest(filePath);
-  const original = preserveTags ? inspectRepair(filePath) : inspect(filePath);
-  if (preserveTags && !original.skipped)
-    throw new Error('No supported leading-data issue was found. No tags were changed.');
+  const original = preserveTags ? assertTagRepairNeeded(filePath) : inspect(filePath);
   const preserved = preserveTags ? await readRepairSnapshot(filePath) : null;
   const audioHash = await digest(filePath, original.audioStart, original.end);
   const token = randomUUID();

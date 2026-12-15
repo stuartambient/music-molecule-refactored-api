@@ -28,7 +28,7 @@
       "noticeEvidence": "Published MIT declaration and author; no standalone upstream notice supplied"
     }
   ],
-  "presetCount": 34,
+  "presetCount": 80,
   "presets": [
     {
       "name": "Flexi, martin + geiss - dedicated to the sherwin maxawow",
@@ -165,14 +165,198 @@
     {
       "name": "Unchained - Ghostlight Whisper",
       "sourceSha256": "ecf192f3365f0e5faf0af427a5f74e37da304c722c70a18ac439f7feaba9ae80"
+    },
+    {
+      "name": "drasla - simplespectrogram 3",
+      "sourceSha256": "4132c9bd746862213b4901e1894d778697511b889fe351d15a188a6311a9599c"
+    },
+    {
+      "name": "idiot - Spectrum",
+      "sourceSha256": "af9fd08d2b0df16457c7ac17dc852eba5abb35b18dc8503aded1929538eaf868"
+    },
+    {
+      "name": "ORB - Mega Spectrum",
+      "sourceSha256": "5d9334f7ba143ddbe9252785dd34e1c427eb41bba9ba3e28cbcda102d03bd994"
+    },
+    {
+      "name": "Eo.S. + Phat - spectrum bubble field",
+      "sourceSha256": "c42284fc78f64f29ed7e6545e5b27d066e0873a2d8ee009fae71df92e672359e"
+    },
+    {
+      "name": "Phat + Eo.S. - Swim_waveform_mix",
+      "sourceSha256": "e9b5483fc0c56d5c40b2e8a8e8bb76441a95cc017358bddb774ee767d6f08ecf"
+    },
+    {
+      "name": "_Mig_Oscilloscope_010",
+      "sourceSha256": "faba49e2c72db48bdb2b53ca0d96911711ae9f2ed8c45c7f2e42204e1984df16"
+    },
+    {
+      "name": "_Mig_Oscilloscope008",
+      "sourceSha256": "eb5f870102492500f1ce8e3649aaa3b77997a2609024a32316949aed38354f5c"
+    },
+    {
+      "name": "_Mig_Oscilloscope022",
+      "sourceSha256": "5936eca17e6dc7e774639ff6caa2bd6f7a92d8aececea5ce9104a28e685c18b0"
+    },
+    {
+      "name": "Geiss - Artifact 6",
+      "sourceSha256": "f2e1ce6c3d8315c8da8fa4ffc90dcab08ba14ae304a6ef3669888a40ea782e52"
+    },
+    {
+      "name": "Geiss - Artifact Plasma 2",
+      "sourceSha256": "78d0c16539c53fdbea2236e7ff9e1f3a0ec21b58735277478e73e218d0e08ae5"
+    },
+    {
+      "name": "Geiss - Asymptote",
+      "sourceSha256": "10f30087e88652cc74c5162547dcd3fc7051089261758468a2169db0ed4d78f2"
+    },
+    {
+      "name": "Geiss - Aurora Industrialis",
+      "sourceSha256": "40c8d154397efe13eec8d215ff2b72bca3992b44fa96bad028a277bb74348858"
+    },
+    {
+      "name": "Geiss - Bass Zoom",
+      "sourceSha256": "18370288410079eedd3f6a1ed7e60103f59789c9163d8928fd42c00fd43d1fa4"
+    },
+    {
+      "name": "Geiss - Bipolar 2 Enhanced",
+      "sourceSha256": "c465a7e423b1c94de016e7c0c6dce8ae93df87abfbab0c2ecec93829ab3269a9"
+    },
+    {
+      "name": "Geiss - Blur Mix 3",
+      "sourceSha256": "c10421536445a7181783f981c1224c24abe5b3d63ff26b2d608e6d6b11f58b7f"
+    },
+    {
+      "name": "Geiss - Cartographie",
+      "sourceSha256": "8f9c23e823d2ef515e0cdd35a3cc25dc7081631c0c59e9590e8849d6a1e727e2"
+    },
+    {
+      "name": "Geiss - Casino",
+      "sourceSha256": "20a5e0ad86f74d916e4854deaa12c115b8f08e6da97111142c92da37c34b2d12"
+    },
+    {
+      "name": "Geiss - Cauldron - Tendrils",
+      "sourceSha256": "635019b11c1fb19752e7b56b5abda6daf50d5989030aa655fe0029ab9b3a461d"
+    },
+    {
+      "name": "Geiss - 3 layers (Planar Mix)",
+      "sourceSha256": "8dcf21752ed442668321b5a1e206c7bcd5f6425ac455eef898166154929f2c0a"
+    },
+    {
+      "name": "martin - another kind of groove (Ati Fix)",
+      "sourceSha256": "830e0b91408432a75b3a11b122ca59fc90407234d936efbc1d3fd192f2d9ff4a"
+    },
+    {
+      "name": "martin - axon3",
+      "sourceSha256": "aa986f9a663e7e9957b51359a8fe42692aec81895e0dd3e10cb413d9c8a0913f"
+    },
+    {
+      "name": "martin - basal ganglion",
+      "sourceSha256": "ec777e4d70ccdd44b6c475f3c93991fda372c81385d1b982234f14e7f58652a6"
+    },
+    {
+      "name": "martin - bombyx mori",
+      "sourceSha256": "2f1e4c6550768a8ae75fdc69f5c56f49b16ee08e244a8ee9c10412114d6cd2d9"
+    },
+    {
+      "name": "martin - carpet weaver",
+      "sourceSha256": "7f4de5c663066434e8e52d1dcd795688e7e63f9696c8f94844a1c1a4c296c49b"
+    },
+    {
+      "name": "martin - city of shadows",
+      "sourceSha256": "755ee8a6a7c64816615c2eb6363a6d441ecc5dd710573fa2fdbe19ff1ad9bcac"
+    },
+    {
+      "name": "martin - coloured metal",
+      "sourceSha256": "bcf4deb5ea775fc97595a15c464edab2a514f3936984b3d1f5b212eaa849f797"
+    },
+    {
+      "name": "martin - crystal alley",
+      "sourceSha256": "422c2e8e29b5688dbb7d5e2f9fc5f940cca0e87b3c329bb8ca89a5f90eaaf60d"
+    },
+    {
+      "name": "martin - diamond cutter",
+      "sourceSha256": "e6ec89e6e1c9c6422999a48395f57a9c1b16c7e19d16a78923c34a51d54bbb90"
+    },
+    {
+      "name": "Eo.S. - glowsticks v2 02",
+      "sourceSha256": "e1337cfe950ffab8a0131d268223a3ac315928a158f47a5523143cef8095093e"
+    },
+    {
+      "name": "martin - frosty caves 2",
+      "sourceSha256": "557331503c725a1cdf4b427683f3952f0cf64211ac684b96c84249610f9d9726"
+    },
+    {
+      "name": "Flexi - age of shading chaos",
+      "sourceSha256": "61d4d0e44a222a16c7fd8ca2a91813e7c01afecfaf1dec7f59a1ddc49b65065f"
+    },
+    {
+      "name": "Flexi - alien web bouncer [26]",
+      "sourceSha256": "2a52ee34ea715ef14699e973931b1629b2dbb6875851f57d41e31ad8e91a41c3"
+    },
+    {
+      "name": "Flexi - area 51",
+      "sourceSha256": "fdc8fa6afd656d1b92e8d2263f5e7d7933bb061c21494aad960a588c8804afe2"
+    },
+    {
+      "name": "Flexi - dimensions, projection and abstraction",
+      "sourceSha256": "ca002d11a9891357338dce8c61940052612414e705e7433f865696a70912ce90"
+    },
+    {
+      "name": "Flexi - Fishies!",
+      "sourceSha256": "5ff2f76e9dd26cddf1c7b04c00a0fab2d124cd97df7b3a6dd7660c100f2897bf"
+    },
+    {
+      "name": "Flexi - Julia fractal",
+      "sourceSha256": "cf8f1a167318bf2be1bfc35897c30b9141dbd47892deddb420635344a106eb54"
+    },
+    {
+      "name": "Flexi - layered",
+      "sourceSha256": "30b578200efbccb37ae8a1c9881a858c809284af351d924d4662fb5771ff3dc7"
+    },
+    {
+      "name": "Flexi - multiverse",
+      "sourceSha256": "9a87fba94a722865139e17957d652fd686abca87815a014ba6ff63837eeeb924"
+    },
+    {
+      "name": "Flexi - oldschool tree",
+      "sourceSha256": "6a138a6874c0bdc9e8b148d2aa4958e568c65dd81ee21d3ec8e92b6f3347b167"
+    },
+    {
+      "name": "Flexi - predator-prey-spirals",
+      "sourceSha256": "916a6895324f7c5310c61af087476cc7d762ea64408dd2f560f7b610823608bc"
+    },
+    {
+      "name": "Flexi - reality tunnel",
+      "sourceSha256": "0daddc99c31077ebbb278cb3e9639d27c827aa5a8430da2760420108a117279f"
+    },
+    {
+      "name": "Flexi - intensive shader fractal",
+      "sourceSha256": "b9020c0e233acc505ad8d6956e7db6c4df6d15fcb609bbd8a25e03371e5834b9"
+    },
+    {
+      "name": "Rovastar - A Million Miles From Earth (Wormhole Mix)",
+      "sourceSha256": "dfa8451283916f941b5d872f32ab1cfb76b40d6c26d672ca9f9c105758758a62"
+    },
+    {
+      "name": "Rovastar - Cosmic Echoes 2",
+      "sourceSha256": "652a53582382d5475c02419d7f90356e4d297a461dc577f3d1006e40d4e999b3"
+    },
+    {
+      "name": "Rovastar - Halcyon Dreams 3",
+      "sourceSha256": "0451d202baa4b012cb4a839fdb306bce8d5d6cf86798c7d717dd29decd400c4d"
+    },
+    {
+      "name": "Rovastar - Solarized Space",
+      "sourceSha256": "5e254899055b65ef5418a778f206a72512096adc61d7566e66faaac337853387"
     }
   ],
   "noticeSha256": {
-    "NOTICE.txt": "9fd99da84e57c4677a56e8ff6f6e293e4ab7541acbc90b806cba976cd4067578",
+    "NOTICE.txt": "479f74e6707cefe4dbd7c531a287f050e36604d914f5f636fcf5914b023ed31e",
     "LICENSE.butterchurn.txt": "e5c204814d7119c939d9f111691e0c2008607d09c2f4679691e6dc5a10f24b98",
     "LICENSE.butterchurn-presets.txt": "e5c204814d7119c939d9f111691e0c2008607d09c2f4679691e6dc5a10f24b98",
     "LICENSE.babel-runtime.txt": "117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76",
     "LICENSE.math-extensions.txt": "e4d03f1438eed9e46fd718466b78b8948b1b240125abb9f039562a5080aa9b8e",
-    "PRESET-CREDITS.txt": "b35ca8e5de9ba687589aed8a0a8ffc77bfd5d92a52180ccedf946add3af29e4c"
+    "PRESET-CREDITS.txt": "47584c935be73d2942d39cdbac289a211b19992febe48886760861243c153d0f"
   }
 }

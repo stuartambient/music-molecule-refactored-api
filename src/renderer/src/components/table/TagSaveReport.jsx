@@ -69,7 +69,11 @@ export default function TagSaveReport({ report, onClose, onRetry, onForget }) {
               <strong>{file.outcome}</strong>
               {file.verification && (
                 <span className="tag-save-stages">
-                  {file.operation === 'restore' ? 'Original' : 'Tags'}:{' '}
+                  {file.operation === 'restore'
+                    ? 'Original'
+                    : file.operation === 'repair'
+                      ? 'Preservation'
+                      : 'Tags'}:{' '}
                   {{
                     confirmed: 'verified',
                     mismatch: 'not fully saved',

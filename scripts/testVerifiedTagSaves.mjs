@@ -44,7 +44,7 @@ const hooks = registerHooks({
 
 const { initializeCatalog } = await import('../src/main/catalogStartup.js');
 const { getDB, closeDB } = await import('../src/main/connection.js');
-const { File } = await import('node-taglib-sharp');
+const { File, TagTypes, Id3v2Settings } = await import('node-taglib-sharp');
 const { createHash } = await import('node:crypto');
 const { default: updateTags } = await import('../src/main/updateTags.js');
 const { parseMeta, insertFiles, updateFiles } = await import('../src/main/utility/utils.js');
@@ -81,6 +81,28 @@ const options = {
   inspect: (file) => fs.promises.stat(file)
 };
 const saved = (id) => db.prepare('SELECT * FROM "audio-tracks" WHERE track_id=?').get(id);
+
+test('genre edits preserve separate known/custom labels in ID3v2.3, ID3v2.4 and FLAC', async () => {
+  for (const version of [3, 4, 'flac']) {
+    const file = await track(`genres-${version}`, version === 'flac' ? 'flac' : 'mp3');
+    if (version !== 'flac') {
+      const opened = File.createFromPath(file.id);
+      try {
+        opened.getTag(TagTypes.Id3v2, true).version = version;
+        opened.tag.genres = ['Electronic'];
+        opened.save();
+      } finally { opened.dispose(); }
+    }
+    const before = Id3v2Settings.useNumericGenres;
+    const result = await runTagSaveBatch({ ...options, edits: [{ ...file, updates: { genres: 'Electronic, Abstract, Experimental' } }] });
+    assert.equal(result.status, 'success', JSON.stringify(result));
+    assert.equal(Id3v2Settings.useNumericGenres, before);
+    const opened = File.createFromPath(file.id);
+    try { assert.deepEqual(opened.tag.genres, ['Electronic', 'Abstract', 'Experimental']); }
+    finally { opened.dispose(); }
+    assert.equal(saved(file.track_id).genres, 'Electronic, Abstract, Experimental');
+  }
+});
 
 test('real MP3 and FLAC saves are reopened, verified and reflected in the catalog', async () => {
   for (const format of ['mp3', 'flac']) {
@@ -462,6 +484,18 @@ test('the real bundled save worker verifies and refreshes a file in the supplied
       });
       worker.postMessage('');
     });
+  const healthy = await track('healthy-repair-refusal');
+  createTagSaveJournal(db).begin(healthy, { genres: ['Electronic', 'Abstract', 'Experimental'] });
+  const unfinishedBefore = pendingTagSaveSummary(db).find(row => row.track_id === healthy.track_id);
+  const healthyHash = digest(healthy.id);
+  const refused = await invokeRecovery('repair', healthy);
+  assert.equal(refused.status, 'failed');
+  assert.equal(refused.outcomes[0].outcome, 'Repair not needed; file unchanged');
+  assert.equal(refused.outcomes[0].write.status, 'not_started');
+  assert.equal(digest(healthy.id), healthyHash);
+  assert.deepEqual(pendingTagSaveSummary(db).find(row => row.track_id === healthy.track_id), unfinishedBefore);
+  createTagSaveJournal(db).finish(healthy.track_id);
+
   // A restored damaged file at a healthy catalog path is discovered by an edit.
   const replaced = await track('replaced-after-healing');
   const seeded = await runTagSaveBatch({

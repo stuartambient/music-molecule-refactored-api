@@ -16,7 +16,7 @@ import {
   createTagSaveJournal,
   listTagSaveJobs
 } from './tagSaveJournal.js';
-import { rebuildTrackTags, readRepairSnapshot, readExtendedMpeg } from './rebuildTrackTags.js';
+import { rebuildTrackTags, readRepairSnapshot, readExtendedMpeg, assertTagRepairNeeded } from './rebuildTrackTags.js';
 const db = new Database(workerData.workerPath, { fileMustExist: true });
 assertSupportedSchema(db);
 
@@ -122,6 +122,8 @@ const run = async () => {
               throw new Error(
                 'This track no longer has an error or unfinished save. No tags were rebuilt.'
               );
+            // Refuse a no-op before the journal can replace the user's unfinished edit.
+            if (repairing) assertTagRepairNeeded(edit.id);
             const expected = repairing
               ? { __repair: { snapshot: await readRepairSnapshot(edit.id) } }
               : { __rebuild: {}, pictures: [], title: null, performers: null, album: null };

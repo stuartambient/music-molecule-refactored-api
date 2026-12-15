@@ -216,3 +216,141 @@ Music Molecule precompiles the selected equations into static JavaScript and nor
 
 34. Unchained - Ghostlight Whisper
    Source SHA256: ecf192f3365f0e5faf0af427a5f74e37da304c722c70a18ac439f7feaba9ae80
+
+35. drasla - simplespectrogram 3
+   Source SHA256: 4132c9bd746862213b4901e1894d778697511b889fe351d15a188a6311a9599c
+
+36. idiot - Spectrum
+   Source SHA256: af9fd08d2b0df16457c7ac17dc852eba5abb35b18dc8503aded1929538eaf868
+
+37. ORB - Mega Spectrum
+   Source SHA256: 5d9334f7ba143ddbe9252785dd34e1c427eb41bba9ba3e28cbcda102d03bd994
+
+38. Eo.S. + Phat - spectrum bubble field
+   Source SHA256: c42284fc78f64f29ed7e6545e5b27d066e0873a2d8ee009fae71df92e672359e
+
+39. Phat + Eo.S. - Swim_waveform_mix
+   Source SHA256: e9b5483fc0c56d5c40b2e8a8e8bb76441a95cc017358bddb774ee767d6f08ecf
+
+40. _Mig_Oscilloscope_010
+   Source SHA256: faba49e2c72db48bdb2b53ca0d96911711ae9f2ed8c45c7f2e42204e1984df16
+
+41. _Mig_Oscilloscope008
+   Source SHA256: eb5f870102492500f1ce8e3649aaa3b77997a2609024a32316949aed38354f5c
+
+42. _Mig_Oscilloscope022
+   Source SHA256: 5936eca17e6dc7e774639ff6caa2bd6f7a92d8aececea5ce9104a28e685c18b0
+
+43. Geiss - Artifact 6
+   Source SHA256: f2e1ce6c3d8315c8da8fa4ffc90dcab08ba14ae304a6ef3669888a40ea782e52
+
+44. Geiss - Artifact Plasma 2
+   Source SHA256: 78d0c16539c53fdbea2236e7ff9e1f3a0ec21b58735277478e73e218d0e08ae5
+
+45. Geiss - Asymptote
+   Source SHA256: 10f30087e88652cc74c5162547dcd3fc7051089261758468a2169db0ed4d78f2
+
+46. Geiss - Aurora Industrialis
+   Source SHA256: 40c8d154397efe13eec8d215ff2b72bca3992b44fa96bad028a277bb74348858
+
+47. Geiss - Bass Zoom
+   Source SHA256: 18370288410079eedd3f6a1ed7e60103f59789c9163d8928fd42c00fd43d1fa4
+
+48. Geiss - Bipolar 2 Enhanced
+   Source SHA256: c465a7e423b1c94de016e7c0c6dce8ae93df87abfbab0c2ecec93829ab3269a9
+
+49. Geiss - Blur Mix 3
+   Source SHA256: c10421536445a7181783f981c1224c24abe5b3d63ff26b2d608e6d6b11f58b7f
+
+50. Geiss - Cartographie
+   Source SHA256: 8f9c23e823d2ef515e0cdd35a3cc25dc7081631c0c59e9590e8849d6a1e727e2
+
+51. Geiss - Casino
+   Source SHA256: 20a5e0ad86f74d916e4854deaa12c115b8f08e6da97111142c92da37c34b2d12
+
+52. Geiss - Cauldron - Tendrils
+   Source SHA256: 635019b11c1fb19752e7b56b5abda6daf50d5989030aa655fe0029ab9b3a461d
+
+53. Geiss - 3 layers (Planar Mix)
+   Source SHA256: 8dcf21752ed442668321b5a1e206c7bcd5f6425ac455eef898166154929f2c0a
+
+54. martin - another kind of groove (Ati Fix)
+   Source SHA256: 830e0b91408432a75b3a11b122ca59fc90407234d936efbc1d3fd192f2d9ff4a
+
+55. martin - axon3
+   Source SHA256: aa986f9a663e7e9957b51359a8fe42692aec81895e0dd3e10cb413d9c8a0913f
+
+56. martin - basal ganglion
+   Source SHA256: ec777e4d70ccdd44b6c475f3c93991fda372c81385d1b982234f14e7f58652a6
+
+57. martin - bombyx mori
+   Source SHA256: 2f1e4c6550768a8ae75fdc69f5c56f49b16ee08e244a8ee9c10412114d6cd2d9
+
+58. martin - carpet weaver
+   Source SHA256: 7f4de5c663066434e8e52d1dcd795688e7e63f9696c8f94844a1c1a4c296c49b
+
+59. martin - city of shadows
+   Source SHA256: 755ee8a6a7c64816615c2eb6363a6d441ecc5dd710573fa2fdbe19ff1ad9bcac
+
+60. martin - coloured metal
+   Source SHA256: bcf4deb5ea775fc97595a15c464edab2a514f3936984b3d1f5b212eaa849f797
+
+61. martin - crystal alley
+   Source SHA256: 422c2e8e29b5688dbb7d5e2f9fc5f940cca0e87b3c329bb8ca89a5f90eaaf60d
+
+62. martin - diamond cutter
+   Source SHA256: e6ec89e6e1c9c6422999a48395f57a9c1b16c7e19d16a78923c34a51d54bbb90
+
+63. Eo.S. - glowsticks v2 02
+   Source SHA256: e1337cfe950ffab8a0131d268223a3ac315928a158f47a5523143cef8095093e
+
+64. martin - frosty caves 2
+   Source SHA256: 557331503c725a1cdf4b427683f3952f0cf64211ac684b96c84249610f9d9726
+
+65. Flexi - age of shading chaos
+   Source SHA256: 61d4d0e44a222a16c7fd8ca2a91813e7c01afecfaf1dec7f59a1ddc49b65065f
+
+66. Flexi - alien web bouncer [26]
+   Source SHA256: 2a52ee34ea715ef14699e973931b1629b2dbb6875851f57d41e31ad8e91a41c3
+
+67. Flexi - area 51
+   Source SHA256: fdc8fa6afd656d1b92e8d2263f5e7d7933bb061c21494aad960a588c8804afe2
+
+68. Flexi - dimensions, projection and abstraction
+   Source SHA256: ca002d11a9891357338dce8c61940052612414e705e7433f865696a70912ce90
+
+69. Flexi - Fishies!
+   Source SHA256: 5ff2f76e9dd26cddf1c7b04c00a0fab2d124cd97df7b3a6dd7660c100f2897bf
+
+70. Flexi - Julia fractal
+   Source SHA256: cf8f1a167318bf2be1bfc35897c30b9141dbd47892deddb420635344a106eb54
+
+71. Flexi - layered
+   Source SHA256: 30b578200efbccb37ae8a1c9881a858c809284af351d924d4662fb5771ff3dc7
+
+72. Flexi - multiverse
+   Source SHA256: 9a87fba94a722865139e17957d652fd686abca87815a014ba6ff63837eeeb924
+
+73. Flexi - oldschool tree
+   Source SHA256: 6a138a6874c0bdc9e8b148d2aa4958e568c65dd81ee21d3ec8e92b6f3347b167
+
+74. Flexi - predator-prey-spirals
+   Source SHA256: 916a6895324f7c5310c61af087476cc7d762ea64408dd2f560f7b610823608bc
+
+75. Flexi - reality tunnel
+   Source SHA256: 0daddc99c31077ebbb278cb3e9639d27c827aa5a8430da2760420108a117279f
+
+76. Flexi - intensive shader fractal
+   Source SHA256: b9020c0e233acc505ad8d6956e7db6c4df6d15fcb609bbd8a25e03371e5834b9
+
+77. Rovastar - A Million Miles From Earth (Wormhole Mix)
+   Source SHA256: dfa8451283916f941b5d872f32ab1cfb76b40d6c26d672ca9f9c105758758a62
+
+78. Rovastar - Cosmic Echoes 2
+   Source SHA256: 652a53582382d5475c02419d7f90356e4d297a461dc577f3d1006e40d4e999b3
+
+79. Rovastar - Halcyon Dreams 3
+   Source SHA256: 0451d202baa4b012cb4a839fdb306bce8d5d6cf86798c7d717dd29decd400c4d
+
+80. Rovastar - Solarized Space
+   Source SHA256: 5e254899055b65ef5418a778f206a72512096adc61d7566e66faaac337853387

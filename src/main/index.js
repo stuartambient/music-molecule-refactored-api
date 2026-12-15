@@ -30,6 +30,7 @@ import { createWindowManager } from './windowManager.js';
 import { createAppTray } from './appTray.js';
 import { createVisualizerWindow } from './visualizerWindow.js';
 import visualizerSwitch from './visualizerSwitch.cjs';
+import { beatdropAvailable } from '../shared/visualizerFeatures.js';
 import { showVisualizerTransition } from './visualizerTransition.js';
 import previewMetadataBridge from './beatdropPreviewMetadata.cjs';
 import beatdropLauncher from './beatdropPreviewLauncher.cjs';
@@ -147,7 +148,7 @@ guardedIpc.handle('editor-preview-stop', (event, sessionId) =>
 mpvService.on('state', (snapshot) => {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('mpv-state', snapshot);
 });
-const beatdropEnabled = process.platform === 'win32';
+const beatdropEnabled = beatdropAvailable && process.platform === 'win32';
 const beatdrop = beatdropLauncher.createBeatdropPreviewLauncher({
   enabled: beatdropEnabled,
   entry: is.dev ? path.join(app.getAppPath(), 'scripts/beatdropPreview/main.cjs') : path.join(process.resourcesPath, 'beatdrop-preview/main.cjs'),
@@ -1518,7 +1519,7 @@ guardedIpc.on('show-context-menu', (event, id, type, path = undefined) => {
     template.push(
       beatdropLauncher.visualizerMenu({
         visualizer: { open: () => visualizers.open('milkdrop') }, beatdrop: { open: () => visualizers.open('beatdrop') }, beatdropEnabled: beatdropEnabled && !!beatdropPacks.installed(),
-        installEnabled: beatdropEnabled, installBeatdrop: () => beatdropInstaller.install(BrowserWindow.fromWebContents(event.sender)),
+        showBeatdrop: beatdropAvailable, installEnabled: beatdropEnabled, installBeatdrop: () => beatdropInstaller.install(BrowserWindow.fromWebContents(event.sender)),
         showError: (title, message) => { if (!closingMpv) dialog.showErrorBox(title, message); }
       }),
       {

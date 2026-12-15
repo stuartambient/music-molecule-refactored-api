@@ -1,6 +1,6 @@
 # Butterchurn distribution notices
 
-Prepared 13 December 2026 for the included Butterchurn 2.6.7 visualizer and the current 34-preset selection from butterchurn-presets 2.4.7. This is the notice implementation for the Butterchurn additions; it is not public-distribution clearance for BeatDrop or a whole-app license audit.
+Updated 14 December 2026 for the included Butterchurn 2.6.7 visualizer and the current 80-preset selection from butterchurn-presets 2.4.7. This is the notice implementation for the Butterchurn additions; it is not public-distribution clearance for BeatDrop or a whole-app license audit.
 
 ## Files supplied with the application
 
@@ -29,7 +29,7 @@ The generator rejects dependency version/license discrepancies and stale preset 
 | Item | Recorded basis | Status |
 | --- | --- | --- |
 | Butterchurn 2.6.7 | Installed package declares MIT; its full LICENSE is supplied. | Notice implemented. |
-| butterchurn-presets 2.4.7 | The inspected archive declares MIT and supplies LICENSE; original preset names and raw-source hashes are retained. | Collection notice and all 34 selected credits implemented. This does not independently establish every original author's chain of rights. |
+| butterchurn-presets 2.4.7 | The inspected archive declares MIT and supplies LICENSE; original preset names and raw-source hashes are retained. | Collection notice and all 80 selected credits implemented. This does not independently establish every original author's chain of rights. |
 | @babel/runtime 7.28.3 | Installed package declares MIT and supplies its full LICENSE. | Notice implemented; actual installed version is recorded on generation. |
 | ecma-proposal-math-extensions 0.0.2 | npm publication declares MIT, names Rick Waldron and identifies source revision `cbec05a7dd3d38466a9bbb2717a997b7012c6961`. Its reference implementation is embedded in Butterchurn's published JavaScript bundle. | Available attribution and declared terms supplied. The published package and inspected upstream repository contain no standalone LICENSE/copyright notice; that evidence gap remains explicit. No copyright year or rights-holder statement was fabricated. |
 

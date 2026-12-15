@@ -17,7 +17,7 @@ function readArchivedMain(archive, prefix) {
       (file) =>
         file.startsWith(base) && file.endsWith('.js') && !file.slice(base.length).includes('/')
     )
-    .map((file) => asar.extractFile(archive, file).toString())
+    .map((file) => asar.extractFile(archive, path.normalize(file)).toString())
     .join('\n');
 }
 module.exports = { readCompiledMain, readArchivedMain };

@@ -105,7 +105,11 @@ export async function runTagSaveBatch({
             ? 'Tag write failed or incomplete'
             : 'Could not verify'
           : result.write.status === 'failed'
-            ? 'Tag write reported an error'
+            ? result.operation === 'repair'
+              ? 'Tag repair did not complete'
+              : result.operation === 'rebuild'
+                ? 'Tag rebuild did not complete'
+                : 'Tag write reported an error'
             : 'Tags saved; catalog refresh failed';
       result.error = [result.write.error, result.verification.error, result.catalog.error]
         .filter(Boolean)
@@ -115,11 +119,13 @@ export async function runTagSaveBatch({
     } catch (error) {
       result.success = false;
       result.outcome =
-        result.write.status === 'not_started'
-          ? 'Tag write not started'
-          : result.catalog.status === 'updated'
-            ? 'Saved; recovery record needs recheck'
-            : 'Could not verify';
+        error.code === 'NO_REPAIR_NEEDED'
+          ? 'Repair not needed; file unchanged'
+          : result.write.status === 'not_started'
+            ? 'Tag write not started'
+            : result.catalog.status === 'updated'
+              ? 'Saved; recovery record needs recheck'
+              : 'Could not verify';
       result.error = message(error);
       // A journal failure must never be mistaken for a successful save.
     }

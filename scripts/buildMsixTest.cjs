@@ -42,6 +42,9 @@ const names = asar.listPackage(archive);
 if (names.some((name) => /\.(?:db|sqlite|sqlite3)(?:-|$)|(?:^|[/\\])\.env(?:$|\.)/.test(name))) throw new Error('Personal data was included in the package.');
 const main = require('./compiledMain.cjs').readArchivedMain(archive, 'out-msix-test/main');
 if (!names.some((name) => /[/\\]app-icon-[^/\\]+\.png$/.test(name))) throw new Error('Bundled application icon is missing.');
+if (!/const beatdropAvailable = false;/.test(main)) throw new Error('MSIX must disable the BeatDrop feature.');
+if (fs.existsSync(path.join(payload, 'resources/beatdrop-preview'))) throw new Error('MSIX must exclude BeatDrop preview resources.');
+if (names.some((name) => /(?:BeatDrop_x64\.exe|\.mmvisualizer|\.milk)$/i.test(name))) throw new Error('A native BeatDrop pack was included in MSIX.');
 if (!/const msixTestProfile = true;/.test(main) || !/const testProfile = true;/.test(main)) throw new Error('Payload is not isolated.');
 if (fs.readFileSync(path.join(payload, 'resources/preferences.json'), 'utf8').trim() !== '{}') throw new Error('Preferences must be empty.');
 for (const file of ['music-molecule-msix-test.exe', 'resources/mpv/mpv.exe', 'resources/app.asar.unpacked/node_modules/better-sqlite3/build/Release/better_sqlite3.node'])

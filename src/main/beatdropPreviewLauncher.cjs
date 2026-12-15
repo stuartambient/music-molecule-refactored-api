@@ -213,10 +213,16 @@ function visualizerMenu({
   beatdropEnabled,
   installBeatdrop,
   installEnabled = true,
+  showBeatdrop = true,
   showError
 }) {
   const open = (target) => () =>
     void target.open().catch((error) => showError('Visualizer', error.message));
+  if (!showBeatdrop)
+    return {
+      label: 'Visualizer',
+      submenu: [{ label: 'Butterchurn…', click: open(visualizer) }]
+    };
   return {
     label: 'Visualizer',
     submenu: [

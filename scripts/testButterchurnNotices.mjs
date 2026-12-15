@@ -30,7 +30,7 @@ test('packaged resource verification detects a missing notice or stale preset cr
   try {
     const target = path.join(fixture, 'licenses/butterchurn');
     fs.cpSync(source, target, { recursive: true });
-    assert.equal(verifyButterchurnNotices(fixture).presetCount, 34);
+    assert.equal(verifyButterchurnNotices(fixture).presetCount, 80);
     const license = path.join(target, 'LICENSE.butterchurn.txt');
     const original = fs.readFileSync(license);
     fs.writeFileSync(license, 'truncated notice');

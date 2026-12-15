@@ -6,7 +6,8 @@ import {
   File,
   TagTypes,
   MpegAudioFileSettings,
-  FlacFileSettings
+  FlacFileSettings,
+  Id3v2Settings
 } from 'node-taglib-sharp';
 import { inspectTags, extraneousTags } from './tag-inspector.js';
 import {
@@ -98,6 +99,17 @@ const updateTags = async (db, arr) => {
   for (const a of arr) {
     let writeState;
     let myFile;
+    // Numeric ID3v2.3 genres can merge a known genre with the next custom label.
+    // Limit the textual rendering setting to this synchronous save, restoring it on error.
+    const saveFile = () => {
+      const previous = Id3v2Settings.useNumericGenres;
+      try {
+        if (Object.hasOwn(a.updates, 'genres')) Id3v2Settings.useNumericGenres = false;
+        myFile.save();
+      } finally {
+        Id3v2Settings.useNumericGenres = previous;
+      }
+    };
     try {
       /* try {
         const acc = await fs.promises.access(a.id);
@@ -177,7 +189,7 @@ const updateTags = async (db, arr) => {
       if (path.extname(a.id).toLowerCase() === '.mp3') {
         sanitizeMp3Picture(myFile);
         try {
-          myFile.save();
+          saveFile();
         } catch {
           /* dumpSemantic(myFile); */
           const row = getRow(db, a.track_id);
@@ -209,7 +221,7 @@ const updateTags = async (db, arr) => {
 
       if (path.extname(a.id).toLowerCase() === '.flac') {
         sanitizeFlacPicture(myFile);
-        myFile.save();
+        saveFile();
       }
       let allUpdates = a.updates;
 
@@ -218,7 +230,7 @@ const updateTags = async (db, arr) => {
       if (ttod === 2) {
         const id3v1 = myFile.getTag(TagTypes.Id3v1, false);
         id3v1.copyTo(id3v2, false);
-        myFile.save();
+        saveFile();
       } */
 
       let info = await inspectTags(myFile);
@@ -241,13 +253,13 @@ const updateTags = async (db, arr) => {
           }
         }
         myFile.removeTags(removeMask);
-        myFile.save();
+        saveFile();
         if (removeMask === 8 && path.extname(a.id).toLowerCase() === '.mp3' && id3v2) {
           /* const id3v1 = myFile.getTag(TagTypes.Id3v1, false); */
           /* const id3v2 = myFile.getTag(TagTypes.Id3v2, true); */
           /*  id3v1.copyTo(id3v2, false); */
           myFile.removeTags(removeMask);
-          myFile.save();
+          saveFile();
         }
       }
 
@@ -294,16 +306,16 @@ const updateTags = async (db, arr) => {
               /* myFile.tag[key] = deleteKeys[key](); */
               myFile.tag.performers = [];
               myFile.tag.performersRole = [];
-              myFile.save();
+              saveFile();
               myFile.dispose();
               myFile = null;
               myFile = File.createFromPath(a.id);
               const t = tagKeys['performers'](perfs.join(','));
               myFile.tag.performers = t;
-              myFile.save();
+              saveFile();
             } else if (value === '-' && key !== 'performersRole') {
               myFile.tag[key] = deleteKeys[key]();
-              myFile.save();
+              saveFile();
             } else {
               const t = tagKeys[key](value);
               myFile.tag[key] = t;
@@ -332,7 +344,7 @@ const updateTags = async (db, arr) => {
           }
         }
       }
-      myFile.save();
+      saveFile();
     } catch (e) {
       console.log('updateTags final catch: ', e);
       errors.push({ track_id: a.track_id, id: a.id, error: e.message || String(e) });

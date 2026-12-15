@@ -18,7 +18,10 @@ module.exports = {
   },
   extraResources: [
     ...base.extraResources.filter(
-      (resource) => resource.to !== './preferences.json' && resource.to !== 'preferences.json'
+      (resource) =>
+        resource.to !== './preferences.json' &&
+        resource.to !== 'preferences.json' &&
+        !resource.to.replace(/^\.\//, '').startsWith('beatdrop-preview')
     ),
     { from: 'build/test-preferences.json', to: 'preferences.json' }
   ],
