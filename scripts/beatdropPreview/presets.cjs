@@ -35,7 +35,6 @@ async function createPresetController({
   if (!catalog.length) throw new Error('No MilkDrop presets were found.');
   const byId = new Map(catalog.map((p) => [p.id, p]));
   let current = catalog.find((p) => p.name === 'Geiss - Aurora') || catalog[0],
-    slot = 0,
     auto = false,
     seconds = 30,
     playing = false,
@@ -72,12 +71,17 @@ async function createPresetController({
       error = '';
       publish();
       try {
-        const selected = byId.get(id),
-          next = 1 - slot;
-        await fs.copyFile(selected.file, slots[next]);
+        const selected = byId.get(id);
+        // Native startup/reloads can choose either A/B slot as their current index.
+        // Replace both complete files before advancing, so the requested preset
+        // is selected regardless of that native cursor.
+        for (const file of slots) {
+          const pending = file + '.pending';
+          await fs.copyFile(selected.file, pending);
+          await fs.rename(pending, file);
+        }
         if (closed) return;
         command('P');
-        slot = next;
         current = selected;
         elapsed = 0;
         last = now();
@@ -149,7 +153,6 @@ async function createPresetController({
       ready = false;
       await queue;
       current = catalog.find((p) => p.name === 'Geiss - Aurora') || catalog[0];
-      slot = 0;
       elapsed = 0;
       error = '';
       last = now();

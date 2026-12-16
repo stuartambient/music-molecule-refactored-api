@@ -1,0 +1,111 @@
+{
+  "reviewDate": "2026-12-16",
+  "status": "asset license basis verified; runtime and native package review pending",
+  "shippingApproved": false,
+  "assetLicenseEligible": true,
+  "reviewedBeatDropCommit": "a3d551dd530cefac1081b2e241bc2876e1a899ef",
+  "license": "BSD-3-Clause",
+  "licenseEvidence": "https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer/discussions/48#discussioncomment-20446290",
+  "presets": [
+    {
+      "path": "presets/BeatDrop.Clock.AlpineMirror.milk",
+      "sha256": "e022b03d436daf51d4ab002808eb40439ca1254c7349663bd15047651d2fabae",
+      "credit": "Original BeatDrop clock preset by Incubo_ / Se7enSlasher",
+      "sourceUrl": "https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer/blob/a3d551dd530cefac1081b2e241bc2876e1a899ef/resources/Milkdrop2/presets/BeatDrop.Clock.AlpineMirror.milk",
+      "externalSamplerClues": [],
+      "ship": false,
+      "assetLicenseEligible": true,
+      "remaining": "Preserve credits/full BSD notice, runtime-test chosen engine and finish native package review."
+    },
+    {
+      "path": "presets/BeatDrop.Clock.AtlanticHeadland.milk",
+      "sha256": "4aa46f8d82b21b9529035fdfe9261e38fdfdb1717467032887c41ecbb374e7a5",
+      "credit": "Original BeatDrop clock preset by Incubo_ / Se7enSlasher",
+      "sourceUrl": "https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer/blob/a3d551dd530cefac1081b2e241bc2876e1a899ef/resources/Milkdrop2/presets/BeatDrop.Clock.AtlanticHeadland.milk",
+      "externalSamplerClues": [],
+      "ship": false,
+      "assetLicenseEligible": true,
+      "remaining": "Preserve credits/full BSD notice, runtime-test chosen engine and finish native package review."
+    },
+    {
+      "path": "presets/BeatDrop.Clock.AuroraOverTheRidge.milk",
+      "sha256": "db4d188dedff185eae3ffb656785a3ef93026a21bee76642fca47cb923a6a8bb",
+      "credit": "Original BeatDrop clock preset by Incubo_ / Se7enSlasher",
+      "sourceUrl": "https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer/blob/a3d551dd530cefac1081b2e241bc2876e1a899ef/resources/Milkdrop2/presets/BeatDrop.Clock.AuroraOverTheRidge.milk",
+      "externalSamplerClues": [],
+      "ship": false,
+      "assetLicenseEligible": true,
+      "remaining": "Preserve credits/full BSD notice, runtime-test chosen engine and finish native package review."
+    },
+    {
+      "path": "presets/BeatDrop.Clock.CedarValley.milk",
+      "sha256": "3c880b8632db6c744ce2d7fd438fdf99d0933a9984d43ce5ba7c401ab72ccc85",
+      "credit": "Original BeatDrop clock preset by Incubo_ / Se7enSlasher",
+      "sourceUrl": "https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer/blob/a3d551dd530cefac1081b2e241bc2876e1a899ef/resources/Milkdrop2/presets/BeatDrop.Clock.CedarValley.milk",
+      "externalSamplerClues": [],
+      "ship": false,
+      "assetLicenseEligible": true,
+      "remaining": "Preserve credits/full BSD notice, runtime-test chosen engine and finish native package review."
+    },
+    {
+      "path": "presets/BeatDrop.Clock.EmberReverie.milk",
+      "sha256": "a79347f36dbb0ff1ae6d57cece707fedc9d38ebc14c4288546733bc8c01c9f94",
+      "credit": "Original BeatDrop clock preset by Incubo_ / Se7enSlasher",
+      "sourceUrl": "https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer/blob/a3d551dd530cefac1081b2e241bc2876e1a899ef/resources/Milkdrop2/presets/BeatDrop.Clock.EmberReverie.milk",
+      "externalSamplerClues": [],
+      "ship": false,
+      "assetLicenseEligible": true,
+      "remaining": "Preserve credits/full BSD notice, runtime-test chosen engine and finish native package review."
+    },
+    {
+      "path": "presets/BeatDrop.Clock.LanternTerraces.milk",
+      "sha256": "64a5a5dd68fc97b0ac5357e20cfc8f7b56902b3d0d8feda7f2bf38f3304c892a",
+      "credit": "Original BeatDrop clock preset by Incubo_ / Se7enSlasher",
+      "sourceUrl": "https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer/blob/a3d551dd530cefac1081b2e241bc2876e1a899ef/resources/Milkdrop2/presets/BeatDrop.Clock.LanternTerraces.milk",
+      "externalSamplerClues": [],
+      "ship": false,
+      "assetLicenseEligible": true,
+      "remaining": "Preserve credits/full BSD notice, runtime-test chosen engine and finish native package review."
+    },
+    {
+      "path": "presets/BeatDrop.Clock.OrbitalAlmanac.milk",
+      "sha256": "92c07617803ccc6498abf0ad80c97de7581a096344fd5dfc0d35b1c75abb41a1",
+      "credit": "Original BeatDrop clock preset by Incubo_ / Se7enSlasher",
+      "sourceUrl": "https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer/blob/a3d551dd530cefac1081b2e241bc2876e1a899ef/resources/Milkdrop2/presets/BeatDrop.Clock.OrbitalAlmanac.milk",
+      "externalSamplerClues": [],
+      "ship": false,
+      "assetLicenseEligible": true,
+      "remaining": "Preserve credits/full BSD notice, runtime-test chosen engine and finish native package review."
+    },
+    {
+      "path": "presets/BeatDrop.Clock.PaintedCanyon.milk",
+      "sha256": "83fbe2ee18510c29cf603f16ad59ebe2cb29c9be1d7bccb8a70b4ed574b5677c",
+      "credit": "Original BeatDrop clock preset by Incubo_ / Se7enSlasher",
+      "sourceUrl": "https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer/blob/a3d551dd530cefac1081b2e241bc2876e1a899ef/resources/Milkdrop2/presets/BeatDrop.Clock.PaintedCanyon.milk",
+      "externalSamplerClues": [],
+      "ship": false,
+      "assetLicenseEligible": true,
+      "remaining": "Preserve credits/full BSD notice, runtime-test chosen engine and finish native package review."
+    },
+    {
+      "path": "presets/BeatDrop.Clock.RosewoodAndPorcelain.milk",
+      "sha256": "fa0a28237c5135acb18d0c7964afa64506750118c7d825e5579b31fde9b56c08",
+      "credit": "Original BeatDrop clock preset by Incubo_ / Se7enSlasher",
+      "sourceUrl": "https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer/blob/a3d551dd530cefac1081b2e241bc2876e1a899ef/resources/Milkdrop2/presets/BeatDrop.Clock.RosewoodAndPorcelain.milk",
+      "externalSamplerClues": [],
+      "ship": false,
+      "assetLicenseEligible": true,
+      "remaining": "Preserve credits/full BSD notice, runtime-test chosen engine and finish native package review."
+    },
+    {
+      "path": "presets/BeatDrop.Clock.TidalObservatory.milk",
+      "sha256": "669e84c6d670ab5972acdb331c89ffbc4a260f92596ec85c223de829f72cd61c",
+      "credit": "Original BeatDrop clock preset by Incubo_ / Se7enSlasher",
+      "sourceUrl": "https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer/blob/a3d551dd530cefac1081b2e241bc2876e1a899ef/resources/Milkdrop2/presets/BeatDrop.Clock.TidalObservatory.milk",
+      "externalSamplerClues": [],
+      "ship": false,
+      "assetLicenseEligible": true,
+      "remaining": "Preserve credits/full BSD notice, runtime-test chosen engine and finish native package review."
+    }
+  ]
+}

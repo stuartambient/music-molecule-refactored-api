@@ -1,12 +1,14 @@
 import { BrowserWindow } from 'electron';
 import { loadWindowRenderer } from './rendererLocation.js';
+import { applyWindowAlwaysOnTop } from './windowOnTop.js';
 
-export async function createStartupWindow() {
+export async function createStartupWindow({ alwaysOnTop = false } = {}) {
   const window = new BrowserWindow({
     width: 400,
     height: 260,
     frame: false,
     show: false,
+    alwaysOnTop,
     resizable: false,
     minimizable: false,
     maximizable: false,
@@ -30,6 +32,7 @@ export async function createStartupWindow() {
     const loading = loadWindowRenderer(window, 'splash');
     await Promise.all([painted, loading]);
     window.show();
+    applyWindowAlwaysOnTop(window, alwaysOnTop);
     // Give the renderer a visible frame before synchronous database checks begin.
     await window.webContents.executeJavaScript(
       'new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))'

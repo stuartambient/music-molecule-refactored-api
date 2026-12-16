@@ -1,12 +1,15 @@
+import { mainWindowAlwaysOnTopEnabled } from '../shared/displayPreferences.js';
+import { applyWindowAlwaysOnTop } from './windowOnTop.js';
+
 const modes = {
   default: { size: [800, 600], resizable: true },
   'player-library': { size: [660, 500], resizable: true },
   player: { size: [300, 500], resizable: false },
-  mini: { size: [290, 350], resizable: false, pinned: true },
-  'mini-expanded': { size: [380, 620], resizable: false, pinned: true }
+  mini: { size: [290, 350], resizable: false },
+  'mini-expanded': { size: [380, 620], resizable: false }
 };
 
-export function createWindowPresentation(getWindow) {
+export function createWindowPresentation(getWindow, getPreferences = () => ({})) {
   let mode;
   let artwork;
   let currentWindow;
@@ -20,6 +23,10 @@ export function createWindowPresentation(getWindow) {
     return window;
   }
 
+  function applyAlwaysOnTop(window) {
+    applyWindowAlwaysOnTop(window, mainWindowAlwaysOnTopEnabled(getPreferences()));
+  }
+
   function configure(window, next) {
     const config = modes[next];
     if (window.isMaximized()) window.unmaximize();
@@ -28,10 +35,14 @@ export function createWindowPresentation(getWindow) {
     window.setSize(...config.size, false);
     window.setMaximizable(config.resizable);
     window.setResizable(config.resizable);
-    window.setAlwaysOnTop(!!config.pinned);
+    applyAlwaysOnTop(window);
   }
 
   return {
+    refreshAlwaysOnTop() {
+      const window = activeWindow();
+      if (window && !window.isDestroyed()) applyAlwaysOnTop(window);
+    },
     setMode(next) {
       const window = activeWindow();
       if (!modes[next] || mode === next || !window || window.isDestroyed()) return;
@@ -49,12 +60,11 @@ export function createWindowPresentation(getWindow) {
           maximized: window.isMaximized(),
           minimum: window.getMinimumSize(),
           resizable: window.isResizable(),
-          maximizable: window.isMaximizable(),
-          pinned: window.isAlwaysOnTop()
+          maximizable: window.isMaximizable()
         };
         window.setResizable(true);
         window.setMaximizable(true);
-        window.setAlwaysOnTop(false);
+        applyAlwaysOnTop(window);
         window.setMinimumSize(480, 360);
         window.maximize();
         return true;
@@ -72,7 +82,7 @@ export function createWindowPresentation(getWindow) {
         }
         window.setMaximizable(previous.maximizable);
         window.setResizable(previous.resizable);
-        window.setAlwaysOnTop(previous.pinned);
+        applyAlwaysOnTop(window);
       }
       return false;
     }

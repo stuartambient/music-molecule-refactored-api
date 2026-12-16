@@ -28,6 +28,12 @@ class FakeWindow extends EventEmitter {
     return failLoad ? Promise.reject(new Error('Missing splash page')) : Promise.resolve();
   }
   show() { this.shows++; }
+  isVisible() { return this.shows > 0; }
+  isMinimized() { return false; }
+  setAlwaysOnTop(enabled, level) {
+    this.pin = { enabled, level, shown: this.isVisible() };
+  }
+  moveTop() { this.raised = (this.raised || 0) + 1; }
   isDestroyed() { return this.destroyed; }
   destroy() {
     this.destroyed = true;
@@ -93,6 +99,24 @@ test('a splash load failure closes its window and reports the failure', async ()
     assert.equal(latest.destroyed,true);
   } finally {failLoad=false;}
 });
+
+for (const enabled of [false, true]) {
+  test('startup loader follows saved always-on-top = ' + enabled + ' before catalog work', async () => {
+    const opening = createStartupWindow({ alwaysOnTop: enabled });
+    const window = latest;
+    assert.equal(window.options.alwaysOnTop, enabled);
+    window.emit('ready-to-show');
+    await tick();
+    assert.deepEqual(window.pin, {
+      enabled, level: enabled ? (process.platform === 'win32' ? 'pop-up-menu' : 'floating') : 'normal',
+      shown: true
+    });
+    assert.equal(window.raised || 0, enabled && process.platform === 'win32' ? 1 : 0);
+    window.finishFrames();
+    assert.equal(await opening, window);
+    window.destroy();
+  });
+}
 
 test.after(()=>{
   hooks.deregister();

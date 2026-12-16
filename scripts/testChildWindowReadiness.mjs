@@ -9,6 +9,10 @@ const ipcMain = new EventEmitter();
 const mainMessages = [];
 const mainWindow = {
   destroyed: false,
+  pinned: false,
+  isAlwaysOnTop() {
+    return this.pinned;
+  },
   isDestroyed() {
     return this.destroyed;
   },
@@ -25,8 +29,10 @@ class FakeWindow extends EventEmitter {
   constructor(options = {}) {
     super();
     this.options = options;
+    this.pinned = options.alwaysOnTop === true;
     this.destroyed = false;
     this.minimized = false;
+    this.visible = false;
     this.shows = 0;
     this.focuses = 0;
     this.restores = 0;
@@ -66,10 +72,20 @@ class FakeWindow extends EventEmitter {
     this.minimized = false;
     this.restores++;
   }
+  isVisible() { return this.visible; }
+  moveTop() {}
   show() {
+    this.visible = true;
     this.shows++;
   }
+  isAlwaysOnTop() {
+    return this.pinned;
+  }
+  setAlwaysOnTop(value) {
+    this.pinned = value;
+  }
   focus() {
+    this.pinnedAtFocus = this.pinned;
     this.focuses++;
   }
   close() {
@@ -106,7 +122,8 @@ const {
   sendToChild,
   getWindow,
   getWindowNames,
-  broadcastThemePreferences
+  broadcastThemePreferences,
+  refreshChildAlwaysOnTop
 } = createWindowManager({
   getMainWindow: () => currentMainWindow,
   getThemePreferences: () => themePreferences
@@ -135,8 +152,54 @@ const payloads = (window) =>
 test('child readiness is owned by each window', async (suite) => {
   suite.afterEach(() => {
     for (const name of getWindowNames()) getWindow(name).close();
+    mainWindow.pinned = false;
   });
   try {
+    await suite.test('grid, individual editor and artwork search open in the main window topmost band', () => {
+      mainWindow.pinned = true;
+      for (const [name, options] of [
+        ['grid', config],
+        ['track-card', { ...config, layout: 'track-card' }],
+        ['cover', { ...config, preload: 'coverSearchAlt' }],
+        ['tag-cover', { ...config, preload: 'coverSearchAlt', role: 'tag-cover' }]
+      ]) {
+        const child = open(name, data(name), options);
+        assert.equal(child.options.alwaysOnTop, true);
+        assert.equal(child.options.parent, null);
+        assert.equal(child.options.modal, false);
+        paint(child);
+        assert.equal(child.pinnedAtFocus, true);
+        assert.equal(child.focuses, 1);
+      }
+    });
+    await suite.test('toggling always-on-top updates open children without stealing focus', () => {
+      const grid = open('grid'), card = open('card', data('card'), { ...config, layout: 'track-card' });
+      paint(grid);
+      paint(card);
+      assert.equal(grid.isAlwaysOnTop(), false);
+      mainWindow.pinned = true;
+      refreshChildAlwaysOnTop();
+      assert.equal(grid.isAlwaysOnTop(), true);
+      assert.equal(card.isAlwaysOnTop(), true);
+      mainWindow.pinned = false;
+      refreshChildAlwaysOnTop();
+      assert.equal(grid.isAlwaysOnTop(), false);
+      assert.equal(card.isAlwaysOnTop(), false);
+      assert.equal(grid.focuses, 1);
+      assert.equal(card.focuses, 1);
+    });
+    await suite.test('readiness uses the latest pin choice and reopening pins before focusing', () => {
+      const card = open('card', data('card'), { ...config, layout: 'track-card' });
+      mainWindow.pinned = true;
+      paint(card);
+      assert.equal(card.pinnedAtFocus, true);
+      card.minimized = true;
+      card.pinned = false;
+      createOrUpdateChildWindow('card', 'test', { ...config, layout: 'track-card' }, data('new'));
+      assert.equal(card.pinnedAtFocus, true);
+      assert.equal(card.restores, 1);
+      assert.equal(card.focuses, 2);
+    });
     await suite.test(
       'theme launches and updates reach editors without being broadcast to cover search',
       () => {
@@ -168,7 +231,7 @@ test('child readiness is owned by each window', async (suite) => {
       themePreferences = { theme: 'light', mainTheme: 'basic', editorTheme: 'dark' };
       try {
         const editor = open('live-context');
-        assert.equal(editor.options.x, 540);
+        assert.equal(editor.options.x, 740);
         assert.equal(editor.options.y, 340);
         assert.ok(editor.options.webPreferences.additionalArguments.includes('--mainTheme=basic'));
         assert.ok(editor.options.webPreferences.additionalArguments.includes('--editorTheme=dark'));
@@ -215,7 +278,7 @@ test('child readiness is owned by each window', async (suite) => {
         const cover = open('cover', data('cover'), { ...config, parent: 'grid' });
         assert.equal(cover.options.parent, grid);
         assert.equal(cover.options.modal, true);
-        assert.equal(cover.options.x, grid.options.x + 40);
+        assert.equal(cover.options.x, grid.options.x + 240);
         assert.equal(cover.options.y, grid.options.y + 40);
       }
     );
@@ -353,7 +416,7 @@ test('child readiness is owned by each window', async (suite) => {
       grid.minimized = true;
       createOrUpdateChildWindow('grid', 'test', config, data('new'));
       assert.equal(grid.restores, 1);
-      assert.equal(grid.focuses, 1);
+      assert.equal(grid.focuses, 2);
       assert.equal(grid.shows, 2);
       assert.equal(getWindowNames().length, 1);
       assert.deepEqual(payloads(grid).at(-1), data('new'));

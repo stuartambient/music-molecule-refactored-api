@@ -11,7 +11,7 @@ const sections = [
   ['setup', 'Setup / Modify', 'Choose the music folders included in your library.'],
   ['schedule', 'Scheduling', 'Choose when automatic library updates run.'],
   ['playback', 'Playback', 'Choose the audio playback engine.'],
-  ['display', 'Display', 'Choose how Music Molecule draws its windows.'],
+  ['display', 'Display', 'Choose window behavior and graphics settings.'],
   ['preferences', 'Theme Preferences', 'Choose the colors used throughout the app.']
 ];
 

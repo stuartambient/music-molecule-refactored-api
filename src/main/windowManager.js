@@ -2,6 +2,7 @@ import { BrowserWindow, screen } from 'electron';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { childWindowBounds } from './childWindowBounds.js';
+import { applyWindowAlwaysOnTop } from './windowOnTop.js';
 import { guardedIpc, registerWindowAccess, rendererEntryUrl } from './ipcAccess.js';
 import { loadWindowRenderer } from './rendererLocation.js';
 
@@ -10,6 +11,22 @@ const preloadDirectory = path.join(path.dirname(fileURLToPath(import.meta.url)),
 // The application supplies live accessors; this module never imports startup code.
 export function createWindowManager({ getMainWindow, getThemePreferences, confirmClose }) {
   const windows = new Map();
+
+  function childAlwaysOnTop() {
+    const mainWindow = getMainWindow();
+    return !!mainWindow && !mainWindow.isDestroyed() && mainWindow.isAlwaysOnTop();
+  }
+
+  function applyAlwaysOnTop(window) {
+    const enabled = childAlwaysOnTop();
+    applyWindowAlwaysOnTop(window, enabled);
+  }
+
+  function refreshChildAlwaysOnTop() {
+    for (const entry of windows.values()) {
+      if (!entry.closing && !entry.window.isDestroyed()) applyAlwaysOnTop(entry.window);
+    }
+  }
 
   function deliverPendingData(entry) {
     if (
@@ -60,6 +77,7 @@ export function createWindowManager({ getMainWindow, getThemePreferences, confir
       if (existing.readyToShow) {
         if (existing.window.isMinimized()) existing.window.restore();
         existing.window.show();
+        applyAlwaysOnTop(existing.window);
         existing.window.focus();
       }
       return;
@@ -86,6 +104,7 @@ export function createWindowManager({ getMainWindow, getThemePreferences, confir
       show: config.show,
       parent,
       modal: !!config.parent,
+      alwaysOnTop: childAlwaysOnTop(),
       resizable: config.resizable,
       webPreferences: {
         preload: path.join(preloadDirectory, `${config.preload}.js`),
@@ -135,6 +154,8 @@ export function createWindowManager({ getMainWindow, getThemePreferences, confir
       entry.readyToShow = true;
       deliverPendingData(entry);
       window.show();
+      applyAlwaysOnTop(window);
+      window.focus();
     });
     window.on('close', () => {
       entry.closing = true;
@@ -174,6 +195,7 @@ export function createWindowManager({ getMainWindow, getThemePreferences, confir
     sendToChild,
     getWindowNames,
     getWindow,
-    broadcastThemePreferences
+    broadcastThemePreferences,
+    refreshChildAlwaysOnTop
   };
 }

@@ -605,3 +605,38 @@ div #minus path {
   height: 20px;
   --b: 3px;
 }
+
+/* Playback stays visible above search results without becoming a query result. */
+.files-with-search-playback {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.search-playback-track {
+  flex: none;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--ui-border);
+  color: var(--list-font-color);
+}
+.search-playback-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.75rem;
+}
+.search-playback-heading span {
+  opacity: 0.8;
+}
+.search-playback-track .item {
+  grid-template-columns: minmax(0, 1fr) 2rem;
+  margin-bottom: 0;
+}
+.tracks-search-empty {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  padding: 1rem;
+  font-size: 1.1rem;
+}

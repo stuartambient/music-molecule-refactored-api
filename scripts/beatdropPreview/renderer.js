@@ -1,5 +1,7 @@
 const canvas = document.querySelector('canvas'),
   context = canvas.getContext('2d', { alpha: false });
+let playbackHeld = false,
+  hasImage = false;
 let image,
   frames = 0,
   since = performance.now();
@@ -23,7 +25,7 @@ const receiveFrame = (frame) => {
   const draw = (currentFrame, count = 1) => {
     const frame = currentFrame;
     const drawStarted = performance.now();
-    if (frame.width && frame.height) {
+    if (frame.width && frame.height && (!playbackHeld || !hasImage)) {
       if (canvas.width !== frame.width || canvas.height !== frame.height) {
         canvas.width = frame.width;
         canvas.height = frame.height;
@@ -33,6 +35,7 @@ const receiveFrame = (frame) => {
         frame.pixels instanceof ArrayBuffer ? new Uint8ClampedArray(frame.pixels) : frame.pixels
       );
       context.putImageData(image, 0, 0);
+      hasImage = true;
       window.previewStats.sourceFrame = frame.sourceFrame;
       window.previewStats.frames++;
       window.previewStats.width = frame.width;
@@ -105,6 +108,7 @@ document.querySelector('#sizing').onchange = (event) => {
 };
 
 window.preview.onSong((song) => {
+  playbackHeld = song.freeze === true;
   const section = document.querySelector('.song-info');
   section.hidden = !song.title;
   document.querySelector('#song-title').textContent = song.title;
@@ -121,6 +125,7 @@ window.preview.onSong((song) => {
 });
 
 window.preview.onReset?.(() => {
+  hasImage = false;
   waitingFrames = [];
   if (drawRequest !== null) cancelAnimationFrame(drawRequest);
   drawRequest = null;

@@ -1,0 +1,14 @@
+{
+  "url": "https://github.com/Zygo/xscreensaver/blob/906693799e4fb7581436590cf84ecb2d3c9186ba/hacks/glx/glsl/darktransit.glsl",
+  "header": [
+    "// Title:  Dark Transit",
+    "// Author: Matt Vianueva <diatribes@gmail.com>",
+    "// URL:    https://www.shadertoy.com/view/WcdczB",
+    "// Date:   21-Nov-2025",
+    "// Desc:   Dark Transit",
+    "",
+    "// Relicensed as MIT License, by permission, 8-Mar-2026.",
+    ""
+  ],
+  "note": "Header evidence only; retain exact whole-file SHA-256 separately when retrieving source."
+}

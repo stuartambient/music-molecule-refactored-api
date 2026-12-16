@@ -11,7 +11,7 @@ const root = path.resolve(__dirname, '../..'),
   output = path.join(root, 'dist-test/beatdrop');
 const exe = path.join(output, 'win-unpacked/music-molecule-beatdrop-test.exe');
 const resources = path.join(output, 'win-unpacked/resources');
-const addon = path.join(root, 'dist-test/beatdrop-addons/BeatDrop-1.5-private.mmvisualizer');
+const addon = path.join(root, 'dist-test/beatdrop-addons/' + require('../curatedBeatdropPresets.cjs').archiveName);
 const installedRoot = path.join(
   process.env.LOCALAPPDATA,
   'Music Molecule BeatDrop Test/visualizers/beatdrop'
@@ -326,7 +326,7 @@ async function checkExit(instance) {
       throw new Error(error.message + ' ' + auxiliary.errors());
     });
     const presets = await preview.evaluate("document.querySelector('#preset-count').textContent");
-    assert(presets.includes('11,723'), presets);
+    assert.equal(presets, require('../curatedBeatdropPresets.cjs').count + ' presets');
     const oldFrames = await preview.evaluate('window.previewStats.frames');
     await preview.evaluate("document.querySelector('#restart').click()");
     await until(

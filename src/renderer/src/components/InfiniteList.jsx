@@ -12,6 +12,8 @@ import MediaMenu from './MediaMenu';
 import Item from './Item';
 import Loader from './Loader';
 import SearchLoading from './SearchLoading';
+import SearchPlaybackTrack from './SearchPlaybackTrack';
+import { getSearchPlaybackTrack } from '../utility/trackSearchView';
 import { useTracks, useAlbums, useAlbumTracks, usePlaylistDialog } from '../hooks/useDb';
 import '../style/InfiniteList.css';
 
@@ -165,7 +167,14 @@ const InfiniteList = () => {
   const selectedFile = selectedTrackIndex(state, 'tracklistActive', state.tracks);
   const selectedPlaylistTrack = selectedTrackIndex(state, 'playlistActive', state.playlistTracks);
 
-  const playbackPosition = getPlaybackPosition(state, getPlaybackQueue(state));
+  const searchPlaybackTrack =
+    state.listType === 'files' ? getSearchPlaybackTrack(state, tracksSearchTerm) : null;
+  const emptySearchResults =
+    searchPlaybackTrack && !state.tracks.length && !tracksLoading && !tracksError;
+  const playbackPosition =
+    state.activeList === 'tracklistActive'
+      ? state.tracks.findIndex((track) => track.track_id === state.active)
+      : getPlaybackPosition(state, getPlaybackQueue(state));
   const { activeList, listType, listScroll } = state;
   useEffect(() => {
     if (!listScroll || playbackPosition < 0) return;
@@ -375,24 +384,42 @@ const InfiniteList = () => {
                 : 'Loading albums…'
           }
         />
-        {state.listType === 'files' && !state.tracks.length && !tracksLoading && !tracksError ? (
+        {state.listType === 'files' &&
+        !searchPlaybackTrack &&
+        !state.tracks.length &&
+        !tracksLoading &&
+        !tracksError ? (
           <div className="noresults">No results</div>
         ) : null}
         {state.listType === 'albums' && !state.albums.length && !albumsLoading && !albumsError ? (
           <div className="noresults">No results</div>
         ) : null}
         <>
-          <div className={state.listType === 'files' ? 'files' : 'files-list-hidden'}>
+          <div
+            className={
+              state.listType === 'files'
+                ? searchPlaybackTrack
+                  ? 'files files-with-search-playback'
+                  : 'files'
+                : 'files-list-hidden'
+            }
+            style={searchPlaybackTrack ? { height: contSize.height + 'px' } : undefined}
+          >
+            {searchPlaybackTrack && <SearchPlaybackTrack track={searchPlaybackTrack} />}
             {/* <Profiler id="Virtuoso" onRender={onRender}> */}
             <Virtuoso
               className="files-list"
-              style={{ height: `${contSize.height}px` }}
+              style={
+                searchPlaybackTrack ? { flex: 1, minHeight: 0 } : { height: contSize.height + 'px' }
+              }
               ref={fileslistRef}
               data={state.tracks}
               totalCount={state.tracks.length}
               endReached={loadMoreTracks}
               components={{
                 Footer: () => {
+                  if (emptySearchResults)
+                    return <div className="noresults tracks-search-empty">No search results</div>;
                   if (tracksInitialLoading) return null;
                   if (tracksLoading) {
                     return <div className="item itemloading">Loading...</div>;

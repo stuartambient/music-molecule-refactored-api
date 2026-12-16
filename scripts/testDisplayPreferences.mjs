@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { test } from 'node:test';
-import { hardwareAccelerationEnabled, displaySettings } from '../src/shared/displayPreferences.js';
+import { hardwareAccelerationEnabled, mainWindowAlwaysOnTopEnabled, displaySettings } from '../src/shared/displayPreferences.js';
 import { createApplicationRestart, DEV_RESTART_EXIT_CODE } from '../src/main/applicationRestart.js';
 import { createTagSaveQueue } from '../src/main/tagSaveDelivery.js';
 import { validateIpcArguments } from '../src/main/ipcValidation.js';
@@ -14,7 +14,7 @@ test('old/new profiles default on; only explicit false disables and startup stat
     assert.equal(hardwareAccelerationEnabled(preferences), true);
   assert.equal(hardwareAccelerationEnabled({ hardwareAcceleration: false }), false);
   assert.deepEqual(displaySettings({ hardwareAcceleration: false }, true),
-    { enabled: false, runningEnabled: true, restartRequired: true });
+    { enabled: false, runningEnabled: true, restartRequired: true, mainWindowAlwaysOnTop: false });
   assert.equal(displaySettings({ hardwareAcceleration: true }, true).restartRequired, false);
   assert.equal(displaySettings({}, false).restartRequired, true);
 });
@@ -103,4 +103,16 @@ test('tag queue remains busy until all queued workers exit, including post-resul
   workers[1].emit('exit', 0);
   await second;
   assert.equal(queue.isBusy(), false);
+});
+
+test('always-on-top defaults off and only a main-window boolean can be saved', () => {
+  for (const preferences of [{}, { mainWindowAlwaysOnTop: false }, { mainWindowAlwaysOnTop: 'true' }])
+    assert.equal(mainWindowAlwaysOnTopEnabled(preferences), false);
+  assert.equal(displaySettings({ mainWindowAlwaysOnTop: true }, true).mainWindowAlwaysOnTop, true);
+  assert.equal(displaySettings({ mainWindowAlwaysOnTop: true }, true).restartRequired, false);
+  for (const value of [true, false])
+    assert.doesNotThrow(() => validateIpcArguments('save-preferences', [{ mainWindowAlwaysOnTop: value }], 'main'));
+  for (const value of ['false', 1, null])
+    assert.throws(() => validateIpcArguments('save-preferences', [{ mainWindowAlwaysOnTop: value }], 'main'));
+  assert.throws(() => validateIpcArguments('save-preferences', [{ mainWindowAlwaysOnTop: true }], 'editor'));
 });

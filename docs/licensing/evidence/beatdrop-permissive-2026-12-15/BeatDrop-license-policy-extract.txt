@@ -1,0 +1,22 @@
+Source: https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer/blob/a3d551dd530cefac1081b2e241bc2876e1a899ef/README.md
+
+# License
+
+[license]: #license
+
+This repository is licensed under the 3-Clause BSD License ([LICENSE](LICENSE) or [https://opensource.org/licenses/BSD-3-Clause](https://opensource.org/licenses/BSD-3-Clause)) with the exception of where otherwise noted.
+
+Although the original Matthew van Eerde's [loopback-capture](https://github.com/mvaneerde/blog) project didn't explicitly state the license, the author has been kind enough to provide the [license clarification](
+https://blogs.msdn.microsoft.com/matthew_van_eerde/2014/11/05/draining-the-wasapi-capture-buffer-fully/)
+
+> ## Sunny March 29, 2015 at 11:06 pm
+> Hi. Just wondering is this open source? I'm looking for something like this for my school project.
+>
+> ## Maurits [MSFT] March 30, 2015 at 8:35 am
+> @Sunny do with the source as you like.
+
+All changes in this repository to the original Matthew's code are published either under the terms of BSD license or the license provided by original author.
+
+# Contributions
+
+Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in the work by you, shall be licensed as above.

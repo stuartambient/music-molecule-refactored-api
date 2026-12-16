@@ -1,5 +1,7 @@
 # Visualizer licensing inventory
 
+Latest asset follow-up: [16 December 2026 candidate hash/license review](BEATDROP_PERMISSIVE_CANDIDATE_REVIEW.md). Explicit maintainer grants establish the asset-license basis for ten original clocks (BSD-3-Clause) and 30 selected Milksplat ports (MIT chosen for originals and HLSL adaptations). The current private dev pack uses 35 compatible presets; see [runtime checks and exclusions](BEATDROP_CURATED_RUNTIME_TEST.md). Native dependency checks still precede any public add-on release.
+
 Reviewed 13 December 2026, after application merge `5122ad6`.
 
 This report covers the visualizer additions: included Butterchurn, twelve selected presets, and the optional private BeatDrop 1.5 pack. It is an inventory and release-gap assessment, not public-distribution clearance or a full license audit of Music Molecule. Existing Electron, mpv and the rest of the application dependency tree need their own release review. No public package was uploaded and no permissions were requested from third parties.

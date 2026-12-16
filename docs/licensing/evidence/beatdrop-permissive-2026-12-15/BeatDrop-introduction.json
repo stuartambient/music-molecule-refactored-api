@@ -1,0 +1,448 @@
+{
+  "url": "https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer/commit/d7cbbd00eea908d4ae1ff5ceb21ad39b1f927373",
+  "sha": "d7cbbd00eea908d4ae1ff5ceb21ad39b1f927373",
+  "commit": {
+    "author": {
+      "name": "Incubo_",
+      "email": "alexandruvegas303@gmail.com",
+      "date": "2026-11-19T20:16:29Z"
+    },
+    "committer": {
+      "name": "Incubo_",
+      "email": "alexandruvegas303@gmail.com",
+      "date": "2026-11-19T20:16:29Z"
+    },
+    "message": "Incredibly stressful preset re-fixes and...\n\n...very exciting new presets\n\n- I've checked MilkDrop v1.04/v1.04b's evaluation library and I found what bitwise AND and OR caused from, so I refixed them to look identical to original one from past years! We brought the nostalgia back for sure! Check the forum post here: https://forums.winamp.com/forum/visualizations/milkdrop/4983134-regarding-milkdrop-v1-04-v2-0-s-bitwise-and-and-or-expressions\n- Very beautiful and exciting presets that you haven't seen before! These includes: ported Milksplat presets to MilkDrop (credit: https://github.com/delphium226/milksplat), Karlos-fr's Lactea presets (credit: https://github.com/Karlos-fr/lactea; not to be confused with M0Rf30's the same project name), few Spotiamp+ presets and much more!\n\nYou guys are very much talented! ðŸ™Œ\nKeep up creating! I need more like these! :)\n\nCo-Authored-By: Ã‡AÄžAN TURGUT <caganturgut@cayadev.com>\nCo-Authored-By: delphium226 <71094028+delphium226@users.noreply.github.com>\nCo-Authored-By: Karlos-fr <255556461+karlos-fr@users.noreply.github.com>\nCo-Authored-By: Ahmet <64607713+fdeox@users.noreply.github.com>\nCo-Authored-By: IkeC <king.of.all.cosmos@gmail.com>\nCo-Authored-By: Xor <xor@xordev.com>",
+    "tree": {
+      "sha": "312c083ada48994c219656cefd8c72dc853cc42a",
+      "url": "https://api.github.com/repos/OfficialIncubo/BeatDrop-Music-Visualizer/git/trees/312c083ada48994c219656cefd8c72dc853cc42a"
+    },
+    "url": "https://api.github.com/repos/OfficialIncubo/BeatDrop-Music-Visualizer/git/commits/d7cbbd00eea908d4ae1ff5ceb21ad39b1f927373",
+    "comment_count": 0,
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "files": [
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Abelian Sandpile.milk",
+      "sha": "e572cf5f88191deb85f77e781f5111ffda603427",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Aurora Sweep.milk",
+      "sha": "b890042367c9b04e366ff80496c857ef1baabb27",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Bass Tunnel.milk",
+      "sha": "1a1aa8a3a51d1fd6a05db6b68e5480512f496ba9",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Bioluminescent Surf.milk",
+      "sha": "d59379bc40b12d73091175079f902d100951d043",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Blazar Jet.milk",
+      "sha": "ea9cb0801101a9e704cf6c45ea0320b66c211720",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Boreal Veil.milk",
+      "sha": "b3625b2c47394ec3622ce4dc8247d24a50a8e8a2",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Bubble Chamber.milk",
+      "sha": "12095bd823e605caa624158ab7d582081cc857d8",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Circuit City.milk",
+      "sha": "2da4846efd3b1399557b46cb8d3c36df676a381c",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Complex Poles.milk",
+      "sha": "bc5f55d603c046e2ca2641d6ff82be5c5dcd2984",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Crystal Geode.milk",
+      "sha": "55951bb9da2c86d5637b97f1e1cd5e262064f51a",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Demoscene Plasma.milk",
+      "sha": "36909a86117dc3d22d101014ec6553aff2304920",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Desert Milky Way.milk",
+      "sha": "28be87f032f2c83e1cc51ae28611acba3e8394ac",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Double Pendulum.milk",
+      "sha": "e63566428eb12d258f3fde1f4a5cf8593e5df727",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Ebru Tide.milk",
+      "sha": "6ed8051a45b21c74123598cafc3925afae7cdb39",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Ember Rain.milk",
+      "sha": "3c5d9dbdc89586b466674a6b4cf083cc6101a4de",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Equalizer Skyline.milk",
+      "sha": "f2f7f1c0269c981a2289201ffeaf18de518a4cdb",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Event Horizon.milk",
+      "sha": "e23518ea46a935822bd53b8a61f9a1ce1c116e4c",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Ferrofluid.milk",
+      "sha": "73d7089755e60007205bdb0a02e79194dd9bccb6",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Fireworks Symphony.milk",
+      "sha": "f4406d10bbcf76cb8e1800e1814ebab3cc378194",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Flower of Life.milk",
+      "sha": "c3660390bb176944c1143134db1807250fcb4391",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Fourier Epicycles.milk",
+      "sha": "fcd289ce3086cfea9acfe75c548d0e24df0bba7b",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Fractal Reliquary.milk",
+      "sha": "92b48727e3fe9fa0e303c9f2a2b1f663d197fdaf",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Frost Bloom.milk",
+      "sha": "bed7b1d2e16e76da52b13ca9dbbfe3c0947acaf4",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Galaxy Collision.milk",
+      "sha": "d87fa47e6fd239200e3e3b9cf040eba3779e1ed0",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Game of Life Garden.milk",
+      "sha": "1f1d2deb8a001bfc709bf139653ea5983878cbb4",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Girih Lattice.milk",
+      "sha": "65a0df4fb0a6c22173eda08bcb35c8800485b3a6",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Glitch Mosaic.milk",
+      "sha": "eee43c88c5e73180c43d317c65b07dfe857300a9",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Harmonograph.milk",
+      "sha": "c6aad5fbe4c4cc51a264a03e47c372426cff80df",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Hex Hive.milk",
+      "sha": "f441ffc5c0026fc69b858f4a8bf48b95c3abae72",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Hopf Fibration.milk",
+      "sha": "89b1d06b6b0fcb9e80bd9830dcba925f0d2a73b0",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Hyperbolic Tiling.milk",
+      "sha": "e4b2dedb4b53d4bfafa0f0e06bc7ec46119799e7",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Hyperspace Jump.milk",
+      "sha": "3b7ee1d1551735c00f9a012d2ecda3f4ef0ea1c1",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Impossible Geometry.milk",
+      "sha": "e67efe74cc75c06f3c79305d329af8ec6b25a371",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Indra's Pearls.milk",
+      "sha": "602e1bd65d674f5c3d1f102aaa31d36b6604e64a",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Infinite Coil.milk",
+      "sha": "3438ee45723475bf05e232a3f64f90f87775ebda",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Ink Bloom.milk",
+      "sha": "ebaacde145485c6c28b5f23652d31879896a6ded",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Interstice.milk",
+      "sha": "199817d42e699998f2808de16c6c9fca4abc8839",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Julia Morph.milk",
+      "sha": "a403496a79f6adfb0fa7b5b8d6da0ac46787cc3d",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Kaleido Spin.milk",
+      "sha": "b7660c2f30f5b40d5f9ccc4796c9c7cbcc511b2a",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Kelvin-Helmholtz Clouds.milk",
+      "sha": "2d9784bc2a9d2eddd6750e8912ce92b4ca7f6331",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Klein Bottle.milk",
+      "sha": "1d1645549a7bce2e1494e745aa0e504eceb22565",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Knot Theory.milk",
+      "sha": "132ce0a9de0063ce979f72ac8706dcbe46220568",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Kuramoto Fireflies.milk",
+      "sha": "b7afd57af9f62f38fff79155bd9f8ae44c3c9506",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Laser Cathedral.milk",
+      "sha": "140c58e41439089e4f2ef71f8bf023f6e33468e4",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Lava Lamp.milk",
+      "sha": "36a3b1bfced4c351d22c6d0009992d1d589b990b",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Lichtenberg Figures.milk",
+      "sha": "541075d85156fb7ca1e33d37da098e57289947c5",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Lindenmayer Garden.milk",
+      "sha": "eae83ddf4d01c1e9a795b202a6c01e5e412affc2",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Liquid Chrome.milk",
+      "sha": "27f155f8fe2bc882a573c26e082970940d0d8c15",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Lorenz Butterfly.milk",
+      "sha": "4dac65b6fc8b1308f90b9cdb570725cae99f3edf",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Lumen Cathedral.milk",
+      "sha": "bacbac46f66fc76b611e5192ef55115470ed4b03",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Magnetosphere.milk",
+      "sha": "2d8b5980a7282430273c00396005c489bf2234b7",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Mandelbrot Dive.milk",
+      "sha": "79fddc24e0b11d7ec4f82145754b02f583481293",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Mercury Metaballs.milk",
+      "sha": "14a254425e7294df26eed40f1b0c11ec6253d58e",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - MÃ¶bius Ribbon.milk",
+      "sha": "b999df36783869dab41d6227bcbb60da96dda726",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Nebula Flythrough.milk",
+      "sha": "2ae33a42378b923e6e4ff0c8e70b304eef74c4ff",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Neon Koi Pond.milk",
+      "sha": "76206057235d73f4589e12a2d744037baca3ed08",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Neon Orbit.milk",
+      "sha": "7d1e3160995e7669d7fea02d52c6b2233892fed0",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Neural Storm.milk",
+      "sha": "39a376063e58de6de68cb7c6bdd760c9b9dc41d2",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Newton Fractal.milk",
+      "sha": "674e2ccb4563380e5a00985821aa61b2b85d38ce",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Origami Polyhedra.milk",
+      "sha": "5e08f10cf205436c6ad588e1647cebc576c70f41",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Pendulum Wave.milk",
+      "sha": "12e585fb9c0396f3ba5d5a887d09faf7bd85c4c1",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Plasma Globe.milk",
+      "sha": "d0f8c9f9955b6c4746aa3658371a2f43255ccc70",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Prism Drift.milk",
+      "sha": "81dddde0419303eaf37309333b82b874c0437cc5",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Pulsar.milk",
+      "sha": "6fb5044e7b8794e09195fb438fb2f1f3c7ce5622",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Pulse Grid.milk",
+      "sha": "d2eff9fb641e49d66d2b53e271e7dbbe06d7dee3",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Quantum Orbitals.milk",
+      "sha": "2d66f33779284aa884b58bf7f1d9ffc1190e2253",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Rorschach Bloom.milk",
+      "sha": "0f6b59de521cc4ddfcc10ac7b4098f272e40bff9",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Rule 30 Cascade.milk",
+      "sha": "88e6d37b1e1a4ab291d458f81570281958b782e0",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Saturn's Rings.milk",
+      "sha": "3a2ee8e8b7e9b347e0c5502a598d78df4a0c9b99",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Silk Attractor.milk",
+      "sha": "3a5ca42b3a9d3802b36062a0a05a39542c963dbe",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Singing Sand.milk",
+      "sha": "c5a7de51591edb8251b3982eaab8c627c511a111",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Smoke Rings.milk",
+      "sha": "ec74d904497431951a621a2668323fdace0de82f",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Soap Film.milk",
+      "sha": "74c845d13c6f934998775cf346dd1017e7279fae",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Solar Surface.milk",
+      "sha": "dc1b2b918ea5c5cf238ce55651caff7af1a6abb9",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Spectrum Mountains.milk",
+      "sha": "121c2cb5dbb825fed1a475fff1cea2e322ae75dc",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Spiral Galaxy.milk",
+      "sha": "41e2d6591e9f688fbaa27422c6cd4eb6d32dd349",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Spirograph Engine.milk",
+      "sha": "6a21d3d77bd75009d35e9cc4c7b1006de604b8ec",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Starfield Warp.milk",
+      "sha": "8de4e594f38622bdd14e5e5b9c6e3832fe1666c4",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Starling Murmuration.milk",
+      "sha": "99bf9e689603064dc027af0b8caa4341e962ec18",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Tesseract Drift.milk",
+      "sha": "79257a67061218b65cf208a45684a4308641a768",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Three Body Problem.milk",
+      "sha": "480229f9b150472e8776d3c6cc20d7e203478f3b",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Topographic Map.milk",
+      "sha": "77ff8734b3352fdc823cd77948ea32e911586c51",
+      "status": "added"
+    },
+    {
+      "filename": "resources/Milkdrop2/presets/Milksplat - Total Eclipse.milk",
+      "sha": "3facb3dfb7f232e7d713cc74111ca70b1ce49b69",
+      "status": "added"
+    }
+  ],
+  "note": "Filtered evidence; unrelated commit files and patches omitted."
+}

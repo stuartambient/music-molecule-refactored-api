@@ -1,0 +1,904 @@
+{
+  "sources": [
+    {
+      "preset": "presets/Milksplat - Abelian Sandpile.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/sandpile.splat",
+      "sha256": "3abfe34085e671187cd1f360372023249344269a0f3ac4ed16401e161fe17e7c",
+      "meta": {
+        "name": "Abelian Sandpile",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Aurora Sweep.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/aurora-sweep.splat",
+      "sha256": "83d674eee934188baed7d35d941f597e9d99cbc247a8f553680f155e03a9def1",
+      "meta": {
+        "name": "Aurora Sweep",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Bass Tunnel.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/bass-tunnel.splat",
+      "sha256": "668fadc31d0b2671cc6d75b67a7f7f929b0e26ff1ae12e52629c25b46a0c68bd",
+      "meta": {
+        "name": "Bass Tunnel",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Bioluminescent Surf.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/bioluminescent-surf.splat",
+      "sha256": "432614c01e768bc8f32a6fb7e69519ca65658e7833a6db26c6752a9c02f49d21",
+      "meta": {
+        "name": "Bioluminescent Surf",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Blazar Jet.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/blazar-jet.splat",
+      "sha256": "227d978bdf824482638cc27ce2e8252b34ff7d74b5dfe229b81b697b03007fdd",
+      "meta": {
+        "name": "Blazar Jet",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Boreal Veil.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/boreal-veil.splat",
+      "sha256": "08e3d918f336d72312804329643eda0f6e0336d0488036fb4cd4f76b90eba8c1",
+      "meta": {
+        "name": "Boreal Veil",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Bubble Chamber.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/bubble-chamber.splat",
+      "sha256": "ac220ad3323ef71f250d848c995fc87a6ce4833d7982cdb60ad898e7aca8bbe1",
+      "meta": {
+        "name": "Bubble Chamber",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Circuit City.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/circuit-city.splat",
+      "sha256": "936b7d6655d36dae4b7a4e3e572917d8448cdae977ffd1c49f819f9b455d4690",
+      "meta": {
+        "name": "Circuit City",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Complex Poles.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/complex-poles.splat",
+      "sha256": "d336cc39986f47b8aa07402698816d66009af7b24ffe27ed9d860b5582d9599c",
+      "meta": {
+        "name": "Complex Poles",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Crystal Geode.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/crystal-geode.splat",
+      "sha256": "bc0e98f88662e82c4a8064aeb5d6094d5f60478f9240f157e5893ec3214fa713",
+      "meta": {
+        "name": "Crystal Geode",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Demoscene Plasma.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/demoscene-plasma.splat",
+      "sha256": "f98b2dd6fe1c150da99d0ac1632111c5d2e9711ff99c48a33dc41a1d62b0831a",
+      "meta": {
+        "name": "Demoscene Plasma",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Desert Milky Way.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/desert-milky-way.splat",
+      "sha256": "0349c43f5a04296fc1126d4c2ee8409827186492187b866a6285fa2f14a9a1ad",
+      "meta": {
+        "name": "Desert Milky Way",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Double Pendulum.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/double-pendulum.splat",
+      "sha256": "cc7f187e72d525a078f056ef9f8662346fc563c461cb462f79b05f381476c194",
+      "meta": {
+        "name": "Double Pendulum",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Ebru Tide.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/ebru-tide.splat",
+      "sha256": "5948f008f5a78b5888f9e1a44bc57886f316940faef368f9bc11a9d8154f691f",
+      "meta": {
+        "name": "Ebru Tide",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Ember Rain.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/ember-rain.splat",
+      "sha256": "4a3b1674575811229c08b6d205af62bac40781813078e8878890a675e315b022",
+      "meta": {
+        "name": "Ember Rain",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Equalizer Skyline.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/equalizer-skyline.splat",
+      "sha256": "0ebff39fa13b689c932714c952d6d60382cd66e09d437bf250d55aae1e1e5dd0",
+      "meta": {
+        "name": "Equalizer Skyline",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Event Horizon.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/event-horizon.splat",
+      "sha256": "4eab7ea60f58f334f9dbbf77f91828858a62be7ab1d3c5892f557e039b9f5416",
+      "meta": {
+        "name": "Event Horizon",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Ferrofluid.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/ferrofluid.splat",
+      "sha256": "0f9758ac9b597c460ad5f533ca8d052f796cf2e08ec324aecbc40bdc134b24ce",
+      "meta": {
+        "name": "Ferrofluid",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Fireworks Symphony.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/fireworks-symphony.splat",
+      "sha256": "6f2120cd02bb93b56b830cb62de421a8e9ae28c1574bba8d64edb1cd8176d3c9",
+      "meta": {
+        "name": "Fireworks Symphony",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Flower of Life.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/flower-of-life.splat",
+      "sha256": "143ea22a38157b3af0709b55e595ef15b885c35df0f4563632b24a07f7fbf322",
+      "meta": {
+        "name": "Flower of Life",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Fourier Epicycles.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/fourier-epicycles.splat",
+      "sha256": "5ae7ab15f01cc5c9ce401c78947db1eaf9c6ba90ec18acdfa05a00fb5f6a4813",
+      "meta": {
+        "name": "Fourier Epicycles",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Fractal Reliquary.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/fractal-reliquary.splat",
+      "sha256": "36ac835701acfdf64675a1d6f808ce9f7e33abc375ac52b21cdbfa0892f9ccc7",
+      "meta": {
+        "name": "Fractal Reliquary",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Frost Bloom.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/frost-bloom.splat",
+      "sha256": "e264c76fb7fff68572bd3a2264c145dd751e5f623fc114c1b812deeeb962e734",
+      "meta": {
+        "name": "Frost Bloom",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Galaxy Collision.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/galaxy-collision.splat",
+      "sha256": "9335980c767f97a815ab37c7d0beed29e1b89952686f09be9b875e01064514ab",
+      "meta": {
+        "name": "Galaxy Collision",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Game of Life Garden.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/game-of-life-garden.splat",
+      "sha256": "16010f5ba45c69a6401c09b476ed266e2a470332d73eebdfd542928beee177a1",
+      "meta": {
+        "name": "Game of Life Garden",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Girih Lattice.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/girih-lattice.splat",
+      "sha256": "0d90a196f30c678ecb1b0d45203dcfc0b0420869cd2d5d05068048ed1abb76ab",
+      "meta": {
+        "name": "Girih Lattice",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Glitch Mosaic.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/glitch-mosaic.splat",
+      "sha256": "fffdde4b6e7e76e9dcd5cfc4eb624d65dbf2b0a16ca8b11e62077dec54711cff",
+      "meta": {
+        "name": "Glitch Mosaic",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Harmonograph.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/harmonograph.splat",
+      "sha256": "2dde3c53e0ea2e92719f734c2c79a9b2d4e7e1c95b0aaefa216f3726e4f4a079",
+      "meta": {
+        "name": "Harmonograph",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Hex Hive.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/hex-hive.splat",
+      "sha256": "7eeed3b665a620c92669b9e28c708ffedd1c152e441b87e636c745bb7e3761a1",
+      "meta": {
+        "name": "Hex Hive",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Hopf Fibration.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/hopf-fibration.splat",
+      "sha256": "f7765167587e4b934779993472904f09ce3bb8c1051e13aac12c4df988121f1e",
+      "meta": {
+        "name": "Hopf Fibration",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Hyperbolic Tiling.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/hyperbolic-tiling.splat",
+      "sha256": "5b45f2b6b0263b2954a720adc35e99c40df5aab39fb6bf21aba416c59273f069",
+      "meta": {
+        "name": "Hyperbolic Tiling",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Hyperspace Jump.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/hyperspace-jump.splat",
+      "sha256": "2c14351e43de016e5f927e43e17b7841e4da16d3a1497fb27f258d6bb7ffe7f5",
+      "meta": {
+        "name": "Hyperspace Jump",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Impossible Geometry.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/impossible-geometry.splat",
+      "sha256": "bcc3d2c35bf130540c9359e46acb9c807f278bfe5b8b2c88e01d64768c764899",
+      "meta": {
+        "name": "Impossible Geometry",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Indra's Pearls.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/indras-pearls.splat",
+      "sha256": "7d6f6eb2e4d931148bcf5401de854d62f9608b5ab086cb440dac3bc1c7f9bf00",
+      "meta": {
+        "name": "Indra's Pearls",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Infinite Coil.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/infinite-coil.splat",
+      "sha256": "f8d162313590df8d53ea14cfa16e5b2733254cba7a4b100fff4e42f26f03d253",
+      "meta": {
+        "name": "Infinite Coil",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Ink Bloom.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/ink-bloom.splat",
+      "sha256": "471b137fd06805ee11cc8853e985351d00848e1acfe21f007f665e2f8576da4b",
+      "meta": {
+        "name": "Ink Bloom",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Interstice.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/interstice.splat",
+      "sha256": "8ff69eb0046f1f80fb0a2e3b944db46f6fa5845bee9f5b361c8038bb0d2db3e4",
+      "meta": {
+        "name": "Interstice",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Julia Morph.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/julia-morph.splat",
+      "sha256": "44913abcb094e757e5b676abc40bf7d9d491288eb944fd3455c95696942533b7",
+      "meta": {
+        "name": "Julia Morph",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Kaleido Spin.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/kaleido-spin.splat",
+      "sha256": "faac58845634028c1a274e4db9c1067daa49036a0e4a305f121be786f17ed3da",
+      "meta": {
+        "name": "Kaleido Spin",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Kelvin-Helmholtz Clouds.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/kelvin-helmholtz.splat",
+      "sha256": "fa825c27236672ac74edc7d40a83b40e5a7a216c51ef039494b0418d9b03c274",
+      "meta": {
+        "name": "Kelvin-Helmholtz Clouds",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Klein Bottle.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/klein-bottle.splat",
+      "sha256": "aace842cbf9b098da155a99bdc756ffdf9b6bbfd51596203770fcd2bd4f8a58f",
+      "meta": {
+        "name": "Klein Bottle",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Knot Theory.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/knot-theory.splat",
+      "sha256": "e6e3070bfccad122c89951685fcf52c4af2df7a1c3a37fb42c32326dd81bf1ed",
+      "meta": {
+        "name": "Knot Theory",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Kuramoto Fireflies.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/kuramoto-fireflies.splat",
+      "sha256": "bf1406eebfc5891300f95dd8ba3425356f79f67eeaeadafe2e3253e00dcf7d80",
+      "meta": {
+        "name": "Kuramoto Fireflies",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Laser Cathedral.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/laser-cathedral.splat",
+      "sha256": "8988abafd6d05bb60bcbd7c415b3e36586163b97ac211b4eeb69fd630c698906",
+      "meta": {
+        "name": "Laser Cathedral",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Lava Lamp.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/lava-lamp.splat",
+      "sha256": "fde519ec90372f261f49df768813b7375070906a1424d8118243dbbd99ba225b",
+      "meta": {
+        "name": "Lava Lamp",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Lichtenberg Figures.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/lichtenberg-figures.splat",
+      "sha256": "bc71a9eda240fb4ac77e2ec500ee4b2102de19f48fc2cba35a197cbabaee1c72",
+      "meta": {
+        "name": "Lichtenberg Figures",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Lindenmayer Garden.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/lindenmayer-garden.splat",
+      "sha256": "16828c92ed4a44d4856a5fc243cfc6ddbc8d751bebc77b4ca0f18f20072009be",
+      "meta": {
+        "name": "Lindenmayer Garden",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Liquid Chrome.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/liquid-chrome.splat",
+      "sha256": "25f56af9004681c77090a97bd66885aaf60bae622383fb1cb74ce35a2d52be31",
+      "meta": {
+        "name": "Liquid Chrome",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Lorenz Butterfly.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/lorenz-butterfly.splat",
+      "sha256": "83eb4df1a5cfb2579b9fa89256bb9f2566a4c47af1504219909f672405fcdb8c",
+      "meta": {
+        "name": "Lorenz Butterfly",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Lumen Cathedral.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/lumen-cathedral.splat",
+      "sha256": "1e52559e7ce16501af8075f6ac23c852c269875791b4369ea1a48b82b70a57d9",
+      "meta": {
+        "name": "Lumen Cathedral",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Magnetosphere.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/magnetosphere.splat",
+      "sha256": "a3ed87c5948eff0e61a70162bf74b63fae3c51b0732eb5af6a371981c82c1278",
+      "meta": {
+        "name": "Magnetosphere",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Mandelbrot Dive.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/mandelbrot-dive.splat",
+      "sha256": "19dde0c83c89080ea07fca6b139a677cbd8d01824f7a95b1baae7f24f8dcddf2",
+      "meta": {
+        "name": "Mandelbrot Dive",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Mercury Metaballs.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/mercury-metaballs.splat",
+      "sha256": "ed3c9b681f13a438242ab79e8e61e461de74b565766d58095648c19b536bcf1b",
+      "meta": {
+        "name": "Mercury Metaballs",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Möbius Ribbon.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/mobius-ribbon.splat",
+      "sha256": "26178dc856638fea14f83f279b7e5529453308930f69d54923d8baaab6871015",
+      "meta": {
+        "name": "Möbius Ribbon",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Nebula Flythrough.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/nebula-flythrough.splat",
+      "sha256": "ba673a886d1ca8ecb5b1bd29551a0a3adc710f67500c36f7c3fcab2ca668cb37",
+      "meta": {
+        "name": "Nebula Flythrough",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Neon Koi Pond.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/neon-koi-pond.splat",
+      "sha256": "dd25158cbffd3e3c2240d5b0aecc07f62c2d4c1432ef211972bb6680bb822666",
+      "meta": {
+        "name": "Neon Koi Pond",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Neon Orbit.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/neon-orbit.splat",
+      "sha256": "fd628f260e787b6db77b7e1e0e2a55230d2240d526eb728d4cbd708aa380c87d",
+      "meta": {
+        "name": "Neon Orbit",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Neural Storm.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/neural-storm.splat",
+      "sha256": "68a15135c201b66045f1945db4491f0cbad39e9075fb962d8cd2fe1ea64e598d",
+      "meta": {
+        "name": "Neural Storm",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Newton Fractal.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/newton-fractal.splat",
+      "sha256": "c3a33309b3d53c60e3cb105841efac21f32112b2268cd3258d8713c3e5e9a851",
+      "meta": {
+        "name": "Newton Fractal",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Origami Polyhedra.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/origami-polyhedra.splat",
+      "sha256": "931dffe02a49db8ec9fb072528043108bdd101f809bf9be7ea5491dfb0c6a7e9",
+      "meta": {
+        "name": "Origami Polyhedra",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Pendulum Wave.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/pendulum-wave.splat",
+      "sha256": "9e524194bf593539509ce5d91c50ef2e86287012faacf401a19fa0a588eeb576",
+      "meta": {
+        "name": "Pendulum Wave",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Plasma Globe.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/plasma-globe.splat",
+      "sha256": "9081fd9758168e47bf163da82b7108e377f0cf8031ef98cea65c07ac370753d5",
+      "meta": {
+        "name": "Plasma Globe",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Prism Drift.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/prism-drift.splat",
+      "sha256": "7fa77e2e4f67ba670e74cb190410096cf32a4eb22564ed1fbb05a1ab4e32d69a",
+      "meta": {
+        "name": "Prism Drift",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Pulsar.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/pulsar.splat",
+      "sha256": "0baf87df267c11d893f76ebe09d5b35eff8fb22331e4d4e78c5ee3fe68e4a85a",
+      "meta": {
+        "name": "Pulsar",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Pulse Grid.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/pulse-grid.splat",
+      "sha256": "f5bfc0250a2f55ed02abe0a88aa1c6dc3aefa6e7fa263de783f149815dc95d89",
+      "meta": {
+        "name": "Pulse Grid",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Quantum Orbitals.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/quantum-orbitals.splat",
+      "sha256": "e9ca0b2cc24ff9c3cd202332c44598d6ba798be68f8c591297c58e49fde717bb",
+      "meta": {
+        "name": "Quantum Orbitals",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Rorschach Bloom.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/rorschach-bloom.splat",
+      "sha256": "ceb3601dd12e63b043ea40ee2f4f71b5adb590f1f926b7f6ed6270675c1c0cb3",
+      "meta": {
+        "name": "Rorschach Bloom",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Rule 30 Cascade.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/rule-30-cascade.splat",
+      "sha256": "0d6ac244abaff13a100e143bcfab44d1bcbc88c3dd04f7842c6dcef37861c417",
+      "meta": {
+        "name": "Rule 30 Cascade",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Saturn's Rings.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/saturns-rings.splat",
+      "sha256": "0797a32558607aa576ee0f969b6b430aa7e977fbc01d7485e8e82a3c7e660610",
+      "meta": {
+        "name": "Saturn's Rings",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Silk Attractor.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/silk-attractor.splat",
+      "sha256": "1a9f9ab4514f321d64ba9e7d85b3340f903f7f711df414ed788f864f21f3b528",
+      "meta": {
+        "name": "Silk Attractor",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Singing Sand.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/singing-sand.splat",
+      "sha256": "efd2fcbd90965195787dd2fd77eb0b9f61b0e492a43ac60c6f59528955098da2",
+      "meta": {
+        "name": "Singing Sand",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Smoke Rings.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/smoke-rings.splat",
+      "sha256": "2fae85d2190345362c2e9ab82f3dcc7cefa885d2fd5d35ca2649cdaedf0c7ee0",
+      "meta": {
+        "name": "Smoke Rings",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Soap Film.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/soap-film.splat",
+      "sha256": "df1a06d9495b238e56622ec85939aa60902e5232eb0b75f81971d9145411e327",
+      "meta": {
+        "name": "Soap Film",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Solar Surface.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/solar-surface.splat",
+      "sha256": "f20ee7639117d161bb0312c41050619d662999bb70a83c2da4475a4f88045ae4",
+      "meta": {
+        "name": "Solar Surface",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Spectrum Mountains.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/spectrum-mountains.splat",
+      "sha256": "c5205fecb0b9858d3c769b1a121f4d01974b2a815281683f5a0b874bb4899063",
+      "meta": {
+        "name": "Spectrum Mountains",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Spiral Galaxy.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/spiral-galaxy.splat",
+      "sha256": "3ed1bc9a76a4cbe4b2d1fb2472bb37bad313570b97ed1df57a3b3fbddcd5ae8d",
+      "meta": {
+        "name": "Spiral Galaxy",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Spirograph Engine.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/spirograph-engine.splat",
+      "sha256": "614f67c9afda7f16f0812796f58abc1ce461634996b5d09ef1dad3f88fecded1",
+      "meta": {
+        "name": "Spirograph Engine",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Starfield Warp.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/starfield-warp.splat",
+      "sha256": "b239b91fd3a26299289ef9a616e924e1f3d1b10b2244611c044081d107a09f92",
+      "meta": {
+        "name": "Starfield Warp",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Starling Murmuration.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/starling-murmuration.splat",
+      "sha256": "a2bc6904c24e90ecc1f6eeb3a7f0c973e304a260e23122ae0774908cce963434",
+      "meta": {
+        "name": "Starling Murmuration",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Tesseract Drift.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/tesseract-drift.splat",
+      "sha256": "5fce0da745c83944050c8456c9ef3a717cb1ba3bc7eebb0d0423630cabca443f",
+      "meta": {
+        "name": "Tesseract Drift",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Three Body Problem.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/three-body.splat",
+      "sha256": "e6e62d387e1ff83ac21e89d96fa89afb0d50a08362ee8083958f97c359f99bce",
+      "meta": {
+        "name": "Three Body Problem",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Topographic Map.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/topographic-map.splat",
+      "sha256": "d355e10b7453f55a26e770d03ac62e1cefb400b627e07c30fbe6ece339c6961b",
+      "meta": {
+        "name": "Topographic Map",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Total Eclipse.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/total-eclipse.splat",
+      "sha256": "9f66ad1dc74373932d36c54a576369b541ee2b0e501fa9968672926d2e70d91f",
+      "meta": {
+        "name": "Total Eclipse",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Truchet Maze.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/truchet-maze.splat",
+      "sha256": "f82a03a051b0d1391eccb0e41799ce53e1129231a91219496d40dfa34ebebb51",
+      "meta": {
+        "name": "Truchet Maze",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Turing Reef.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/turing-reef.splat",
+      "sha256": "a113e75ed995fbb7c235d199fb3c92820b6c975d7d60e30da1888868907555d9",
+      "meta": {
+        "name": "Turing Reef",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Volcano Lightning.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/volcano-lightning.splat",
+      "sha256": "e0cd353f11e00ef65fc2895bd9406b6f909bf3b7ee4061150c27b41d31b7fcad",
+      "meta": {
+        "name": "Volcano Lightning",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Voronoi Crystals.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/voronoi-crystals.splat",
+      "sha256": "9825272d00f4a9176b9ed1da29c5db15ed3c3228faafe44789d86e878f2b4c10",
+      "meta": {
+        "name": "Voronoi Crystals",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Vortex Street.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/vortex-street.splat",
+      "sha256": "38dbd6ec6d96bb6a58b4a44f91927397196b1b3e9e5cf4baf5af0e70b718909c",
+      "meta": {
+        "name": "Vortex Street",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Wireframe Planet.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/wireframe-planet.splat",
+      "sha256": "ab3578796f583118f70f7e64cd2c99db62366b1c9118a60b85fee051481b31d3",
+      "meta": {
+        "name": "Wireframe Planet",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    },
+    {
+      "preset": "presets/Milksplat - Wormhole.milk",
+      "url": "https://raw.githubusercontent.com/delphium226/milksplat/dc87fd6a854f544b0a20bfd801055e4850e1e328/presets/wormhole.splat",
+      "sha256": "5c825910039e8f695c427e44dd9580e20f3b4469051d38deb36467be6f6e66d3",
+      "meta": {
+        "name": "Wormhole",
+        "author": "Milksplat",
+        "license": "MIT OR Apache-2.0"
+      }
+    }
+  ]
+}

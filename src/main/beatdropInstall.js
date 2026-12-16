@@ -61,7 +61,7 @@ export function createBeatdropInstaller({ store, getWindow, stopPreview }) {
         await dialog.showMessageBox(owner, {
           type: 'info',
           message: 'BeatDrop is ready',
-          detail: `Open Visualizer → BeatDrop to use it.${pack.privateTestOnly ? '\nThis preset collection is for private testing; redistribution review is still pending.' : ''}`
+          detail: `Open Visualizer → BeatDrop to use it.${pack.privateTestOnly ? '\nThis is a private test pack; native runtime redistribution review is still pending.' : ''}`
         });
       } finally {
         if (progress && !progress.isDestroyed()) progress.destroy();

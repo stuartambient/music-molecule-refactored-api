@@ -1,0 +1,19 @@
+{
+  "updated": "2026-12-16",
+  "initialEvidence": "../beatdrop-permissive-2026-12-15/verification-summary.json",
+  "candidateCount": 113,
+  "presetCount": 112,
+  "textureCount": 1,
+  "snapshotHashMatches": 113,
+  "assetLicenseEligibleCount": 40,
+  "clockCount": 10,
+  "milksplatWithoutExternalTextures": 30,
+  "milksplatCodeLicenseVerified": 90,
+  "milksplatHeldForTextures": 60,
+  "shippingApprovedFiles": 0,
+  "notes": [
+    "Earlier Milksplat conversion hold in comment 20446290 resolved by later comment 20446540 for adaptations the maintainer holds rights in.",
+    "No inferred permission for third-party mashups, unrelated presets or textures.",
+    "All 40 selected files are absent from the audited v1.5 pack; runtime compatibility and native binary redistribution review remain."
+  ]
+}

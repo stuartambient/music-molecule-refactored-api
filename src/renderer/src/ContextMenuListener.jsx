@@ -18,7 +18,11 @@ async function handleContextMenuCommand(command, item, state, dispatch) {
   console.log('command: ', command);
   switch (command) {
     case 'add-track-to-playlist': {
-      const track = state.tracks.find((t) => t.track_id === item.id);
+      const track =
+        state.tracks.find((t) => t.track_id === item.id) ||
+        (state.activeList === 'tracklistActive' && state.playbackTrack?.track_id === item.id
+          ? state.playbackTrack
+          : null);
       if (track) {
         const alreadyInPlaylist = state.playlistTracks.find((e) => e.track_id === item.id);
         if (!alreadyInPlaylist) {

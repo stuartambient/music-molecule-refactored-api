@@ -1,0 +1,35 @@
+{
+  "reviewDate": "2026-12-15",
+  "candidateFiles": 103,
+  "reviewedSnapshotExactMatches": 103,
+  "currentPrivatePackSha256": "72ea39c7051a052205fc3a27cf864270943e1bb49a86c42565e538c002090b56",
+  "counts": {
+    "bom-or-line-ending-only": 4,
+    "hold-original-notice-and-port-terms": 5,
+    "exact-sha256": 8,
+    "hold-original-port-and-texture-provenance": 4,
+    "hold-original-and-port-terms": 2,
+    "absent": 91,
+    "shortlist-await-adapter-terms": 30,
+    "hold-adapter-and-texture-provenance": 60,
+    "hold-port-terms-and-complete-notice": 1,
+    "hold-colored-variant-provenance": 1
+  },
+  "independentlyCheckedMilksplatOriginals": 90,
+  "noExternalTextureCluesMilksplat": 30,
+  "shippingApprovedFiles": 0,
+  "method": [
+    "Original UTF-8 candidate CSV used; no PowerShell text transcoding.",
+    "SHA-256 recomputed on every reviewed snapshot file and all matching entries inside private ZIP.",
+    "Private ZIP SHA-256 recomputed over full archive.",
+    "Four old-pack mismatches compared after UTF-8 BOM removal and CR/LF normalization; decoded text equals snapshot.",
+    "All 90 pinned .splat originals parsed as TOML; meta.license verified and source hashes recomputed.",
+    "Static sampler/texture-field scan; no preset equations or upstream scripts executed."
+  ],
+  "limits": [
+    "Hash identity does not grant permission.",
+    "Project-wide BSD policy is evidence, not treated as proof of every third-party conversion grant.",
+    "No runtime rendering or compatibility test performed.",
+    "Native DLL redistribution review remains separate."
+  ]
+}

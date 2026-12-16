@@ -1,0 +1,462 @@
+{
+  "date": "2026-12-16",
+  "engine": "BeatDrop 1.5 x64",
+  "scope": "Short local Windows native rendering checks; screenshot inspection, not a guarantee of other hardware or long sessions.",
+  "presets": [
+    {
+      "path": "presets/BeatDrop.Clock.AlpineMirror.milk",
+      "sha256": "e022b03d436daf51d4ab002808eb40439ca1254c7349663bd15047651d2fabae",
+      "localRenderCheck": {
+        "name": "BeatDrop.Clock.AlpineMirror",
+        "frames": 30,
+        "litFraction": 1,
+        "min": 10,
+        "max": 255,
+        "picture": "01.png",
+        "artifacts": "out-test/beatdrop-curated-selection-fixed/curated-presets"
+      }
+    },
+    {
+      "path": "presets/BeatDrop.Clock.AtlanticHeadland.milk",
+      "sha256": "4aa46f8d82b21b9529035fdfe9261e38fdfdb1717467032887c41ecbb374e7a5",
+      "localRenderCheck": {
+        "name": "BeatDrop.Clock.AtlanticHeadland",
+        "frames": 31,
+        "litFraction": 1,
+        "min": 10,
+        "max": 255,
+        "picture": "02.png",
+        "artifacts": "out-test/beatdrop-curated-selection-fixed/curated-presets"
+      }
+    },
+    {
+      "path": "presets/BeatDrop.Clock.AuroraOverTheRidge.milk",
+      "sha256": "db4d188dedff185eae3ffb656785a3ef93026a21bee76642fca47cb923a6a8bb",
+      "localRenderCheck": {
+        "name": "BeatDrop.Clock.AuroraOverTheRidge",
+        "frames": 31,
+        "litFraction": 0.7856006364359587,
+        "min": 3,
+        "max": 255,
+        "picture": "03.png",
+        "artifacts": "out-test/beatdrop-curated-selection-fixed/curated-presets"
+      }
+    },
+    {
+      "path": "presets/BeatDrop.Clock.CedarValley.milk",
+      "sha256": "3c880b8632db6c744ce2d7fd438fdf99d0933a9984d43ce5ba7c401ab72ccc85",
+      "localRenderCheck": {
+        "name": "BeatDrop.Clock.CedarValley",
+        "frames": 32,
+        "litFraction": 1,
+        "min": 6,
+        "max": 254,
+        "picture": "04.png",
+        "artifacts": "out-test/beatdrop-curated-selection-fixed/curated-presets"
+      }
+    },
+    {
+      "path": "presets/BeatDrop.Clock.EmberReverie.milk",
+      "sha256": "a79347f36dbb0ff1ae6d57cece707fedc9d38ebc14c4288546733bc8c01c9f94",
+      "localRenderCheck": {
+        "name": "BeatDrop.Clock.EmberReverie",
+        "frames": 31,
+        "litFraction": 0.13272341553964465,
+        "min": 2,
+        "max": 255,
+        "picture": "05.png",
+        "artifacts": "out-test/beatdrop-curated-selection-fixed/curated-presets"
+      }
+    },
+    {
+      "path": "presets/BeatDrop.Clock.LanternTerraces.milk",
+      "sha256": "64a5a5dd68fc97b0ac5357e20cfc8f7b56902b3d0d8feda7f2bf38f3304c892a",
+      "localRenderCheck": {
+        "name": "BeatDrop.Clock.LanternTerraces",
+        "frames": 31,
+        "litFraction": 1,
+        "min": 10,
+        "max": 177,
+        "picture": "06.png",
+        "artifacts": "out-test/beatdrop-curated-selection-fixed/curated-presets"
+      }
+    },
+    {
+      "path": "presets/BeatDrop.Clock.OrbitalAlmanac.milk",
+      "sha256": "92c07617803ccc6498abf0ad80c97de7581a096344fd5dfc0d35b1c75abb41a1",
+      "localRenderCheck": {
+        "name": "BeatDrop.Clock.OrbitalAlmanac",
+        "frames": 32,
+        "litFraction": 0.5863166268894192,
+        "min": 2,
+        "max": 255,
+        "picture": "07.png",
+        "artifacts": "out-test/beatdrop-curated-selection-fixed/curated-presets"
+      }
+    },
+    {
+      "path": "presets/BeatDrop.Clock.PaintedCanyon.milk",
+      "sha256": "83fbe2ee18510c29cf603f16ad59ebe2cb29c9be1d7bccb8a70b4ed574b5677c",
+      "localRenderCheck": {
+        "name": "BeatDrop.Clock.PaintedCanyon",
+        "frames": 31,
+        "litFraction": 0.7097586846990188,
+        "min": 2,
+        "max": 255,
+        "picture": "08.png",
+        "artifacts": "out-test/beatdrop-curated-selection-fixed/curated-presets"
+      }
+    },
+    {
+      "path": "presets/BeatDrop.Clock.RosewoodAndPorcelain.milk",
+      "sha256": "fa0a28237c5135acb18d0c7964afa64506750118c7d825e5579b31fde9b56c08",
+      "localRenderCheck": {
+        "name": "BeatDrop.Clock.RosewoodAndPorcelain",
+        "frames": 32,
+        "litFraction": 1,
+        "min": 9,
+        "max": 252,
+        "picture": "09.png",
+        "artifacts": "out-test/beatdrop-curated-selection-fixed/curated-presets"
+      }
+    },
+    {
+      "path": "presets/BeatDrop.Clock.TidalObservatory.milk",
+      "sha256": "669e84c6d670ab5972acdb331c89ffbc4a260f92596ec85c223de829f72cd61c",
+      "localRenderCheck": {
+        "name": "BeatDrop.Clock.TidalObservatory",
+        "frames": 31,
+        "litFraction": 0.8918058870326173,
+        "min": 3,
+        "max": 255,
+        "picture": "10.png",
+        "artifacts": "out-test/beatdrop-curated-selection-fixed/curated-presets"
+      }
+    },
+    {
+      "path": "presets/Milksplat - Bass Tunnel.milk",
+      "sha256": "a6e5773151300b27c298f3d6a86d0329b954794ea370872d068d772b41faf578",
+      "localRenderCheck": {
+        "name": "Milksplat - Bass Tunnel",
+        "frames": 30,
+        "litFraction": 0.6481039512065765,
+        "min": 0,
+        "max": 254,
+        "picture": "12.png",
+        "artifacts": "out-test/beatdrop-isolated-11/curated-presets"
+      }
+    },
+    {
+      "path": "presets/Milksplat - Demoscene Plasma.milk",
+      "sha256": "9ef701e0e1374b9a4f8082f74d505a27471c239fec4761a74d3dd7eeec23d0c9",
+      "localRenderCheck": {
+        "name": "Milksplat - Demoscene Plasma",
+        "frames": 31,
+        "litFraction": 0.9630071599045346,
+        "min": 0,
+        "max": 255,
+        "picture": "14.png",
+        "artifacts": "out-test/beatdrop-demoscene-long/curated-presets"
+      }
+    },
+    {
+      "path": "presets/Milksplat - Double Pendulum.milk",
+      "sha256": "7f0613882222afab6216f7cf3ae18930cfd4954d363fca6395051658ed240486",
+      "localRenderCheck": {
+        "name": "Milksplat - Double Pendulum",
+        "frames": 32,
+        "litFraction": 0.5165738530893662,
+        "min": 2,
+        "max": 255,
+        "picture": "15.png",
+        "artifacts": "out-test/beatdrop-rest-long/curated-presets"
+      }
+    },
+    {
+      "path": "presets/Milksplat - Flower of Life.milk",
+      "sha256": "9da5e46a00718a5994e5e23b9ac152ad94476e56b96c0cb9315ff457b66ab942",
+      "localRenderCheck": {
+        "name": "Milksplat - Flower of Life",
+        "frames": 31,
+        "litFraction": 0.4683107928931318,
+        "min": 2,
+        "max": 255,
+        "picture": "16.png",
+        "artifacts": "out-test/beatdrop-rest-long/curated-presets"
+      }
+    },
+    {
+      "path": "presets/Milksplat - Fourier Epicycles.milk",
+      "sha256": "e5864d9a721447f4426288c6b16da68a5e52136bbf17c3fd4694bc7d650092f5",
+      "localRenderCheck": {
+        "name": "Milksplat - Fourier Epicycles",
+        "frames": 32,
+        "litFraction": 0.8312118801378945,
+        "min": 3,
+        "max": 255,
+        "picture": "17.png",
+        "artifacts": "out-test/beatdrop-rest-long/curated-presets"
+      }
+    },
+    {
+      "path": "presets/Milksplat - Game of Life Garden.milk",
+      "sha256": "264a17b0f5fb1cd5e8d2c05dd13b5bd5f08f4fd8a69a6b067e8b9aca344e9e70",
+      "localRenderCheck": {
+        "name": "Milksplat - Game of Life Garden",
+        "frames": 31,
+        "litFraction": 0.37443648899496157,
+        "min": 0,
+        "max": 255,
+        "picture": "18.png",
+        "artifacts": "out-test/beatdrop-rest-long/curated-presets"
+      }
+    },
+    {
+      "path": "presets/Milksplat - Girih Lattice.milk",
+      "sha256": "dedd24c4d414b07f31ae53f3465dc4386b02d54d752bf485f467912538ec6261",
+      "localRenderCheck": {
+        "name": "Milksplat - Girih Lattice",
+        "frames": 32,
+        "litFraction": 1,
+        "min": 3,
+        "max": 223,
+        "picture": "19.png",
+        "artifacts": "out-test/beatdrop-rest-long/curated-presets"
+      }
+    },
+    {
+      "path": "presets/Milksplat - Harmonograph.milk",
+      "sha256": "25cb1ed16f3bd96562eb51cf2c819db694541ab89935dec27d45b71673328154",
+      "localRenderCheck": {
+        "name": "Milksplat - Harmonograph",
+        "frames": 33,
+        "litFraction": 0.409440466719703,
+        "min": 0,
+        "max": 255,
+        "picture": "20.png",
+        "artifacts": "out-test/beatdrop-rest-long/curated-presets"
+      }
+    },
+    {
+      "path": "presets/Milksplat - Hopf Fibration.milk",
+      "sha256": "3a0b438a7abe91bf27bf26bf26bc120ec1b7609d8257f2a2fc8e8f360ee20b7d",
+      "localRenderCheck": {
+        "name": "Milksplat - Hopf Fibration",
+        "frames": 31,
+        "litFraction": 0.6123044285335455,
+        "min": 0,
+        "max": 255,
+        "picture": "21.png",
+        "artifacts": "out-test/beatdrop-rest-long/curated-presets"
+      }
+    },
+    {
+      "path": "presets/Milksplat - Impossible Geometry.milk",
+      "sha256": "7c800d5af893e1ea72a91a26eff3cc14f229c26668eb596cae9038de34bb362a",
+      "localRenderCheck": {
+        "name": "Milksplat - Impossible Geometry",
+        "frames": 31,
+        "litFraction": 0.7682312383983029,
+        "min": 0,
+        "max": 255,
+        "picture": "22.png",
+        "artifacts": "out-test/beatdrop-rest-long/curated-presets"
+      }
+    },
+    {
+      "path": "presets/Milksplat - Julia Morph.milk",
+      "sha256": "8af0066a9ce81b781ea8f61e087b344f5ff511931b4ad4914c765441caf96597",
+      "localRenderCheck": {
+        "name": "Milksplat - Julia Morph",
+        "frames": 31,
+        "litFraction": 0.7834791832405198,
+        "min": 0,
+        "max": 255,
+        "picture": "23.png",
+        "artifacts": "out-test/beatdrop-rest-long/curated-presets"
+      }
+    },
+    {
+      "path": "presets/Milksplat - Knot Theory.milk",
+      "sha256": "6a237d2ed41e7d499860c9ef832ea081d37599bad3afcd515ad1ae61fb5452c9",
+      "localRenderCheck": {
+        "name": "Milksplat - Knot Theory",
+        "frames": 32,
+        "litFraction": 0.5616547334924423,
+        "min": 0,
+        "max": 255,
+        "picture": "24.png",
+        "artifacts": "out-test/beatdrop-rest-long/curated-presets"
+      }
+    },
+    {
+      "path": "presets/Milksplat - Lava Lamp.milk",
+      "sha256": "1940cc45005bf4f770d7456ee8cb23e44f6d9092c23e0468adce19dc35d3fe03",
+      "localRenderCheck": {
+        "name": "Milksplat - Lava Lamp",
+        "frames": 31,
+        "litFraction": 1,
+        "min": 0,
+        "max": 255,
+        "picture": "25.png",
+        "artifacts": "out-test/beatdrop-rest-long/curated-presets"
+      }
+    },
+    {
+      "path": "presets/Milksplat - Lindenmayer Garden.milk",
+      "sha256": "13c11fe09b549d18cde8732177fe52ae9bdaec76b56e9de1698ae29f5b5e07df",
+      "localRenderCheck": {
+        "name": "Milksplat - Lindenmayer Garden",
+        "frames": 31,
+        "litFraction": 0.677539114293291,
+        "min": 0,
+        "max": 255,
+        "picture": "26.png",
+        "artifacts": "out-test/beatdrop-rest-long/curated-presets"
+      }
+    },
+    {
+      "path": "presets/Milksplat - Liquid Chrome.milk",
+      "sha256": "41d86bbade9467771c6908d110621d3b31e373833f1bdd3e81e04abaf5b7820d",
+      "localRenderCheck": {
+        "name": "Milksplat - Liquid Chrome",
+        "frames": 31,
+        "litFraction": 0.8512330946698489,
+        "min": 0,
+        "max": 255,
+        "picture": "27.png",
+        "artifacts": "out-test/beatdrop-rest-long/curated-presets"
+      }
+    },
+    {
+      "path": "presets/Milksplat - Lorenz Butterfly.milk",
+      "sha256": "90f6f3a0cbcf787920bd85a35ec6406f704883d93898baeb0316b9e15ced5586",
+      "localRenderCheck": {
+        "name": "Milksplat - Lorenz Butterfly",
+        "frames": 31,
+        "litFraction": 0.5587377353487138,
+        "min": 1,
+        "max": 255,
+        "picture": "28.png",
+        "artifacts": "out-test/beatdrop-rest-long/curated-presets"
+      }
+    },
+    {
+      "path": "presets/Milksplat - Mandelbrot Dive.milk",
+      "sha256": "b155d119b14a3751ed3857036975e6eb017cafc860b3df826d3527c10a4de230",
+      "localRenderCheck": {
+        "name": "Milksplat - Mandelbrot Dive",
+        "frames": 31,
+        "litFraction": 0.596128347918324,
+        "min": 1,
+        "max": 255,
+        "picture": "29.png",
+        "artifacts": "out-test/beatdrop-rest-long/curated-presets"
+      }
+    },
+    {
+      "path": "presets/Milksplat - Mercury Metaballs.milk",
+      "sha256": "225bbd90d27c8514cb00efce77d764a03dfdbb1748109d915c1499cd6c23bc63",
+      "localRenderCheck": {
+        "name": "Milksplat - Mercury Metaballs",
+        "frames": 31,
+        "litFraction": 1,
+        "min": 7,
+        "max": 255,
+        "picture": "30.png",
+        "artifacts": "out-test/beatdrop-rest-long/curated-presets"
+      }
+    },
+    {
+      "path": "presets/Milksplat - Newton Fractal.milk",
+      "sha256": "4fe4d2f6c35257d985852c47ea526d85952183c474a98cc55fd19b77d0d0f5d8",
+      "localRenderCheck": {
+        "name": "Milksplat - Newton Fractal",
+        "frames": 32,
+        "litFraction": 1,
+        "min": 0,
+        "max": 255,
+        "picture": "31.png",
+        "artifacts": "out-test/beatdrop-isolated-30/curated-presets"
+      }
+    },
+    {
+      "path": "presets/Milksplat - Pendulum Wave.milk",
+      "sha256": "f402bcca78414622d2d5dae74a2fa374765eb09c39543d525916f23b91e00456",
+      "localRenderCheck": {
+        "name": "Milksplat - Pendulum Wave",
+        "frames": 32,
+        "litFraction": 0.9699018827897109,
+        "min": 0,
+        "max": 255,
+        "picture": "33.png",
+        "artifacts": "out-test/beatdrop-isolated-32/curated-presets"
+      }
+    },
+    {
+      "path": "presets/Milksplat - Plasma Globe.milk",
+      "sha256": "614fb4a43c9bebc559fbab7722c8d77d2911e7e5db5f9d6966f58de148e8eb80",
+      "localRenderCheck": {
+        "name": "Milksplat - Plasma Globe",
+        "frames": 32,
+        "litFraction": 0.5125961283479183,
+        "min": 1,
+        "max": 255,
+        "picture": "34.png",
+        "artifacts": "out-test/beatdrop-tail-long/curated-presets"
+      }
+    },
+    {
+      "path": "presets/Milksplat - Silk Attractor.milk",
+      "sha256": "ec2f7f8f26d7fee7a06b93ed242a6dd7ec3fa1d008e041add5d7585d48163f57",
+      "localRenderCheck": {
+        "name": "Milksplat - Silk Attractor",
+        "frames": 32,
+        "litFraction": 0.5344736144258817,
+        "min": 0,
+        "max": 255,
+        "picture": "36.png",
+        "artifacts": "out-test/beatdrop-isolated-35/curated-presets"
+      }
+    },
+    {
+      "path": "presets/Milksplat - Spirograph Engine.milk",
+      "sha256": "38c8b5ab60e78c7881b9b674a2bf3f34912077430b19af389988af3e248f0525",
+      "localRenderCheck": {
+        "name": "Milksplat - Spirograph Engine",
+        "frames": 31,
+        "litFraction": 0.752983293556086,
+        "min": 0,
+        "max": 255,
+        "picture": "38.png",
+        "artifacts": "out-test/beatdrop-isolated-37/curated-presets"
+      }
+    },
+    {
+      "path": "presets/Milksplat - Starling Murmuration.milk",
+      "sha256": "c5b7597834ecdcfcce8ab304f24e460963e7632d9819b65a9fbb937c7d0e4592",
+      "localRenderCheck": {
+        "name": "Milksplat - Starling Murmuration",
+        "frames": 31,
+        "litFraction": 0.9099708300185627,
+        "min": 1,
+        "max": 255,
+        "picture": "39.png",
+        "artifacts": "out-test/beatdrop-isolated-38/curated-presets"
+      }
+    },
+    {
+      "path": "presets/Milksplat - Three Body Problem.milk",
+      "sha256": "957866b99f79143f476cb15c3f03b460e24e32f06990e013467962e41e217c7e",
+      "localRenderCheck": {
+        "name": "Milksplat - Three Body Problem",
+        "frames": 31,
+        "litFraction": 0.6180058339962875,
+        "min": 1,
+        "max": 255,
+        "picture": "40.png",
+        "artifacts": "out-test/beatdrop-isolated-39/curated-presets"
+      }
+    }
+  ]
+}

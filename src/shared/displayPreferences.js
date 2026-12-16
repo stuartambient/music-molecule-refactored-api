@@ -2,7 +2,15 @@
 export const hardwareAccelerationEnabled = (preferences = {}) =>
   preferences.hardwareAcceleration !== false;
 
+export const mainWindowAlwaysOnTopEnabled = (preferences = {}) =>
+  preferences.mainWindowAlwaysOnTop === true;
+
 export function displaySettings(preferences, runningEnabled) {
   const enabled = hardwareAccelerationEnabled(preferences);
-  return { enabled, runningEnabled, restartRequired: enabled !== runningEnabled };
+  return {
+    enabled,
+    runningEnabled,
+    restartRequired: enabled !== runningEnabled,
+    mainWindowAlwaysOnTop: mainWindowAlwaysOnTopEnabled(preferences)
+  };
 }

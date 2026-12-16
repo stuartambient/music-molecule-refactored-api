@@ -51,6 +51,9 @@ class Window {
   isAlwaysOnTop() {
     return this.pinned;
   }
+  isVisible() { return true; }
+  isMinimized() { return false; }
+  moveTop() {}
   setAlwaysOnTop(value) {
     this.pinned = value;
   }
@@ -106,9 +109,9 @@ test('artwork temporarily allows the solo player to maximize then restores its f
   assert.equal(window.bounds.height, 500);
 });
 for (const mode of ['mini', 'mini-expanded']) {
-  test(`artwork restores ${mode} position, fixed size, and always-on-top setting`, () => {
+  test(`artwork preserves ${mode} position, fixed size, and enabled always-on-top setting`, () => {
     const window = new Window();
-    const view = createWindowPresentation(() => window);
+    const view = createWindowPresentation(() => window, () => ({ mainWindowAlwaysOnTop: true }));
     view.setMode(mode);
     window.setBounds({ ...window.bounds, x: 800, y: 130 });
     const bounds = { ...window.bounds };
@@ -116,7 +119,7 @@ for (const mode of ['mini', 'mini-expanded']) {
     assert.equal(window.pinned, true);
     assert.equal(view.setArtwork(true), true);
     assert.equal(window.maximized, true);
-    assert.equal(window.pinned, false);
+    assert.equal(window.pinned, true);
     assert.equal(window.resizable, true);
     assert.equal(view.setArtwork(false), false);
     assert.deepEqual(window.bounds, bounds);
@@ -146,7 +149,7 @@ test('switching modes while artwork is open applies the new mode on exit', () =>
   assert.equal(window.bounds.width, 290);
   assert.equal(window.resizable, false);
   assert.equal(window.maximizable, false);
-  assert.equal(window.pinned, true);
+  assert.equal(window.pinned, false);
 });
 test('a recreated main window receives its mode instead of inheriting the old window state', () => {
   let window = new Window();
@@ -155,4 +158,51 @@ test('a recreated main window receives its mode instead of inheriting the old wi
   window = new Window();
   view.setMode('player');
   assert.equal(window.bounds.width, 300);
+});
+
+for (const mode of ['default', 'player-library', 'player', 'mini', 'mini-expanded']) {
+  test('saved always-on-top applies immediately in ' + mode + ' without resizing or moving the window', () => {
+    const window = new Window();
+    let preferences = {};
+    const view = createWindowPresentation(() => window, () => preferences);
+    view.setMode(mode);
+    assert.equal(window.pinned, false);
+    window.setBounds({ ...window.bounds, x: -840, y: 160 });
+    const before = { ...window.bounds };
+    preferences = { mainWindowAlwaysOnTop: true };
+    view.refreshAlwaysOnTop();
+    assert.equal(window.pinned, true);
+    assert.deepEqual(window.bounds, before);
+    preferences = { mainWindowAlwaysOnTop: false };
+    view.refreshAlwaysOnTop();
+    assert.equal(window.pinned, false);
+    assert.deepEqual(window.bounds, before);
+  });
+}
+test('regular/compact transitions retain the choice and artwork exit cannot restore a stale pin', () => {
+  const window = new Window();
+  let preferences = { mainWindowAlwaysOnTop: true };
+  const view = createWindowPresentation(() => window, () => preferences);
+  for (const mode of ['player-library', 'mini', 'mini-expanded', 'default', 'player']) {
+    view.setMode(mode);
+    assert.equal(window.pinned, true);
+  }
+  view.setArtwork(true);
+  assert.equal(window.pinned, true);
+  preferences = { mainWindowAlwaysOnTop: false };
+  view.refreshAlwaysOnTop();
+  assert.equal(window.pinned, false);
+  assert.equal(window.maximized, true);
+  view.setArtwork(false);
+  assert.equal(window.pinned, false);
+  view.setMode('mini');
+  assert.equal(window.pinned, false);
+});
+test('a newly created window uses the saved pin choice on its first mode', () => {
+  let window = new Window();
+  const view = createWindowPresentation(() => window, () => ({ mainWindowAlwaysOnTop: true }));
+  view.setMode('mini');
+  window = new Window();
+  view.setMode('player-library');
+  assert.equal(window.pinned, true);
 });

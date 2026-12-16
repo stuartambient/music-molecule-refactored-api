@@ -56,6 +56,7 @@ test('catalog is searchable presentation data; selection uses session copies and
   f.controller.ready();
   assert.deepEqual(f.commands, ['O', 'P']);
   await f.controller.select(f.catalog[1].id);
+  assert.equal(await readFile(f.controller.slots[0], 'utf8'), 'BLUE');
   assert.equal(await readFile(f.controller.slots[1], 'utf8'), 'BLUE');
   assert.equal(await readFile(f.catalog[0].file, 'utf8'), 'RED');
   assert.equal(await readFile(f.catalog[1].file, 'utf8'), 'BLUE');

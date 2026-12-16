@@ -61,14 +61,16 @@ const Item = forwardRef((props, ref) => {
           data-val={props['data-val']}
           /* fromlisttype={props.type} */
           onClick={(e) =>
-            handleTrackSelect(e, state, dispatch, {
-              artist: props.artist,
-              title: props.title,
-              album: props.album,
-              audiofile: props.audiofile,
-              like: props.like,
-              list: 'tracklistActive'
-            })
+            props.onTrackSelect
+              ? props.onTrackSelect(e)
+              : handleTrackSelect(e, state, dispatch, {
+                  artist: props.artist,
+                  title: props.title,
+                  album: props.album,
+                  audiofile: props.audiofile,
+                  like: props.like,
+                  list: 'tracklistActive'
+                })
           }
         >
           <TrackDetails

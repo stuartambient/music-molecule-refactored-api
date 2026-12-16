@@ -112,7 +112,8 @@ function preferences(value, role) {
             'playbackBackend',
             'mpvAudioDevice',
             'trayPopupKeepOpen',
-            'hardwareAcceleration'
+            'hardwareAcceleration',
+            'mainWindowAlwaysOnTop'
           ]
     )
   )
@@ -125,6 +126,8 @@ function preferences(value, role) {
   if ('mpvAudioDevice' in value && (role !== 'main' || !isAudioDeviceId(value.mpvAudioDevice)))
     return false;
   if ('trayPopupKeepOpen' in value && (role !== 'main' || !bool(value.trayPopupKeepOpen)))
+    return false;
+  if ('mainWindowAlwaysOnTop' in value && (role !== 'main' || !bool(value.mainWindowAlwaysOnTop)))
     return false;
   if ('hardwareAcceleration' in value && (role !== 'main' || !bool(value.hardwareAcceleration)))
     return false;

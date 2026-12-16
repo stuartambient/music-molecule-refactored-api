@@ -46,10 +46,11 @@ if (!process.versions.electron) {
       notifyOwner({ type: 'beatdrop-preview-ready', visible: true });
   }
   const engineLifecycleTest = process.argv.includes('--engine-lifecycle-test');
+  const curatedTest = process.argv.includes('--curated-presets-test');
   const lifecycleTest = process.argv.includes('--lifecycle-test');
   const smoke = process.argv.includes('--smoke-test') || lifecycleTest,
     presetTest = process.argv.includes('--preset-test'),
-    nativeTest = process.argv.includes('--beatdrop-test') || presetTest || engineLifecycleTest;
+    nativeTest = process.argv.includes('--beatdrop-test') || presetTest || engineLifecycleTest || curatedTest;
   const sessionRoot = process.env.MM_BEATDROP_DATA || os.tmpdir();
   fs.mkdirSync(sessionRoot, { recursive: true });
   const profile = fs.mkdtempSync(path.join(sessionRoot, 'music-beatdrop-preview-'));
@@ -117,6 +118,8 @@ if (!process.versions.electron) {
     closing = false,
     hidden = false,
     pendingPaint = 0,
+    playbackHeld = false,
+    initialFrameNeeded = true,
     readFailed = false;
   let backupPath,
     preparedConfig,
@@ -139,10 +142,18 @@ if (!process.versions.electron) {
       event.senderFrame === win.webContents.mainFrame
     );
   }
+  function updateSong(value) {
+    song = value;
+    playbackHeld = value.status !== 'playing';
+    presetController?.setPlaying(!playbackHeld);
+    if (win && !win.isDestroyed()) win.webContents.send('preview-song', { ...song, freeze: playbackHeld });
+    if (!playbackHeld) void nextFrame();
+  }
   async function nextFrame() {
     if (
       closing ||
       suspended ||
+      (playbackHeld && !initialFrameNeeded) ||
       readFailed ||
       inFlight ||
       pendingPaint >= 2 ||
@@ -154,9 +165,10 @@ if (!process.versions.electron) {
     const frameGeneration = generation;
     try {
       const frame = await receiver.request();
-      if (closing || suspended || frameGeneration !== generation) return;
+      if (closing || suspended || frameGeneration !== generation || (playbackHeld && !initialFrameNeeded)) return;
       lastFrameHadPixels = !!frame.width;
       if (frame.width) {
+        initialFrameNeeded = false;
         received++;
         presetController?.ready();
         if (backend && !hidden && !process.argv.includes('--visible-source-test')) {
@@ -218,6 +230,7 @@ if (!process.versions.electron) {
       faultError = undefined;
       readFailed = false;
       presetController?.setActive(!suspended);
+      initialFrameNeeded = true;
       win.webContents.send('preview-reset');
       void nextFrame();
     })()
@@ -232,7 +245,8 @@ if (!process.versions.electron) {
   });
   ipcMain.on('preview-ready', (event) => {
     if (authorized(event)) {
-      win.webContents.send('preview-song', song);
+      initialFrameNeeded = true;
+      win.webContents.send('preview-song', { ...song, freeze: playbackHeld });
       if (presetController) {
         win.webContents.send('preview-preset-catalog', presetController.catalog());
         win.webContents.send('preview-presets', presetController.state());
@@ -489,10 +503,10 @@ comp_1=\`shader_body {ret=float3(${color});}
         pendingPaint = 0;
         presetController?.setActive(!readFailed);
         if (faultError) failEngine(faultError);
-        else {
+        else if (!playbackHeld) {
           win.webContents.send('preview-reset');
           void nextFrame();
-        }
+        } else if (initialFrameNeeded) void nextFrame();
       });
       win.webContents.on('render-process-gone', () => {
         readFailed = true;
@@ -512,11 +526,7 @@ comp_1=\`shader_body {ret=float3(${color});}
       if (!smoke && !nativeTest) {
         metadataServer = createMetadataServer({
           address: process.env.MM_BEATDROP_METADATA_ADDRESS,
-          onUpdate(value) {
-            song = value;
-            presetController?.setPlaying(value.status === 'playing');
-            if (win && !win.isDestroyed()) win.webContents.send('preview-song', song);
-          }
+          onUpdate: updateSong
         });
         presentationTools.apply(win, initialPresentation);
         win.show();
@@ -531,6 +541,46 @@ comp_1=\`shader_body {ret=float3(${color});}
         const deadline = Date.now() + 20000;
         while (Date.now() < deadline && received < 20) await pause(100);
         assert(received >= 20, 'No live shared visuals reached the Electron canvas');
+        if (curatedTest) {
+          const catalog = presetController.catalog();
+          const expected = JSON.parse(fs.readFileSync(path.join(process.env.MM_BEATDROP_BUNDLE, 'PRESET-SELECTION.json'))).presets.length;
+          assert.equal(catalog.length, expected, 'Curated catalog must match its selection manifest');
+          const report = [];
+          const destination = path.join(diagnostics, 'curated-presets');
+          fs.mkdirSync(destination, { recursive: true });
+          const from = Number(process.env.MM_CURATED_FROM || 0);
+          for (const [index, preset] of [...catalog.entries()].slice(from, from + Number(process.env.MM_CURATED_LIMIT || catalog.length))) {
+            fs.writeFileSync(path.join(destination, 'current.json'), JSON.stringify({ index, name: preset.name, enginePid: backend.pid }));
+            const previousSample = await win.webContents.executeJavaScript(
+              "(() => { const c=document.querySelector('canvas'); const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let lit=0,min=255,max=0,n=0; const values=[]; for(let p=0;p<d.length;p+=196){ for(let k=0;k<3;k++){const v=d[p+k];min=Math.min(min,v);max=Math.max(max,v);values.push(v);} if(d[p]+d[p+1]+d[p+2]>30)lit++;n++; } return {litFraction:lit/n,min,max,values}; })()"
+            );
+            await presetController.select(preset.id);
+            // The native engine blends for 2.5 seconds; inspect the settled result.
+            await pause(Number(process.env.MM_CURATED_SETTLE_MS || 12000));
+            assert(!readFailed && backend.exitCode === null, 'Native engine failed on ' + preset.name + ': ' + (faultError?.message || 'process exit'));
+            const before = await win.webContents.executeJavaScript('window.previewStats.frames');
+            const sample = await win.webContents.executeJavaScript(
+              "(() => { const c=document.querySelector('canvas'); const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let lit=0,min=255,max=0,n=0; const values=[]; for(let p=0;p<d.length;p+=196){ for(let k=0;k<3;k++){const v=d[p+k];min=Math.min(min,v);max=Math.max(max,v);values.push(v);} if(d[p]+d[p+1]+d[p+2]>30)lit++;n++; } return {litFraction:lit/n,min,max,values}; })()"
+            );
+            assert(sample.values.some((value, i) => Math.abs(value - previousSample.values[i]) > 2), 'Native image remained frozen on ' + preset.name);
+            await pause(500);
+            const after = await win.webContents.executeJavaScript('window.previewStats.frames');
+            assert(after > before, 'Shared frames stalled on ' + preset.name);
+            fs.writeFileSync(path.join(destination, String(index + 1).padStart(2, '0') + '.png'),
+              (await win.webContents.capturePage()).toPNG());
+            const entry = { name: preset.name, frames: after - before, litFraction: sample.litFraction,
+              min: sample.min, max: sample.max, picture: String(index + 1).padStart(2, '0') + '.png' };
+            report.push(entry);
+            fs.writeFileSync(path.join(destination, 'results.json'), JSON.stringify(report, null, 2));
+            console.log('[curated ' + (index + 1) + '/' + catalog.length + '] ' + preset.name +
+              ' | frames ' + entry.frames + ' | lit ' + entry.litFraction.toFixed(3));
+          }
+          console.log('PASS ' + report.length + ' selected presets rendered; engine and embedded frame delivery remained live.');
+          await cleanup();
+          win.destroy();
+          app.exit(0);
+          return;
+        }
         if (lifecycleTest || engineLifecycleTest) {
           const frames = () => win.webContents.executeJavaScript('window.previewStats.frames');
           win.minimize();
@@ -619,13 +669,34 @@ comp_1=\`shader_body {ret=float3(${color});}
             await pause(100);
           assert.equal(presetController.state().selectedId, red.id);
           await colorIs(0);
-          presetController.setPlaying(false);
+          updateSong({ title: 'Pause fixture', artist: '', status: 'paused' });
+          await pause(250);
+          const heldFrames = await win.webContents.executeJavaScript('window.previewStats.frames');
+          const heldReads = received;
           await pause(5500);
+          assert.equal(await win.webContents.executeJavaScript('window.previewStats.frames'), heldFrames, 'Paused playback changed the displayed image');
+          assert.equal(received, heldReads, 'Paused playback kept reading native frames');
           assert.equal(
             presetController.state().selectedId,
             red.id,
             'Paused playback allowed cycling'
           );
+          win.minimize();
+          await pause(200);
+          win.restore();
+          await pause(300);
+          assert.equal(await win.webContents.executeJavaScript('window.previewStats.frames'), heldFrames, 'Restore resumed paused visuals');
+          assert(await win.webContents.executeJavaScript('document.querySelector("#waiting").hidden'), 'Restore hid the held image behind a connection message');
+          await restartEngine();
+          const pausedRestartDeadline = Date.now() + 8000;
+          while ((await win.webContents.executeJavaScript('window.previewStats.frames')) === heldFrames && Date.now() < pausedRestartDeadline) await pause(100);
+          const restartedFrames = await win.webContents.executeJavaScript('window.previewStats.frames');
+          assert(restartedFrames > heldFrames, 'Restart while paused did not supply its initial image');
+          await pause(500);
+          assert.equal(await win.webContents.executeJavaScript('window.previewStats.frames'), restartedFrames, 'Restart resumed paused animation');
+          updateSong({ title: 'Pause fixture', artist: '', status: 'playing' });
+          await pause(500);
+          assert((await win.webContents.executeJavaScript('window.previewStats.frames')) > restartedFrames, 'Resume did not restart visual frames');
           await win.webContents.executeJavaScript(
             `document.querySelector('.presets-controls').open=true;const s=document.querySelector('#preset-search');s.value='Blue';s.dispatchEvent(new Event('input',{bubbles:true}));`
           );

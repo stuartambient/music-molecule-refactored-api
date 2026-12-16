@@ -65,7 +65,11 @@ import { initializeCatalog, repairCatalog } from './catalogStartup.js';
 import { createStartupWindow } from './startupWindow.js';
 import { availableMusicTracks, createMusicAvailabilityCheck } from './musicAvailability.js';
 import { createWindowPresentation } from './windowPresentation.js';
-import { hardwareAccelerationEnabled, displaySettings } from '../shared/displayPreferences.js';
+import {
+  hardwareAccelerationEnabled,
+  mainWindowAlwaysOnTopEnabled,
+  displaySettings
+} from '../shared/displayPreferences.js';
 import { createApplicationRestart } from './applicationRestart.js';
 import {
   guardedIpc,
@@ -438,7 +442,8 @@ const {
   sendToChild,
   getWindowNames,
   getWindow,
-  broadcastThemePreferences
+  broadcastThemePreferences,
+  refreshChildAlwaysOnTop
 } = createWindowManager({
   getMainWindow: () => mainWindow,
   getThemePreferences: () => ({ theme, mainTheme, editorTheme }),
@@ -455,7 +460,7 @@ const {
       noLink: true
     }) === 1
 });
-const windowPresentation = createWindowPresentation(() => mainWindow);
+const windowPresentation = createWindowPresentation(() => mainWindow, getPreferencesSync);
 const trayPopup = createTrayPopup({
   canShow: () => !!mainWindow && !mainWindow.isDestroyed() && mainWindow.isMinimized(),
   createWindow: () =>
@@ -592,7 +597,7 @@ function createWindow() {
     frame: false,
     useContentSize: true,
     transparent: true,
-    alwaysOnTop: false,
+    alwaysOnTop: mainWindowAlwaysOnTopEnabled(getPreferencesSync()),
     show: false,
     icon: appIcon,
     webPreferences: {
@@ -612,6 +617,7 @@ function createWindow() {
   });
 
   registerWindowAccess(mainWindow, 'main', rendererEntryUrl('index'));
+  mainWindow.on('always-on-top-changed', refreshChildAlwaysOnTop);
   showWhenReady(mainWindow);
   // The independent editor and cover-search windows belong to this app session.
   mainWindow.webContents.on('did-start-navigation', (_event, _url, inPlace, mainFrame) => {
@@ -631,9 +637,13 @@ function createWindow() {
     app.quit();
   });
   mainWindow.on('minimize', () => trayPopup.onMinimize());
-  mainWindow.on('restore', () => trayPopup.hide());
+  mainWindow.on('restore', () => {
+    trayPopup.hide();
+    windowPresentation.refreshAlwaysOnTop();
+  });
   mainWindow.on('show', () => {
     if (!mainWindow.isMinimized()) trayPopup.hide();
+    windowPresentation.refreshAlwaysOnTop();
   });
   appTray.start();
 
@@ -682,7 +692,9 @@ app.on('browser-window-created', (_event, window) => window.setIcon(appIcon));
 app
   .whenReady()
   .then(async () => {
-    startupWindow = await createStartupWindow();
+    startupWindow = await createStartupWindow({
+      alwaysOnTop: mainWindowAlwaysOnTopEnabled(getPreferencesSync())
+    });
     console.log('is music-molecule handled?', await protocol.isProtocolHandled('streaming'));
     console.log('is app handled?', await protocol.isProtocolHandled('cover'));
 
@@ -1749,6 +1761,9 @@ guardedIpc.handle('save-preferences', async (event, preferences) => {
   try {
     const saveResults = await savePreferences(preferences);
     if (!saveResults) throw new Error('Preferences could not be saved.');
+    if (Object.hasOwn(preferences, 'mainWindowAlwaysOnTop')) {
+      windowPresentation.refreshAlwaysOnTop();
+    }
     if (Object.hasOwn(preferences, 'schedule')) {
       await getCurrentSchedule();
     }

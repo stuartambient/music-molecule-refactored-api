@@ -1,0 +1,24 @@
+[
+  {
+    "url": "https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer/discussions/48#discussioncomment-20446290",
+    "commentId": 20446290,
+    "author": "OfficialIncubo",
+    "retrievedUtc": "2026-12-16T16:41:10.053991+00:00",
+    "timestampsInHeader": [
+      "2026-12-16T08:20:46Z"
+    ],
+    "text": "All my presets have made, mashed-up or made for BeatDrop itself are non-restrictive, but not sure if it violates the license, so I've told AI like that:\nYes, I confirm that the ten original BeatDrop clock presets listed in the redistribution review are available under BeatDrop’s BSD-3-Clause license, including commercial redistribution under its terms. Please keep the preset credits and include the full license notice.\nFor the Milksplat ports, the .milk headers credit Copyright (c) 2026 Milksplat contributors and list MIT OR Apache-2.0 for the upstream originals. Please retain that upstream copyright notice and the license text for the option you use. I still need to confirm the terms and any additional copyright notice for the HLSL conversion changes. For now, please leave those ports out of the commercial package.\nI'm struggling by respecting the license; very hard for me.",
+    "bodyHtmlSha256": "a342bf7e249ed800648f84baa068f922a5e70f0e56106590f82a10eb4ade4fe8"
+  },
+  {
+    "url": "https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer/discussions/48#discussioncomment-20446540",
+    "commentId": 20446540,
+    "author": "OfficialIncubo",
+    "retrievedUtc": "2026-12-16T16:41:10.057995+00:00",
+    "timestampsInHeader": [
+      "2026-12-16T08:31:46Z"
+    ],
+    "text": "In response to it: #48 (reply in thread)\nI ported the MilkSplat presets to BeatDrop’s HLSL format with help from ChatGPT/Codex and tested the ports myself. To the extent I hold rights in my HLSL conversion changes, I make those changes available under your choice of MIT or Apache-2.0, including for commercial redistribution.\nPlease keep the upstream Copyright (c) 2026 Milksplat contributors notice and follow the terms of the license you choose. You can credit my work as HLSL adaptation for BeatDrop by Incubo_ (2026).",
+    "bodyHtmlSha256": "808b9b5c4ae4b854a22a0d182007ffec517540a564b2b55a8f7b99195574f3ba"
+  }
+]

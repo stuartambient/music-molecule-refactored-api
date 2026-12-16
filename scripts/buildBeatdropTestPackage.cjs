@@ -17,10 +17,9 @@ if (!process.argv.includes('--reuse-assets')) {
   run('scripts/beatdropPreview/build.cjs');
   run('scripts/setupBeatdropCrt.cjs');
   run('scripts/prepareBeatdropPackage.cjs');
-} else if (!fs.existsSync(path.join(root, 'out-test/beatdrop-assets/engine/bundle.json')))
+} else if (!fs.existsSync(path.join(require('./curatedBeatdropPresets.cjs').stage, 'engine/bundle.json')))
   throw new Error('No staged BeatDrop bundle to reuse.');
-if (!process.argv.includes('--reuse-assets') || !require('../src/main/beatdropPacks.json').length)
-  run('scripts/buildBeatdropAddon.cjs');
+run('scripts/buildBeatdropAddon.cjs');
 run('node_modules/electron-vite/bin/electron-vite.js', [
   'build',
   '--config',

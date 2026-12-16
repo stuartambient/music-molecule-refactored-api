@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-16",
+  "engine": "BeatDrop 1.5 x64",
+  "privateTestOnly": true,
+  "excluded": [
+    {
+      "path": "presets/Milksplat - Abelian Sandpile.milk",
+      "reason": "Native rendering stalled with BeatDrop 1.5 during compatibility tests; retained as a licensed candidate for later testing."
+    },
+    {
+      "path": "presets/Milksplat - Blazar Jet.milk",
+      "reason": "Native rendering stalled with BeatDrop 1.5 during compatibility tests; retained as a licensed candidate for later testing."
+    },
+    {
+      "path": "presets/Milksplat - Origami Polyhedra.milk",
+      "reason": "Native rendering stalled with BeatDrop 1.5 during compatibility tests; retained as a licensed candidate for later testing."
+    },
+    {
+      "path": "presets/Milksplat - Rule 30 Cascade.milk",
+      "reason": "Native rendering stalled with BeatDrop 1.5 during compatibility tests; retained as a licensed candidate for later testing."
+    },
+    {
+      "path": "presets/Milksplat - Spectrum Mountains.milk",
+      "reason": "Native engine stopped responding in an isolated cold-start compatibility test. License basis remains verified."
+    }
+  ]
+}
