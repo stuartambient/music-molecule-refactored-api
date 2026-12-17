@@ -1,4 +1,4 @@
-/* global window, document, Event, HTMLInputElement, EventTarget */
+/* global window, document, Event, HTMLInputElement, EventTarget, getComputedStyle */
 import { act, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AudioProvider } from '../src/renderer/src/components/table/AudioProvider.jsx';
@@ -157,10 +157,29 @@ window.previewTests = (async () => {
     fake.paused && !context.isPlaying && context.currentTrack === tracks[0],
     'Pause discarded selected preview'
   );
+  assert(context.isPaused && document.querySelectorAll('.preview-paused').length === 2,
+    'Paused preview missing row/toolbar indicators');
+  document.documentElement.dataset.themeSurface = 'editor';
+  for (const theme of ['basic', 'theme-1', 'theme-2', 'theme-3', 'theme-4', 'theme-5', 'theme-6']) {
+    for (const editorTheme of ['inherit', 'light', 'dark']) {
+      document.documentElement.className = theme;
+      document.documentElement.dataset.editorTheme = editorTheme;
+      const paused = document.querySelector('.playButton.preview-paused');
+      const idle = document.querySelector('.playButton:not(.preview-paused)');
+      assert(getComputedStyle(paused).color !== getComputedStyle(idle).color,
+        `Paused icon indistinguishable in ${theme}/${editorTheme}`);
+      assert(getComputedStyle(paused).backgroundColor !== getComputedStyle(idle).backgroundColor,
+        `Paused background indistinguishable in ${theme}/${editorTheme}`);
+    }
+  }
+  document.documentElement.className = 'basic';
+  document.documentElement.dataset.editorTheme = 'inherit';
+  results.push('PASS paused row and toolbar styling across all 7 main and both separate editor themes');
   await change(seek, 180);
   assert(fake.currentTime === 180 && fake.paused, 'Paused seek resumed audio');
   const sources = fake.sources;
-  await click(button('Play preview'));
+  await click(button('Resume preview'));
+  assert(!document.querySelector('.preview-paused'), 'Resume retained paused styling');
   assert(
     fake.sources === sources && fake.currentTime === 180 && context.isPlaying,
     'Resume reloaded or lost seek position'
@@ -172,7 +191,8 @@ window.previewTests = (async () => {
   fake.ended = true;
   fake.paused = true;
   await emit('ended');
-  assert(!context.isPlaying && context.elapsed === 240, 'End left preview playing');
+  assert(!context.isPlaying && !context.isPaused && context.elapsed === 240, 'End left preview playing/paused');
+  assert(!document.querySelector('.preview-paused'), 'Completed preview retained paused styling');
   await click(button('Play preview'));
   assert(fake.currentTime === 0 && context.isPlaying, 'Ended preview did not replay from zero');
   results.push('PASS volume, completed-track controls and replay');
@@ -197,6 +217,7 @@ window.previewTests = (async () => {
   );
   results.push('PASS track changes, hour-long durations, media failures and retry');
   await click(button('Stop preview'));
+  assert(!context.isPaused && !document.querySelector('.preview-paused'), 'Stop retained paused styling');
   assert(
     !context.currentTrack && context.elapsed === 0 && context.duration === 0 && !fake.src,
     'Stop failed to reset preview'
@@ -305,7 +326,8 @@ window.previewTests = (async () => {
     commands.at(-1).operation === 'volume' && commands.at(-1).value === 0.35,
     'mpv volume missing'
   );
-  await click(button('Play preview'));
+  assert(context.isPaused && document.querySelectorAll('.preview-paused').length === 2, 'mpv paused indicators missing');
+  await click(button('Resume preview'));
   await publish({ ...snapshot, type: 'ended', position: 240, paused: true, ended: true });
   assert(!context.isPlaying && context.elapsed === 240, 'mpv completion missing');
   await click(button('Play preview'));

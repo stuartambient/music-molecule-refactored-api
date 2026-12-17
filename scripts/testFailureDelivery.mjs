@@ -106,6 +106,7 @@ function downloads(overrides = {}) {
   };
   const service = createCoverDownloads({
     dialog: { showSaveDialog: async () => ({ canceled: false, filePath: 'cover.jpg' }) },
+    windowForSender: () => editor,
     downloadFile: async () => {
       calls++;
       return true;
@@ -224,4 +225,15 @@ test('closing the editor during download removes an undelivered temporary image'
   } finally {
     await fs.rmdir(root);
   }
+});
+
+
+test('cover Save dialog is owned by its requesting cover window', async () => {
+  let receivedOwner;
+  const fixture = downloads({
+    dialog: { showSaveDialog: async (owner) => { receivedOwner = owner; return { canceled: true }; } }
+  });
+  await fixture.service.save(fixture.sender, 'https://example.test/cover.jpg', '');
+  assert.equal(receivedOwner, fixture.editor);
+  assert.equal(fixture.count(), 0);
 });

@@ -26,6 +26,29 @@ test('popup placement stays within the taskbar display, including negative monit
   }
 });
 
+test('bottom-taskbar popup height is stable when the tray icon moves into the overflow panel', () => {
+  for (const display of [
+    { x: 0, y: 0, width: 1920, height: 1080 },
+    { x: -1920, y: -180, width: 1920, height: 1080 }
+  ]) {
+    const area = { ...display, height: display.height - 40 };
+    const taskbarIcon = { x: display.x + 1800, y: display.y + 1048, width: 20, height: 20 };
+    const overflowIcon = { ...taskbarIcon, y: display.y + 850 };
+    const auto = trayPopupBounds(taskbarIcon, area, 320, 200, display);
+    const manual = trayPopupBounds(overflowIcon, area, 320, 200, display);
+    assert.equal(auto.y, area.y + area.height - 208);
+    assert.deepEqual(manual, auto, 'Opening the hidden-icons panel must not lift the popup');
+  }
+});
+
+test('popup respects top and side taskbars while remaining within the work area', () => {
+  const display = { x: 0, y: 0, width: 1920, height: 1080 };
+  const anchor = { x: 1800, y: 850, width: 20, height: 20 };
+  assert.equal(trayPopupBounds(anchor, { x: 0, y: 40, width: 1920, height: 1040 }, 320, 200, display).y, 48);
+  assert.equal(trayPopupBounds(anchor, { x: 40, y: 0, width: 1880, height: 1080 }, 320, 200, display).x, 48);
+  assert.equal(trayPopupBounds(anchor, { x: 0, y: 0, width: 1880, height: 1080 }, 320, 200, display).x, 1552);
+});
+
 test('hover delay bridges tray to popup, never focuses the main player and cleans up during loading', async () => {
   let jobs = new Map(),
     next = 0;
@@ -90,9 +113,14 @@ test('hover delay bridges tray to popup, never focuses the main player and clean
   assert.ok(visible);
   assert.equal(loads, 1);
   popup.trayHover(false);
+  popupWindow.emit('blur');
+  assert.ok(visible, 'Focus change must allow time to reach the hover preview');
   popup.popupHover(true);
   await run(450);
   assert.ok(visible);
+  popupWindow.emit('blur');
+  await run(450);
+  assert.ok(visible, 'Hover preview must remain open while the pointer is inside it');
   popup.popupHover(false);
   await run(450);
   assert.equal(visible, false);
@@ -126,6 +154,7 @@ test('hover delay bridges tray to popup, never focuses the main player and clean
   popup.trayHover(false);
   popup.setKeepOpen(false);
   popupWindow.emit('blur');
+  await run(450);
   assert.equal(visible, false);
   popup.trayHover(true);
   popup.destroy();
@@ -289,9 +318,28 @@ test('popup is available only while minimized and pinned display survives blur u
   popup.setKeepOpen(false);
   await tick(450);
   assert.equal(visible, false);
+  popup.beginMenu();
   popup.open();
+  popup.endMenu();
   await tick(0);
-  assert.equal(visible, true);
+  assert.ok(visible && popup.isPinned(), 'Manual Show must pin even when auto-open is disabled');
+  popup.trayHover(false);
+  popup.popupHover(false);
+  native.emit('blur');
+  popup.update({ keepOpen: false, title: 'Next track' });
+  await tick(450);
+  assert.equal(visible, true, 'Manual Show disappeared after leaving the tray or popup');
+  popup.dismiss();
+  assert.equal(visible, false, 'Explicit Hide must close a manually shown popup');
+  popup.onMinimize();
+  await tick(0);
+  assert.ok(!visible && !popup.isPinned(), 'Manual Show must not enable auto-open next minimize');
+  popup.trayHover(true);
+  await tick(200);
+  assert.equal(visible, true, 'Hover preview should still work with auto-open disabled');
+  popup.trayHover(false);
+  await tick(450);
+  assert.equal(visible, false, 'Hover-only popup should still close when the pointer leaves');
   allowed = false;
   popup.hide();
   assert.equal(popup.isPinned(), false);

@@ -5,6 +5,7 @@ import { validateCoverDownloadUrl } from './coverDownloader.js';
 
 export function createCoverDownloads({
   dialog,
+  windowForSender,
   downloadFile,
   getEditor,
   temporaryDirectory,
@@ -31,7 +32,10 @@ export function createCoverDownloads({
     async save(sender, fileUrl, folder) {
       try {
         const filename = `cover${path.extname(validateCoverDownloadUrl(fileUrl).pathname)}`;
-        const selection = await dialog.showSaveDialog({
+        const owner = windowForSender(sender);
+        if (!owner || owner.isDestroyed() || sender.isDestroyed())
+          return notify(sender, { status: 'cancelled' });
+        const selection = await dialog.showSaveDialog(owner, {
           title: 'save image',
           defaultPath: folder ? path.join(folder, filename) : filename,
           filters: [{ name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'gif', 'webp'] }],

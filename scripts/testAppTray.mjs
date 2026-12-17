@@ -135,10 +135,11 @@ test('only the main window can send bounded tray presentation data', () => {
   }
 });
 
-test('tray clicks and dynamic Show Hide menu control only the popup', () => {
+test('tray opens only through click or Show/Hide, never pointer hover', () => {
   const tray = new EventEmitter();
   let available = true;
   let visible = false,
+    hovered = 0,
     menu,
     opened = 0,
     dismissed = 0,
@@ -161,7 +162,10 @@ test('tray clicks and dynamic Show Hide menu control only the popup', () => {
     canShow: () => available,
     beginMenu: () => {},
     endMenu: () => {},
-    trayHover: () => {},
+    trayHover: () => {
+      hovered++;
+      visible = true;
+    },
     destroy: () => {}
   };
   const controller = createAppTray({
@@ -176,6 +180,10 @@ test('tray clicks and dynamic Show Hide menu control only the popup', () => {
     createMenu: (items) => Object.assign(new EventEmitter(), { items })
   });
   controller.start();
+  tray.emit('mouse-enter');
+  tray.emit('mouse-leave');
+  assert.equal(hovered, 0, 'Hover must not activate a popup');
+  assert.equal(visible, false, 'Pointer movement must leave tray icons accessible');
   tray.emit('right-click');
   assert.equal(menu.items[0].label, 'Show popup');
   menu.items[0].click();

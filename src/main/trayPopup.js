@@ -1,13 +1,25 @@
-export function trayPopupBounds(anchor, area, width = 320, height = 200) {
+export function trayPopupBounds(anchor, area, width = 320, height = 200, displayBounds) {
   width = Math.min(width, area.width);
   height = Math.min(height, area.height);
-  const x = Math.max(
-    area.x,
-    Math.min(Math.round(anchor.x + anchor.width / 2 - width / 2), area.x + area.width - width)
-  );
+  let x = Math.round(anchor.x + anchor.width / 2 - width / 2);
   const above = anchor.y - height - 8;
-  const y = above >= area.y ? above : anchor.y + anchor.height + 8;
-  return { x, y: Math.max(area.y, Math.min(y, area.y + area.height - height)), width, height };
+  let y = above >= area.y ? above : anchor.y + anchor.height + 8;
+  // Hidden-icons flyouts move the icon's bounds. Use the reserved taskbar edge
+  // so automatic, hovered and explicitly opened popups share the same offset.
+  if (displayBounds) {
+    if (area.y + area.height < displayBounds.y + displayBounds.height)
+      y = area.y + area.height - height - 8;
+    else if (area.y > displayBounds.y) y = area.y + 8;
+    else if (area.x > displayBounds.x) x = area.x + 8;
+    else if (area.x + area.width < displayBounds.x + displayBounds.width)
+      x = area.x + area.width - width - 8;
+  }
+  return {
+    x: Math.max(area.x, Math.min(x, area.x + area.width - width)),
+    y: Math.max(area.y, Math.min(y, area.y + area.height - height)),
+    width,
+    height
+  };
 }
 
 export function createTrayPopup({
@@ -68,7 +80,7 @@ export function createTrayPopup({
         window = createWindow();
         registerWindow(window);
         window.on('blur', () => {
-          if (!sticky && !menuOpen && !trayInside) hide();
+          if (!sticky && !menuOpen && !trayInside) scheduleHide();
         });
         loading = Promise.resolve(loadWindow(window));
       }
@@ -83,7 +95,7 @@ export function createTrayPopup({
         return;
       const anchor = getAnchor();
       const display = screen.getDisplayMatching(anchor);
-      window.setBounds(trayPopupBounds(anchor, display.workArea), false);
+      window.setBounds(trayPopupBounds(anchor, display.workArea, 320, 200, display.bounds), false);
       window.webContents.send('tray-playback-state', snapshot);
       if (focus) {
         window.show();
@@ -101,7 +113,8 @@ export function createTrayPopup({
   function open() {
     if (disposed || !canShow()) return;
     clear();
-    sticky = keepOpen;
+    // Explicit Show/click holds this popup; the saved preference controls auto-open only.
+    sticky = true;
     dismissedForMinimize = false;
     hoverSuppressed = false;
     void show(true);

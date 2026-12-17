@@ -86,6 +86,7 @@ import { createEditorCatalogChanges } from './editorCatalogChanges.js';
 import { createScanSchedule } from './scanSchedule.js';
 import { createCoverDownloads } from './coverDownloads.js';
 import { createTagImagePicker } from './tagImagePicker.js';
+import { createFileDialogs } from './fileDialogs.js';
 import { downloadCoverFile } from './coverDownloader.js';
 /* import { simulateCorruption } from './simulateDbCorruption.js'; */
 import { restoreLatestBackup } from './restoreBackup.js';
@@ -461,6 +462,14 @@ const {
     }) === 1
 });
 const windowPresentation = createWindowPresentation(() => mainWindow, getPreferencesSync);
+const fileDialogs = createFileDialogs({
+  dialog,
+  getWindows: () => [mainWindow, ...getWindowNames().map(getWindow)],
+  restoreAlwaysOnTop: () => {
+    windowPresentation.refreshAlwaysOnTop();
+    refreshChildAlwaysOnTop();
+  }
+});
 const trayPopup = createTrayPopup({
   canShow: () => !!mainWindow && !mainWindow.isDestroyed() && mainWindow.isMinimized(),
   createWindow: () =>
@@ -825,8 +834,8 @@ guardedIpc.handle('update-roots', async (event, roots) => {
   }
 });
 
-guardedIpc.handle('pick-folder', async () => {
-  const result = await dialog.showOpenDialog({
+guardedIpc.handle('pick-folder', async (event) => {
+  const result = await fileDialogs.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
     properties: ['openDirectory', 'multiSelections']
   });
   return result.filePaths; // array of absolute folder paths
@@ -1172,7 +1181,7 @@ guardedIpc.handle('load-liked-tracks', (event, requestId) =>
 );
 
 guardedIpc.handle('open-playlist', async (event, requestId) => {
-  const open = await dialog.showOpenDialog(mainWindow, {
+  const open = await fileDialogs.showOpenDialog(mainWindow, {
     defaultPath: playlistsFolder,
     properties: ['openFile'],
     filters: [{ name: 'Playlist', extensions: ['m3u'] }]
@@ -1183,7 +1192,7 @@ guardedIpc.handle('open-playlist', async (event, requestId) => {
 
 guardedIpc.handle('save-playlist', async (_, args) => {
   try {
-    const save = await dialog.showSaveDialog(mainWindow, {
+    const save = await fileDialogs.showSaveDialog(mainWindow, {
       defaultPath: playlistsFolder,
       filters: [{ name: 'Playlist', extensions: ['m3u'] }]
     });
@@ -1571,7 +1580,7 @@ guardedIpc.handle('select-album-cover', (_event, folder, image) =>
 
 guardedIpc.handle('pick-album-cover', (event, folder) =>
   pickAlbumCover(getDB(), folder, async () => {
-    const result = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
+    const result = await fileDialogs.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
       title: 'Choose local album cover',
       defaultPath: folder,
       properties: ['openFile'],
@@ -1665,7 +1674,8 @@ guardedIpc.handle('show-child', async (event, args) => {
 });
 
 const coverDownloads = createCoverDownloads({
-  dialog,
+  dialog: fileDialogs,
+  windowForSender: (sender) => BrowserWindow.fromWebContents(sender),
   downloadFile: downloadCoverFile,
   getEditor: () =>
     tagCoverOwner
@@ -1695,7 +1705,7 @@ guardedIpc.handle('download-tag-image', (event, fileUrl, filePath, delayDownload
 );
 
 const pickTagImage = createTagImagePicker({
-  dialog,
+  dialog: fileDialogs,
   windowForSender: (sender) => BrowserWindow.fromWebContents(sender),
   grantArtworkAccess
 });

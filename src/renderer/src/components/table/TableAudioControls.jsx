@@ -19,6 +19,7 @@ const TableAudioControls = () => {
   const {
     currentTrack,
     isPlaying,
+    isPaused,
     elapsed,
     duration,
     error,
@@ -44,8 +45,9 @@ const TableAudioControls = () => {
       </button>
       <button
         type="button"
-        aria-label={isPlaying ? 'Pause preview' : 'Play preview'}
-        title={isPlaying ? 'Pause preview' : 'Play preview'}
+        className={isPaused ? 'preview-paused' : undefined}
+        aria-label={isPlaying ? 'Pause preview' : isPaused ? 'Resume preview' : 'Play preview'}
+        title={isPlaying ? 'Pause preview' : isPaused ? 'Resume preview' : 'Play preview'}
         disabled={!currentTrack}
         onClick={togglePlayback}
       >

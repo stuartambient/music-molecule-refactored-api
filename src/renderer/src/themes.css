@@ -162,3 +162,13 @@
 .status-tag-loader::after {
   background: var(--ui-accent);
 }
+
+/* Keep paused previews identifiable in both inherited and separate editor palettes. */
+:root[data-theme-surface='editor'] :is(.playButton, .centralControlContainer button).preview-paused,
+:root[data-theme-surface='editor']
+  :is(.playButton, .centralControlContainer button).preview-paused:hover {
+  color: var(--ui-accent);
+  background: var(--ui-selection);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px currentColor;
+}

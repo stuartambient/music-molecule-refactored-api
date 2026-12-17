@@ -27,8 +27,6 @@ export function createAppTray({
           window.focus();
         };
         tray.on('click', () => (popup ? popup.open() : restore()));
-        tray.on('mouse-enter', () => popup?.trayHover(true));
-        tray.on('mouse-leave', () => popup?.trayHover(false));
         const menu = () => {
           const showing = !!popup?.isVisible();
           const available = popup?.canShow?.() ?? true;

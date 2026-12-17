@@ -15,6 +15,7 @@ export const AudioProvider = ({ children }) => {
   const failed = useRef(false);
   const [currentTrack, setCurrentTrack] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [duration, setDuration] = useState(0);
   const [error, setError] = useState('');
@@ -23,6 +24,7 @@ export const AudioProvider = ({ children }) => {
   const reportError = (failure) => {
     failed.current = true;
     setIsPlaying(false);
+    setIsPaused(false);
     setDuration(0);
     setElapsed(0);
     setError(
@@ -60,6 +62,7 @@ export const AudioProvider = ({ children }) => {
       selected.current = track;
       failed.current = false;
       setCurrentTrack(track);
+      setIsPaused(false);
       setElapsed(0);
       setDuration(0);
       setError('');
@@ -105,16 +108,21 @@ export const AudioProvider = ({ children }) => {
     audio.removeAttribute('src');
     audio.load();
     setCurrentTrack(null);
+    setIsPaused(false);
     setIsPlaying(false);
     setElapsed(0);
     setDuration(0);
     setError('');
   }, []);
-  const stopRemovedTracks = useCallback((paths, platform) => {
-    const normalize = (file) => platform === 'win32' ? file.replaceAll('\\', '/').toLowerCase() : file;
-    if (selected.current && paths.some((file) => normalize(file) === normalize(selected.current)))
-      stopTrack();
-  }, [stopTrack]);
+  const stopRemovedTracks = useCallback(
+    (paths, platform) => {
+      const normalize = (file) =>
+        platform === 'win32' ? file.replaceAll('\\', '/').toLowerCase() : file;
+      if (selected.current && paths.some((file) => normalize(file) === normalize(selected.current)))
+        stopTrack();
+    },
+    [stopTrack]
+  );
   const seekTo = (position) => {
     const audio = audioRef.current;
     if (
@@ -148,11 +156,20 @@ export const AudioProvider = ({ children }) => {
       setElapsed(Number.isFinite(audio.currentTime) ? Math.max(0, audio.currentTime) : 0);
     };
     const onPlay = () => {
-      if (selected.current) setIsPlaying(true);
+      if (selected.current) {
+        setIsPlaying(true);
+        setIsPaused(false);
+      }
     };
-    const onPause = () => setIsPlaying(false);
+    const onPause = () => {
+      setIsPlaying(false);
+      setIsPaused(
+        Boolean(selected.current && !audio.ended && !failed.current && !selecting.current)
+      );
+    };
     const onEnded = () => {
       if (audio.ended) {
+        setIsPaused(false);
         setIsPlaying(false);
         syncTiming();
       }
@@ -201,6 +218,7 @@ export const AudioProvider = ({ children }) => {
       value={{
         currentTrack,
         isPlaying,
+        isPaused,
         elapsed,
         duration,
         error,
