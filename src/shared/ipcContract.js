@@ -98,7 +98,7 @@ export const ipcContracts = {
     ]
   ),
   visualizer: contract(
-    ['get-visualizer-state'],
+    ['get-visualizer-state', 'get-butterchurn-preset', 'set-butterchurn-preset'],
     ['visualizer-action', 'visualizer-style', 'visualizer-ready'],
     ['visualizer-state']
   ),

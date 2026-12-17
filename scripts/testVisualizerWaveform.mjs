@@ -59,7 +59,7 @@ test('only bounded real-audio byte snapshots can cross visualizer IPC', () => {
   );
 });
 test('bundled Butterchurn presets have author credits and static precompiled functions', () => {
-  assert.equal(milkdropPresets.length, 80);
+  assert.equal(milkdropPresets.length, 79);
   const selection = JSON.parse(
     readFileSync(new URL('./butterchurnPresets.json', import.meta.url), 'utf8')
   );
@@ -67,11 +67,11 @@ test('bundled Butterchurn presets have author credits and static precompiled fun
     milkdropPresets.map((p) => p.name),
     selection.presets
   );
-  assert(!milkdropPresets.some((p) => /confetti|cloud journey/i.test(p.name)));
+  assert(!milkdropPresets.some((p) => /confetti|cloud journey|halcyon dreams 3/i.test(p.name)));
   assert.equal(selection.frequencyPresets.length, 8);
   for (const name of selection.frequencyPresets) assert(selection.presets.includes(name));
   assert(selection.frequencyPresets.includes('drasla - simplespectrogram 3'));
-  assert.equal(new Set(milkdropPresets.map((p) => p.name)).size, 80);
+  assert.equal(new Set(milkdropPresets.map((p) => p.name)).size, 79);
   for (const preset of milkdropPresets) {
     assert(preset.name.length > 0);
     assert.match(preset.sourceSha256, /^[a-f0-9]{64}$/);

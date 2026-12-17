@@ -3,7 +3,7 @@ import { milkdropPresets, initialMilkdropPresetName } from './milkdropPresets.mj
 const butterchurn = butterchurnModule.default || butterchurnModule;
 export const milkdropPresetNames = milkdropPresets.map((preset) => preset.name);
 
-export function createMilkdrop(canvas, onUnavailable, onPreset) {
+export function createMilkdrop(canvas, onUnavailable, onPreset, savedPresetName) {
   const gl = canvas.getContext('webgl2', {
     alpha: false,
     antialias: false,
@@ -63,7 +63,13 @@ export function createMilkdrop(canvas, onUnavailable, onPreset) {
     preset(
       Math.max(
         0,
-        milkdropPresets.findIndex((item) => item.name === initialMilkdropPresetName)
+        milkdropPresets.findIndex(
+          (item) =>
+            item.name ===
+            (milkdropPresetNames.includes(savedPresetName)
+              ? savedPresetName
+              : initialMilkdropPresetName)
+        )
       ),
       0
     );

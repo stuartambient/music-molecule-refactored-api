@@ -25,7 +25,7 @@ const hooks = registerHooks({
       : next(name, context);
   }
 });
-const { createMilkdrop } = await import('../src/renderer/src/utility/visualizerMilkdrop.js');
+const { createMilkdrop, milkdropPresetNames } = await import('../src/renderer/src/utility/visualizerMilkdrop.js');
 hooks.deregister();
 const canvas = {
   getContext: () => ({ getExtension: () => ({ loseContext: () => losses++ }) }),
@@ -66,4 +66,15 @@ test('Butterchurn receives actual snapshots without an audio context and freezes
   visualizer.dispose();
   assert.equal(calls.length, end);
   assert.equal(losses, 1);
+});
+
+
+test('Butterchurn restores a saved preset by name and safely falls back if it was removed', () => {
+  for (const [name, expected] of [[milkdropPresetNames[17], 17], ['Removed preset', 2], [undefined, 2]]) {
+    const selected = [];
+    const visualizer = createMilkdrop(canvas, () => {}, index => selected.push(index), name);
+    assert.deepEqual(selected, [expected]);
+    assert.equal(calls.at(-1).blend, 0);
+    visualizer.dispose();
+  }
 });

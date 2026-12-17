@@ -96,11 +96,29 @@ export default function Visualizer() {
     }
     (async () => {
       try {
-        const { createMilkdrop, milkdropPresetNames } = await import(
-          './utility/visualizerMilkdrop'
-        );
+        const [{ createMilkdrop, milkdropPresetNames }, savedPreset] = await Promise.all([
+          import('./utility/visualizerMilkdrop'),
+          window.visualizerApi.getButterchurnPreset().catch(() => undefined)
+        ]);
         if (cancelled) return;
-        milkdrop = createMilkdrop(canvas.current, unavailable, setPresetIndex);
+        let initialized = false;
+        milkdrop = createMilkdrop(
+          canvas.current,
+          unavailable,
+          (index) => {
+            setPresetIndex(index);
+            if (initialized) {
+              window.visualizerApi
+                .setButterchurnPreset(milkdropPresetNames[index])
+                .then((saved) => {
+                  if (!saved) console.error('Could not save Butterchurn preset.');
+                })
+                .catch((error) => console.error('Could not save Butterchurn preset.', error));
+            }
+          },
+          savedPreset
+        );
+        initialized = true;
         milkdropControls.current = milkdrop;
         setPresetNames(milkdropPresetNames);
         setReadyStyle('milkdrop');

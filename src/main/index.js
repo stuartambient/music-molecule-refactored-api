@@ -169,6 +169,10 @@ const visualizers = visualizerSwitch.createVisualizerSwitch({ milkdrop:visualize
 guardedIpc.on('visualizer-ready', event => visualizer.rendered(event.sender));
 guardedIpc.on('visualizer-frame', (_event, frame) => visualizer.update(frame));
 guardedIpc.handle('get-visualizer-state', () => visualizer.snapshot());
+guardedIpc.handle('get-butterchurn-preset', () => getPreferencesSync().butterchurnPreset);
+guardedIpc.handle('set-butterchurn-preset', (_event, name) =>
+  savePreferences({ butterchurnPreset: name })
+);
 guardedIpc.on('visualizer-action', (_event, operation) => visualizer.action(operation));
 guardedIpc.on('visualizer-style', (_event, style) => visualizer.setStyle(style));
 let closingMpv = false;

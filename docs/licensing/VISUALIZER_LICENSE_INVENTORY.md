@@ -8,7 +8,7 @@ This report covers the visualizer additions: included Butterchurn, twelve select
 
 ## Notice implementation follow-up
 
-The original inventory below records the twelve-preset snapshot. The current worktree selection has 80 presets. Butterchurn notice generation and package inclusion are now implemented; see [distributed notices, checks and remaining evidence qualification](BUTTERCHURN_NOTICES.md) and the [current preset selection](butterchurn-preset-selection.json). The math-helper package declares MIT but still lacks a standalone upstream copyright notice; the linked notice follow-up records the supporting issue reply and treats this as a documentation omission. This follow-up does not clear the BeatDrop collection or other application components.
+The original inventory below records the twelve-preset snapshot. The current worktree selection has 79 presets after removing the black-rendering Rovastar - Halcyon Dreams 3. Butterchurn notice generation and package inclusion are now implemented; see [distributed notices, checks and remaining evidence qualification](BUTTERCHURN_NOTICES.md) and the [current preset selection](butterchurn-preset-selection.json). The math-helper package declares MIT but still lacks a standalone upstream copyright notice; the linked notice follow-up records the supporting issue reply and treats this as a documentation omission. This follow-up does not clear the BeatDrop collection or other application components.
 
 ## Native dependency follow-up
 

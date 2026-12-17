@@ -349,8 +349,5 @@ Music Molecule precompiles the selected equations into static JavaScript and nor
 78. Rovastar - Cosmic Echoes 2
    Source SHA256: 652a53582382d5475c02419d7f90356e4d297a461dc577f3d1006e40d4e999b3
 
-79. Rovastar - Halcyon Dreams 3
-   Source SHA256: 0451d202baa4b012cb4a839fdb306bce8d5d6cf86798c7d717dd29decd400c4d
-
-80. Rovastar - Solarized Space
+79. Rovastar - Solarized Space
    Source SHA256: 5e254899055b65ef5418a778f206a72512096adc61d7566e66faaac337853387

@@ -1,6 +1,6 @@
 # Release and update status
 
-Reviewed 17 December 2026 for the MSIX Test 1.0.16.0 release.
+Reviewed 17 December 2026 for the MSIX Test 1.0.17.0 release.
 
 ## Update channels
 
@@ -12,9 +12,9 @@ References: [Microsoft distribution guide](https://learn.microsoft.com/en-us/win
 
 ## Current MSIX testing round
 
-MSIX Test 1.0.16.0 packages the changes tested in the development worktree. The certification-kit run remains pending.
+MSIX Test 1.0.17.0 packages the changes tested in the development worktree. The certification-kit run remains pending.
 
-This round includes explicit tray popup Show/Hide without hover activation, consistent popup placement, owned native file dialogs that temporarily suspend app topmost flags, and theme-aware paused-preview buttons in the tag editor. Earlier window-stacking, Tracks search and Butterchurn changes are also included. Native BeatDrop remains disabled/excluded in MSIX. Package identity and signing are still local-test values, not Store submission credentials. See [MSIX testing](MSIX_TESTING.md).
+This round includes explicit tray popup Show/Hide without hover activation, consistent popup placement, owned native file dialogs that temporarily suspend app topmost flags, and theme-aware paused-preview buttons in the tag editor. Butterchurn now remembers the last displayed preset by name; the black-rendering Rovastar - Halcyon Dreams 3 preset was removed, leaving 79. Earlier window-stacking, Tracks search and Butterchurn changes are also included. Native BeatDrop remains disabled/excluded in MSIX. Package identity and signing are still local-test values, not Store submission credentials. See [MSIX testing](MSIX_TESTING.md).
 
 After updating the existing test installation:
 

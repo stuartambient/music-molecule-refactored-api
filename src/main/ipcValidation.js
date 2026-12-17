@@ -249,10 +249,12 @@ const emptyChannels = [
   'get-pending-tag-saves',
   'get-tag-repair-backups',
   'get-visualizer-state',
+  'get-butterchurn-preset',
   'visualizer-ready'
 ];
 const validators = Object.fromEntries(emptyChannels.map((channel) => [channel, noArgs]));
 Object.assign(validators, {
+  'set-butterchurn-preset': argsOf((value) => text(value, 512) && value.length > 0),
   'visualizer-style': argsOf(oneOf('milkdrop')),
   'visualizer-action': argsOf(oneOf('fullscreen', 'exit-fullscreen', 'close')),
   'visualizer-frame': argsOf(

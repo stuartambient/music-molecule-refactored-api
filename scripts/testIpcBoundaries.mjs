@@ -316,3 +316,15 @@ test('forgetting a recovery record is editor-only and requires a reviewed record
     );
   }
 });
+
+
+test('Butterchurn can persist only a bounded preset name through its dedicated operations', () => {
+  const visualizer = windowFor('visualizer');
+  allow(visualizer, 'get-butterchurn-preset');
+  allow(visualizer, 'set-butterchurn-preset', ['martin - angel flight']);
+  assert.throws(() => allow(visualizer, 'set-butterchurn-preset', ['']));
+  assert.throws(() => allow(visualizer, 'set-butterchurn-preset', ['a'.repeat(513)]));
+  assert.throws(() => allow(visualizer, 'set-butterchurn-preset', [{ mainWindowAlwaysOnTop: true }]));
+  assert.throws(() => allow(visualizer, 'save-preferences', [{ mainWindowAlwaysOnTop: true }]));
+  assert.throws(() => allow(windowFor('coverSearch'), 'set-butterchurn-preset', ['test']));
+});

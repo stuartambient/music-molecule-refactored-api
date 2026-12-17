@@ -34,7 +34,7 @@ Checks: `node --test scripts/testMpvPcmAnalysis.mjs` exercises bounded backpress
 
 After a pause of at least one minute, mpv resume checks for position advancement. If native playback reports unpaused but remains stationary (without seeking or waiting for cache), one recovery reopens the same audio output and seeks to the held position. New pause, seek, stop and track changes invalidate pending recovery. A second failed progress check reports an error through the existing playback Retry flow. This is a defensive measure; the original reported 30-minute stall was not captured while stuck. Automated elapsed-time tests do not reproduce a physical device idle timeout.
 
-Preset controls are collapsed by default behind the bottom Presets button. Open it to select among 80 credited presets from the MIT-declared collection, advance manually or toggle automatic transitions. Escape closes the panel. The bundled preset definitions total approximately 444 KB.
+Preset controls are collapsed by default behind the bottom Presets button. Open it to select among 79 credited presets from the MIT-declared collection, advance manually or toggle automatic transitions. Escape closes the panel. The last displayed preset is saved by name in preferences and restored when the visualizer is reopened or the app restarts. A removed or unknown preset falls back to the default. Auto starts off.
 
 Track text is pushed immediately when the main renderer changes tracks. For mpv, native service track events also publish metadata directly, independently of renderer sampling timers; late frames for a previous track cannot overwrite it. Current-track tag updates still take precedence over cached queue metadata. Long-pause checks read the exact native held position before unpausing and write diagnostic results to the application log.
 
@@ -56,7 +56,7 @@ The Butterchurn preset panel closes when clicking outside it or pressing Escape 
 
 ## Preset selection and regeneration
 
-The current selection contains 80 presets: 34 retained from the previous selection and 46 additions, including eight spectrum/waveform styles. Cloud Journey and Confetti were removed. Auto still starts off. The added presets use generated engine textures rather than extra image files.
+The current selection contains 79 presets, including eight spectrum/waveform styles. Cloud Journey, Confetti and Rovastar - Halcyon Dreams 3 were removed. Auto still starts off. The added presets use generated engine textures rather than extra image files.
 
 The selected names are in `scripts/butterchurnPresets.json`. `docs/licensing/butterchurn-preset-selection.json` records the exact source paths and SHA256 values. Both reference the same MIT-declared butterchurn-presets 2.4.7 archive used previously. This records source evidence, not blanket permission for unrelated preset packs.
 
