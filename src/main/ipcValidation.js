@@ -248,12 +248,14 @@ const emptyChannels = [
   'child-ready',
   'get-pending-tag-saves',
   'get-tag-repair-backups',
+  'explorer-open-ready',
   'get-visualizer-state',
   'get-butterchurn-preset',
   'visualizer-ready'
 ];
 const validators = Object.fromEntries(emptyChannels.map((channel) => [channel, noArgs]));
 Object.assign(validators, {
+  'load-explorer-files': argsOf(id),
   'set-butterchurn-preset': argsOf((value) => text(value, 512) && value.length > 0),
   'visualizer-style': argsOf(oneOf('milkdrop')),
   'visualizer-action': argsOf(oneOf('fullscreen', 'exit-fullscreen', 'close')),

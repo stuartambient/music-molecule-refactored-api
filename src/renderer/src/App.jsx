@@ -2,6 +2,7 @@ import { useEffect, useCallback, useState } from 'react';
 import classNames from 'classnames';
 import { useAudioPlayer } from './mainAudioContext';
 import useMusicDrop from './hooks/useMusicDrop';
+import useExplorerOpen from './hooks/useExplorerOpen';
 import useTrayPlayback from './hooks/useTrayPlayback';
 import useVisualizer from './hooks/useVisualizer';
 import useIpcEvent from './hooks/useIpcEvent';
@@ -24,7 +25,7 @@ import './App.css';
 import './appstyles/mainThemes.css';
 
 function App() {
-  const { state, dispatch } = useAudioPlayer();
+  const { state, dispatch, startupReady } = useAudioPlayer();
   const musicDrop = useMusicDrop(state, dispatch);
   useTrayPlayback(state, dispatch);
   useVisualizer(state);
@@ -52,6 +53,10 @@ function App() {
       setArtworkExpanded(false);
     }
   }, []);
+
+  useExplorerOpen(state, dispatch, startupReady, () =>
+    artworkExpanded ? closeArtwork() : undefined
+  );
 
   const handleThemeUpdate = useCallback(async () => {
     const preferences = await window.ipcApi.getPreferences();

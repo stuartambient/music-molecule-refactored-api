@@ -1,4 +1,4 @@
-import { useReducer, useRef, useCallback, useEffect, useLayoutEffect } from 'react';
+import { useReducer, useState, useRef, useCallback, useEffect, useLayoutEffect } from 'react';
 import { MainAudioContext } from './mainAudioContext';
 import usePlayback from './hooks/usePlayback';
 import usePlaybackPreferences from './hooks/usePlaybackPreferences';
@@ -96,6 +96,7 @@ export const AudioPlayerProvider = ({ children }) => {
     mainTheme: normalizeMainTheme(window.initialMainTheme)
   };
 
+  const [startupReady, setStartupReady] = useState(false);
   const [state, send] = useReducer(audioPlayerReducer, initialState);
   const playbackSnapshot = useRef(null);
   const dispatch = useCallback((action) => {
@@ -182,8 +183,13 @@ export const AudioPlayerProvider = ({ children }) => {
   );
 
   useEffect(() => {
+    let current = true;
     const checkTable = async () => {
-      const isPopulated = await window.ipcApi.getRoots();
+      const [isPopulated] = await Promise.all([
+        window.ipcApi.getRoots(),
+        window.ipcApi.getPreferences()
+      ]);
+      if (!current) return;
       /* console.log('isPopulated: ', isPopulated.length, 'type: ', Array.isArray(isPopulated)); */
       if (isPopulated.length === 0) {
         setInitialPage('update');
@@ -199,10 +205,19 @@ export const AudioPlayerProvider = ({ children }) => {
         }); */
       }
     };
-    checkTable();
+    checkTable()
+      .catch((error) => console.error('Initial page setup failed:', error))
+      .finally(() => {
+        if (current) setStartupReady(true);
+      });
+    return () => {
+      current = false;
+    };
   }, [setInitialPage, dispatch]);
 
   return (
-    <MainAudioContext.Provider value={{ state, dispatch }}>{children}</MainAudioContext.Provider>
+    <MainAudioContext.Provider value={{ state, dispatch, startupReady }}>
+      {children}
+    </MainAudioContext.Provider>
   );
 };

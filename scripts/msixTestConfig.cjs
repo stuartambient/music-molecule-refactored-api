@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const process = require('node:process');
+const fileTypes = require('../src/shared/explorerFileTypes.cjs');
 const identity = 'MusicMolecule.MsixTest';
 const publisher = 'CN=Music Molecule MSIX Test';
 function packageVersion(value) {
@@ -24,14 +25,38 @@ function manifest(version) {
   return `<?xml version="1.0" encoding="utf-8"?>
 <Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+ xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+ xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
+ xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
+ xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
- IgnorableNamespaces="uap rescap">
+ IgnorableNamespaces="uap uap3 desktop4 desktop5 com rescap">
  <Identity Name="${identity}" Publisher="${publisher}" Version="${packageVersion(version)}" ProcessorArchitecture="x64" />
  <Properties><DisplayName>Music Molecule MSIX Test</DisplayName><PublisherDisplayName>Music Molecule Test</PublisherDisplayName><Description>Isolated Music Molecule MSIX compatibility test</Description><Logo>MsixAssets\\StoreLogo.png</Logo></Properties>
  <Resources><Resource Language="en-us" /></Resources>
  <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.19045.0" /></Dependencies>
  <Applications><Application Id="MusicMolecule" Executable="music-molecule-msix-test.exe" EntryPoint="Windows.FullTrustApplication">
  <uap:VisualElements DisplayName="Music Molecule MSIX Test" Description="Isolated Music Molecule MSIX compatibility test" BackgroundColor="transparent" Square150x150Logo="MsixAssets\\Square150x150Logo.png" Square44x44Logo="MsixAssets\\Square44x44Logo.png" />
+ <Extensions>
+ <uap:Extension Category="windows.fileTypeAssociation">
+ <uap3:FileTypeAssociation Name="musicmoleculeaudio" MultiSelectModel="Player">
+ <uap:DisplayName>Music Molecule audio</uap:DisplayName>
+ <uap:SupportedFileTypes>${fileTypes.audio.map(ext => `<uap:FileType>.${ext}</uap:FileType>`).join('')}</uap:SupportedFileTypes>
+ </uap3:FileTypeAssociation></uap:Extension>
+ <uap:Extension Category="windows.fileTypeAssociation">
+ <uap3:FileTypeAssociation Name="musicmoleculeplaylist" MultiSelectModel="Player">
+ <uap:DisplayName>Music Molecule playlist</uap:DisplayName>
+ <uap:SupportedFileTypes>${fileTypes.playlists.map(ext => `<uap:FileType>.${ext}</uap:FileType>`).join('')}</uap:SupportedFileTypes>
+ </uap3:FileTypeAssociation></uap:Extension>
+ <com:Extension Category="windows.comServer"><com:ComServer>
+ <com:SurrogateServer DisplayName="Music Molecule Explorer commands">
+ <com:Class Id="A4EDC5A8-2598-486A-9D71-401B2EA78833" Path="resources\\explorer-command\\MusicMoleculeExplorer.dll" ThreadingModel="STA" />
+ <com:Class Id="A4EDC5A8-2598-486A-9D71-401B2EA78834" Path="resources\\explorer-command\\MusicMoleculeExplorer.dll" ThreadingModel="STA" />
+ </com:SurrogateServer></com:ComServer></com:Extension>
+ <desktop4:Extension Category="windows.fileExplorerContextMenus"><desktop4:FileExplorerContextMenus>
+ ${fileTypes.extensions.map(ext => `<desktop4:ItemType Type=".${ext}"><desktop4:Verb Id="MusicMoleculePlay" Clsid="A4EDC5A8-2598-486A-9D71-401B2EA78833" /><desktop4:Verb Id="MusicMoleculeAppend" Clsid="A4EDC5A8-2598-486A-9D71-401B2EA78834" /></desktop4:ItemType>`).join('')}
+ </desktop4:FileExplorerContextMenus></desktop4:Extension>
+ </Extensions>
  </Application></Applications>
  <Capabilities><Capability Name="internetClient" /><rescap:Capability Name="runFullTrust" /></Capabilities>
 </Package>

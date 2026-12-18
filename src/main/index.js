@@ -22,6 +22,8 @@ import fs from 'node:fs';
 import { pruneBackups } from './utility/utils.js';
 import { paths, windowsApplicationId } from './paths.js';
 import { createDroppedMusic } from './droppedMusic.js';
+import { fileActivationInbox } from './fileActivation.js';
+import { prepareExplorerMusic } from './explorerMusic.js';
 import { MpvService } from './mpvService.js';
 import { createEditorPreviews } from './editorPreview.js';
 import { singleTrackEditReason } from '../shared/singleTrackFields.js';
@@ -635,12 +637,14 @@ function createWindow() {
   // The independent editor and cover-search windows belong to this app session.
   mainWindow.webContents.on('did-start-navigation', (_event, _url, inPlace, mainFrame) => {
     if (mainFrame && !inPlace) {
+      fileActivationInbox.disconnect();
       appTray.update(null);
       previewMetadata.update(null);
       void mpvService.stop(mpvService.session?.sessionId);
     }
   });
   mainWindow.webContents.on('render-process-gone', () => {
+    fileActivationInbox.disconnect();
     appTray.update(null);
     previewMetadata.update(null);
     void mpvService.stop(mpvService.session?.sessionId);
@@ -1179,6 +1183,31 @@ async function readPlaylistTracks(options, event, requestId) {
   });
   return { ...result, tracks: droppedMusic.adopt(result.tracks) };
 }
+
+guardedIpc.handle('explorer-open-ready', (event) => {
+  if (event.sender !== mainWindow?.webContents) return false;
+  const restore = () => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.show();
+    mainWindow.moveTop();
+    mainWindow.focus();
+  };
+  fileActivationInbox.connect((request) => {
+    if (event.sender.isDestroyed()) return;
+    restore();
+    event.sender.send('explorer-open', request);
+  }, restore);
+  return true;
+});
+guardedIpc.handle('load-explorer-files', (event, requestId) => {
+  if (event.sender !== mainWindow?.webContents) throw new Error('The main player is unavailable.');
+  const request = fileActivationInbox.takeRequest(requestId);
+  return prepareExplorerMusic(request.files, {
+    prepareAudio: (files) => droppedMusic.prepare(files),
+    readPlaylist: (file) => readPlaylistTracks({ data: [file] }, event)
+  }).then((result) => ({ ...result, mode: request.mode }));
+});
 
 guardedIpc.handle('load-liked-tracks', (event, requestId) =>
   readPlaylistTracks({ kind: 'liked' }, event, requestId)

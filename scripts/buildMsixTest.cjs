@@ -28,6 +28,7 @@ function run(executable, args, env = process.env) {
   if (result.status !== 0) throw new Error(`${path.basename(executable)} failed (${result.status}).`);
 }
 if (!packOnly) {
+  run(process.execPath, [path.join(root, 'scripts/buildExplorerCommand.cjs')]);
   run(process.execPath, [path.join(root, 'node_modules/electron-vite/bin/electron-vite.js'), 'build', '--config', 'electron.vite.msix-test.config.mjs']);
   const compiled = require('./compiledMain.cjs').readCompiledMain(path.join(root, 'out-msix-test/main'));
   if (!/const msixTestProfile = true;/.test(compiled) || !/const testProfile = true;/.test(compiled))
@@ -47,7 +48,7 @@ if (fs.existsSync(path.join(payload, 'resources/beatdrop-preview'))) throw new E
 if (names.some((name) => /(?:BeatDrop_x64\.exe|\.mmvisualizer|\.milk)$/i.test(name))) throw new Error('A native BeatDrop pack was included in MSIX.');
 if (!/const msixTestProfile = true;/.test(main) || !/const testProfile = true;/.test(main)) throw new Error('Payload is not isolated.');
 if (fs.readFileSync(path.join(payload, 'resources/preferences.json'), 'utf8').trim() !== '{}') throw new Error('Preferences must be empty.');
-for (const file of ['music-molecule-msix-test.exe', 'resources/mpv/mpv.exe', 'resources/app.asar.unpacked/node_modules/better-sqlite3/build/Release/better_sqlite3.node'])
+for (const file of ['resources/explorer-command/MusicMoleculeExplorer.dll', 'music-molecule-msix-test.exe', 'resources/mpv/mpv.exe', 'resources/app.asar.unpacked/node_modules/better-sqlite3/build/Release/better_sqlite3.node'])
   if (!fs.existsSync(path.join(payload, file))) throw new Error(`Required package file missing: ${file}`);
 run(powershell, ['-NoProfile','-NonInteractive','-File',path.join(__dirname, 'msixTestTools.ps1'),'-Action','Assets','-SourceIcon',path.join(root,'build/icon.png'),'-AssetsDirectory',path.join(payload,'MsixAssets')]);
 fs.writeFileSync(path.join(payload, 'AppxManifest.xml'), manifest(version));

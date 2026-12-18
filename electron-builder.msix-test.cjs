@@ -23,7 +23,11 @@ module.exports = {
         resource.to !== 'preferences.json' &&
         !resource.to.replace(/^\.\//, '').startsWith('beatdrop-preview')
     ),
-    { from: 'build/test-preferences.json', to: 'preferences.json' }
+    { from: 'build/test-preferences.json', to: 'preferences.json' },
+    {
+      from: 'dist-msix-test/diagnostics/explorer-command/MusicMoleculeExplorer.dll',
+      to: 'explorer-command/MusicMoleculeExplorer.dll'
+    }
   ],
   win: { ...base.win, executableName: 'music-molecule-msix-test', signAndEditExecutable: true },
   publish: null

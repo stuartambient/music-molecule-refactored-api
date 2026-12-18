@@ -43,6 +43,13 @@ win:
         - 'LICENSE*'
         - 'NOTICE.md'
         - 'runtime.json'
+fileAssociations:
+  - ext: [mp3, flac, wav, ogg, oga, opus, m4a, aac, ape, dsf]
+    name: Music Molecule audio
+    role: Viewer
+  - ext: [m3u, m3u8]
+    name: Music Molecule playlist
+    role: Viewer
 nsis:
   artifactName: ${name}-${version}-setup.${ext}
   shortcutName: ${productName}

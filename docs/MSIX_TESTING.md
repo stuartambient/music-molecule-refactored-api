@@ -35,3 +35,7 @@ The signing certificate is for local testing only. The Store release will use Mi
 The application, executable and MSIX tile use the existing blue/cyan/pink tray molecule. The startup splash uses the same design. To regenerate the checked-in PNG, multi-size Windows ICO and macOS ICNS files from `src/main/assets/tray.svg`, run `node scripts/generateAppIcons.cjs`. The tray artwork itself is unchanged. Both isolated Windows packaging configurations enable executable resource editing so their executable icon matches the application.
 
 MSIX packaging also generates scale-specific and target-size transparent icon variants, including unplated icons, and uses the Windows SDK MakePri tool to index them in `resources.pri`. This prevents Windows from shrinking the taskbar icon onto a background tile.
+
+## Explorer integration
+
+The next Explorer-enabled test package registers Open With file associations. See [behavior and test steps](EXPLORER_OPEN.md). Installation advertises the handler without changing an existing Windows default player.

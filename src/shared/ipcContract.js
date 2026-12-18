@@ -48,6 +48,8 @@ export const ipcContracts = {
       'get-albums-by-root',
       'genres-stat',
       'open-playlist',
+      'explorer-open-ready',
+      'load-explorer-files',
       'load-liked-tracks',
       'save-playlist',
       'get-covers',
@@ -77,6 +79,7 @@ export const ipcContracts = {
     [
       'visualizer-visibility',
       'playlist-load-progress',
+      'explorer-open',
       'mpv-state',
       'tray-playback-command',
       'mpv-audio-devices-changed',
