@@ -394,6 +394,15 @@ window.miniPlayerTests = (async () => {
     await frame();
     await frame();
   };
+  // The preceding playlist checks can unload playback; this check requires a selected track.
+  await send({
+    type: 'select-track',
+    track: demoTracks[0],
+    index: 0,
+    list: 'playlistActive',
+    queue: demoTracks,
+    play: true
+  });
   for (const minimalmode of [false, true]) {
     await send({ type: 'player-minimode', minimalmode, player: true, home: false });
     await send({ type: 'set-cover', cover: 'not available', request: state.playbackRequest });

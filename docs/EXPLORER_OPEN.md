@@ -1,10 +1,10 @@
 # Opening music from Explorer
 
-MSIX Test 1.0.20.0 registers two native packaged Explorer commands: **Play with Music Molecule MSIX Test** and **Add to Music Molecule MSIX Test playlist**. Play appends the selection to the queue and starts the first newly added track. Files and folders always open Player + Lists with Playlist selected. Add appends in selection order. A playing or paused track keeps its position; an empty/stopped player starts the first newly added track. In the full player, Add reveals Lists/Playlist. In Compact mode, Add keeps its Playlist panel open or closed as it was. Both target the supported extensions explicitly, independently of the default player. This command is MSIX-specific; the unpacked build does not install a shell extension.
+MSIX Test 1.0.20.0 registers two native packaged Explorer commands: **Play with Music Molecule MSIX Test** and **Add to Music Molecule MSIX Test playlist**. Play appends the selection to the queue and starts the first newly added track. Files and folders preserve whether Lists are visible. Add appends in selection order. A playing or paused track keeps its position; an empty/stopped player starts the first newly added track. In the full player, Add preserves whether Lists/Playlist is open or closed. In Compact mode, Add keeps its Playlist panel open or closed as it was. Both target the supported extensions explicitly, independently of the default player. This command is MSIX-specific; the unpacked build does not install a shell extension.
 
 Installed MSIX packages advertise Music Molecule in Open With for MP3, FLAC, WAV, Ogg/OGA, Opus, M4A, AAC, APE, DSF and M3U/M3U8. The installer build declares the same file types. An unpacked directory alone does not register associations. The app does not set Windows UserChoice defaults; the listener chooses their default player in Windows.
 
-Opening one or more audio files appends to Lists/Playlist and starts the first newly added available track. Player + Lists opens with Playlist selected, including for a single file. Opening a playlist uses the existing M3U reader, preserving entry order and duplicates. A normal Start-menu launch still opens the normal initial page. Playback uses the selected engine; broader codec support still requires mpv where the built-in engine cannot play a format.
+Opening one or more audio files appends to Lists/Playlist and starts the first newly added available track. Lists remain open or closed as they were; when visible, Playlist is selected. Opening a playlist uses the existing M3U reader, preserving entry order and duplicates. A normal Start-menu launch still opens the normal initial page. Playback uses the selected engine; broader codec support still requires mpv where the built-in engine cannot play a format.
 
 Already-running instances restore from the tray/compact view and receive the request. Requests arriving before the main renderer is initialized wait for readiness. The single-instance lock is acquired before importing the catalog/scanning runtime. MSIX Test uses its existing isolated profile. Development checkouts each use a separate Electron cache/lock directory under AppData/Roaming/music-molecule/development-profiles; their catalog, preferences and playlist locations are unchanged.
 
@@ -13,9 +13,9 @@ Files outside the catalog receive the same temporary session IDs as dropped file
 ## Manual checks
 
 1. Quit MSIX Test. In Explorer, right-click an audio file, choose Open with, then Music Molecule MSIX Test (possibly under Choose another app). Do not select an Always/default option unless you want to change Windows defaults.
-2. Confirm Player + Lists with Playlist selected, immediate playback, and the file in the queue. Repeat with files outside the catalog.
-3. With MM already playing, select several files, right-click and choose **Play with Music Molecule MSIX Test**. Windows may omit Open With for multiple selections; use this direct command instead. Confirm one MM window, the existing queue followed by the new selection, and playback starting at the first newly added track. Then use **Add to Music Molecule MSIX Test playlist** and confirm that playback/position are unchanged, Lists/Playlist is shown, and the tracks appear at its end.
-4. Minimize MM to the tray or switch to Compact; open another file. Confirm the existing MM instance restores in Player + Lists with Playlist selected.
+2. Confirm immediate playback, the file in the queue, and unchanged Lists visibility. Repeat with files outside the catalog.
+3. With MM already playing, select several files, right-click and choose **Play with Music Molecule MSIX Test**. Windows may omit Open With for multiple selections; use this direct command instead. Confirm one MM window, the existing queue followed by the new selection, and playback starting at the first newly added track. Then use **Add to Music Molecule MSIX Test playlist** and confirm that playback/position are unchanged, Lists visibility is unchanged, and the tracks appear at its end.
+4. Minimize MM to the tray or switch to Compact; open another file. Confirm the existing MM instance restores while preserving Lists visibility.
 5. Open an M3U/M3U8 containing relative paths, repeated entries and an unavailable entry. Confirm order, duplicates, skipped-file reporting, and playback.
 6. Launch normally from Start; confirm the usual initial screen. Restart from Settings after an Explorer launch; the original file arguments must not replay.
 
@@ -35,10 +35,10 @@ Folder launch arguments, including drive roots with trailing backslashes, surviv
 
 ## Current queue and view behavior
 
-Explorer Play preserves existing playlist entries, appends files/folders in selection order, and starts the first newly added track. It opens Player + Lists with Playlist selected, including from Compact. A repeated track starts at its newly appended occurrence.
+Explorer Play preserves existing playlist entries, appends files/folders in selection order, and starts the first newly added track. It preserves Lists visibility and selects Playlist when Lists are visible. As before, Play switches Compact to the full player. A repeated track starts at its newly appended occurrence.
 
-Explorer Add preserves a playing or paused track. If no track is loaded, it starts the first newly added track while keeping older queue entries. Full-player Add reveals Lists/Playlist; Compact Add preserves both Compact mode and whether its Playlist panel was open or closed.
+Explorer Add preserves a playing or paused track. If no track is loaded, it starts the first newly added track while keeping older queue entries. Full-player Add preserves Lists visibility; Compact Add preserves both Compact mode and whether its Playlist panel was open or closed.
 
-Ordinary drag/drop is unchanged: player drops replace the queue and start playback; Playlist drops append without starting playback automatically. The same app logic is in the worktree and MSIX Test 1.0.31.0; installed Explorer menu registration is MSIX-specific.
+Drag/drop uses these same rules: player drops act as Play, and Playlist drops act as Add. Both accept files, folders and explicit playlists through the same loader. Installed Explorer menu registration remains MSIX-specific.
 
 Additional manual checks: Add files and folders to collapsed and expanded Compact, both while playing/paused and with an empty/stopped player. Confirm panel visibility and current playback are preserved, and that idle playback starts at the new selection. Repeat in the full player and confirm Playlist is revealed.

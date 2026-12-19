@@ -1,12 +1,14 @@
-# Drag audio files into Music Molecule
+# Drag files and folders into Music Molecule
 
-Drag one or more audio files from Explorer (or your operating system's file manager):
+Drag one or more audio files or folders from Explorer (or your operating system's file manager):
 
-- Drop onto the player's artwork or blank artwork area. This replaces the current
-  Playlist with the accepted files, starts the first track from the beginning,
-  and plays the rest in drop order.
-- Drop onto **Lists / Playlist** to append the accepted files. Current playback,
-  pause state and position are preserved. Repeated tracks are retained.
+- Drop onto the player's artwork or blank artwork area to append the selection,
+  start its first newly added track, and keep Lists open or closed as before. Existing
+  playlist entries remain, including repeated tracks. This matches Explorer Play.
+- Drop onto **Lists / Playlist** to append without interrupting a playing or paused
+  track. If no track is loaded, the first newly added track starts. In Compact mode,
+  its Playlist panel stays open or closed as it was. Full-player Lists visibility is
+  also preserved. This matches Explorer Add.
 
 The player has no drop instructions or drop tooltips, and the mini player has no
 extra drop-arrow control. Empty Playlist shows **No current playlist** while idle.
@@ -33,9 +35,13 @@ notification; valid files in a mixed drop still load. An entirely failed drop ke
 current playback and the Playlist. A delayed player drop cannot replace a newer
 track selection.
 
-This first version accepts individual audio files, including multiple selected
-files, up to 10,000 in one drop. It does not recursively load folders or import
-playlist files. Tracks retain the order provided by the file manager, which may
+Drops accept up to 10,000 selected files or folders. Folders load audio recursively
+through the same loader as Explorer commands, with natural filename order within
+folders, overlapping paths de-duplicated, and child links/junctions skipped.
+Images/text/CUE and nested playlists are ignored; explicitly dropped M3U/M3U8
+files use the existing playlist reader. Folder traversal reports unreadable entries
+while continuing other selections. Audio preparation is batched in groups of 250.
+Direct file selections retain the order provided by the file manager, which may
 differ from its visible sort order. Temporary queues are not restored automatically
 after app restart. You can save them as M3U playlists and reopen them: existing files outside
 the catalog are checked, read and registered as temporary tracks in the new session.
@@ -69,7 +75,7 @@ it through the regular **Save** button.
 
 `npm test` checks preload conversion, permissions, validation, temporary catalog
 handling, saved-playlist round trips through the real worker, fresh-session
-registration, mixed catalog/temporary mpv ID resolution, queue replacement/append,
+registration, mixed catalog/temporary mpv ID resolution, queue preservation/append-and-play,
 failures, repeat entries, ordered concurrent appends and stale playback results.
 
 `npm run test:ui` also includes `testMusicDropElectron.cjs`: native disk-backed File

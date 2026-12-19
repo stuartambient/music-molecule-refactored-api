@@ -4,6 +4,7 @@ import path from 'node:path';
 import { createMusicDropBridge } from '../src/preload/musicDropBridge.js';
 import { createMusicDropController } from '../src/renderer/src/utility/musicDrop.js';
 import reducer from '../src/renderer/src/audioPlayerReducer.js';
+import { createExplorerOpenController } from '../src/renderer/src/utility/explorerOpen.js';
 import { validateIpcArguments } from '../src/main/ipcValidation.js';
 import { canRequest } from '../src/shared/ipcContract.js';
 
@@ -73,9 +74,12 @@ test('preload resolves disk-backed files before IPC and rejects invalid drops', 
     assert.equal(canRequest(role, 'invoke', 'prepare-dropped-files'), false);
 });
 
-test('player drops start a fresh ordered queue and playlist drops append without interrupting it', async () => {
+test('player drops append and play the new selection, and playlist drops append without interrupting it', async () => {
   const f = fixture(async () => ({ tracks: [b, a], skippedCount: 0 }));
   await f.controller.drop([], 'play');
+  assert.deepEqual(f.getState().playlistTracks, [a, b, a]);
+  assert.equal(f.getState().newtrack, 1);
+  assert(f.getState().player && !f.getState().library);
   assert.equal(f.getState().active, 'b');
   assert.equal(f.getState().pause, false);
   assert.equal(f.getState().playbackStartTime, 0);
@@ -83,7 +87,7 @@ test('player drops start a fresh ordered queue and playlist drops append without
   assert.equal(f.getState().listType, 'playlist');
   const request = f.getState().playbackRequest;
   await f.controller.drop([], 'append');
-  assert.deepEqual(f.getState().playlistTracks, [b, a, b, a]);
+  assert.deepEqual(f.getState().playlistTracks, [a, b, a, b, a]);
   assert.equal(f.getState().playbackRequest, request);
   assert.equal(f.getState().active, 'b');
 });
@@ -135,5 +139,59 @@ test('concurrent append drops retain drop order and do not lose entries', async 
   pending.resolve({ tracks: [a], skippedCount: 0 });
   await Promise.all([first, second]);
   assert.deepEqual(f.getState().playlistTracks, [a, a, b]);
-  assert.equal(f.getState().playbackRequest, 0);
+  assert.equal(f.getState().playbackRequest, 1);
+});
+
+test('player and Playlist drops match Explorer Play and Add across player modes and playback states', async () => {
+  for (const mode of ['play', 'append']) {
+    for (const compact of [false, true]) {
+      for (const expanded of [false, true]) {
+        for (const playback of ['idle', 'playing', 'paused']) {
+          const original = {
+            ...initial(),
+            minimalmode: compact,
+            library: expanded,
+            miniModePlaylist: compact && expanded,
+            active: playback === 'idle' ? '' : a.track_id,
+            playbackTrack: playback === 'idle' ? null : a,
+            pause: playback !== 'playing',
+            playbackStartTime: 23
+          };
+          let dropped = original,
+            opened = original;
+          const result = { tracks: [b, a], skippedCount: 0 };
+          await createMusicDropController({
+            getState: () => dropped,
+            dispatch: (action) => (dropped = reducer(dropped, action)),
+            prepare: async () => result
+          }).drop([], mode);
+          await createExplorerOpenController({
+            getState: () => opened,
+            dispatch: (action) => (opened = reducer(opened, action)),
+            load: async () => result
+          }).open({ id: 'equivalent', mode });
+          assert.equal(dropped.library, expanded, 'Drop must preserve list visibility');
+          assert.equal(opened.library, expanded, 'Explorer must preserve list visibility');
+          for (const key of [
+            'playlistTracks',
+            'active',
+            'newtrack',
+            'playbackRequest',
+            'pause',
+            'playbackStartTime',
+            'player',
+            'library',
+            'minimalmode',
+            'miniModePlaylist',
+            'listType'
+          ])
+            assert.deepEqual(
+              dropped[key],
+              opened[key],
+              `${mode}/${compact}/${expanded}/${playback}: ${key}`
+            );
+        }
+      }
+    }
+  }
 });

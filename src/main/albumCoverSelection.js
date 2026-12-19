@@ -3,7 +3,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import process from 'node:process';
 
-const imageExtension = /\.(jpe?g|png|webp|gif)$/i;
+const imageExtension = /\.(jpe?g|png|webp|gif|avif)$/i;
 const normalize = (file) => (process.platform === 'win32' ? file.replaceAll('\\', '/') : file);
 const imageFiles = (entries) =>
   entries
@@ -111,7 +111,7 @@ export function fillMissingAlbumCovers(db, covers) {
 export async function importAlbumCover(db, folder, source) {
   catalogAlbum(db, folder);
   if (!imageExtension.test(source) || !(await fs.promises.stat(source)).isFile())
-    throw new Error('Choose a JPG, PNG, WebP or GIF image.');
+    throw new Error('Choose a JPG, PNG, WebP, GIF or AVIF image.');
   const samePath = (a, b) =>
     process.platform === 'win32'
       ? path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase()

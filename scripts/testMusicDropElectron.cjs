@@ -44,6 +44,9 @@ if (!process.versions.electron) {
       const { createDroppedMusic } = await import(
         pathToFileURL(path.join(__dirname, '../src/main/droppedMusic.js')).href
       );
+      const { prepareExplorerMusic } = await import(
+        pathToFileURL(path.join(__dirname, '../src/main/explorerMusic.js')).href
+      );
       const { createStreamingHandler } = await import(
         pathToFileURL(path.join(__dirname, '../src/main/streamingProtocol.js')).href
       );
@@ -78,7 +81,15 @@ if (!process.versions.electron) {
         1
       );
       const service = createDroppedMusic({ getCatalog: () => db });
-      ipcMain.handle('prepare-dropped-files', (_event, files) => service.prepare(files));
+      ipcMain.handle('prepare-dropped-files', (_event, files) =>
+        prepareExplorerMusic(files, {
+          expandFolders: true,
+          prepareAudio: (audio) => service.prepare(audio),
+          readPlaylist: async () => {
+            throw new Error('No playlist fixture');
+          }
+        })
+      );
       let menuRequest;
       ipcMain.on('show-context-menu', (_event, id, type) => {
         menuRequest = { id, type };
@@ -233,6 +244,34 @@ if (!process.versions.electron) {
       assert.equal(state.active, state.tracks[0].track_id);
       assert.equal(state.pause, false);
       console.log('PASS dropping into empty mini artwork loads and starts a track');
+      const folder = path.join(root, 'Folder album');
+      fs.mkdirSync(path.join(folder, 'Disc 2'), { recursive: true });
+      fs.writeFileSync(path.join(folder, '01.wav'), wave);
+      fs.writeFileSync(path.join(folder, 'Disc 2', '02.wav'), wave);
+      fs.writeFileSync(path.join(folder, 'notes.txt'), 'ignored');
+      await js(
+        "window.dropDispatch({type:'reset',pause:true}); window.dropDispatch({type:'player-minimode',minimalmode:true,player:true,home:false}); window.dropDispatch({type:'mini-mode-playlist',library:false,miniModePlaylist:false})"
+      );
+      await waitFor("!!document.querySelector('.mini-artwork-toggle')");
+      await drop([folder], '[data-music-drop="playlist"]');
+      state = await js('window.dropSnapshot()');
+      assert.equal(state.tracks.length, 3);
+      assert.equal(state.active, state.tracks[1].track_id);
+      assert.equal(state.pause, false);
+      assert.equal(state.minimalmode, true);
+      assert.equal(state.library, false);
+      assert.equal(state.miniModePlaylist, false);
+      await drop([known], '.mini-artwork-toggle');
+      state = await js('window.dropSnapshot()');
+      assert.equal(state.tracks.length, 4);
+      assert.equal(state.active, 'known');
+      assert.equal(state.library, false);
+      assert.equal(state.minimalmode, false);
+      assert.equal(db.prepare('SELECT count(*) AS count FROM "audio-tracks"').get().count, 1);
+      console.log(
+        'PASS native directory File drop expands nested audio, starts the idle Compact player without opening its panel; subsequent player drop appends and plays'
+      );
+
       win.webContents.debugger.detach();
       win.destroy();
       db.close();

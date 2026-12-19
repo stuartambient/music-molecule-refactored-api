@@ -1,6 +1,6 @@
 # Release and update status
 
-Reviewed 17 December 2026 for the MSIX Test 1.0.31.0 release.
+Reviewed 17 December 2026 for the MSIX Test 1.0.35.0 release.
 
 ## Update channels
 
@@ -12,7 +12,7 @@ References: [Microsoft distribution guide](https://learn.microsoft.com/en-us/win
 
 ## Current MSIX testing round
 
-MSIX Test 1.0.31.0 packages the changes tested in the development worktree. The certification-kit run remains pending. Version 1.0.31.0 adds Explorer Open With registrations, direct multi-file Play and Add to playlist commands and cold/warm file activation. The same commands now include recursive playback/addition from selected folders; see [Explorer behavior and manual checks](EXPLORER_OPEN.md).
+MSIX Test 1.0.35.0 packages the changes tested in the development worktree. The certification-kit run remains pending. Version 1.0.35.0 adds Explorer Open With registrations, direct multi-file Play and Add to playlist commands and cold/warm file activation. The same commands now include recursive playback/addition from selected folders; see [Explorer behavior and manual checks](EXPLORER_OPEN.md).
 
 This round includes explicit tray popup Show/Hide without hover activation, consistent popup placement, owned native file dialogs that temporarily suspend app topmost flags, and theme-aware paused-preview buttons in the tag editor. Butterchurn now remembers the last displayed preset by name; the black-rendering Rovastar - Halcyon Dreams 3 preset was removed, leaving 79. Earlier window-stacking, Tracks search and Butterchurn changes are also included. Native BeatDrop remains disabled/excluded in MSIX. Package identity and signing are still local-test values, not Store submission credentials. See [MSIX testing](MSIX_TESTING.md).
 
@@ -32,10 +32,18 @@ Use no more than three visualizer examples, showing different visual styles. Pre
 
 ## Explorer and player refinements
 
-Explorer Play preserves the existing queue, appends selected files or folders and plays the first newly added track. It always opens Player + Lists with Playlist selected.
+Explorer Play preserves the existing queue, appends selected files or folders and plays the first newly added track. It keeps Lists open or closed as before, selecting Playlist when visible.
 
-Explorer Add preserves playing or paused tracks. With an empty/stopped player it starts the new selection, retaining older queue entries. Full-player Add reveals Playlist; Compact Add keeps its panel open or closed as it was. Ordinary player and Playlist drops keep their existing behavior.
+Explorer Add preserves playing or paused tracks. With an empty/stopped player it starts the new selection, retaining older queue entries. Full-player Add preserves Lists visibility; Compact Add keeps its panel open or closed as it was. Player drops now follow Explorer Play; Playlist drops follow Explorer Add. Both accept files and folders through the same recursive discovery and playlist loader.
 
 Player tooltips cover full, Compact and expanded artwork views. The home-shaped Lists toggle is labeled Show Lists / Hide Lists; transport, like, shuffle, volume and position controls have descriptive tooltips.
 
-These changes share the same source in the worktree and MSIX Test 1.0.31.0. Explorer menu registration is MSIX-specific. The installed MSIX is retained during the development merge; production output is unchanged.
+These changes share the same source in the worktree and MSIX Test 1.0.35.0. Explorer menu registration is MSIX-specific. The installed MSIX is retained during the development merge; production output is unchanged.
+
+Verification includes 45 focused Explorer/drop/folder/IPC checks and the sandboxed Electron drop test, including native directory File objects, nested audio, idle Compact playback with the panel closed, and subsequent append-and-play without losing the queue.
+
+Album cover discovery and the local album-cover chooser accept AVIF images, including uppercase extensions. Existing top-level selection, ambiguity and missing-cover refresh rules are unchanged.
+
+Explorer commands and both drop zones preserve whether Lists/Playlist is open or closed. Queue handling, idle Add auto-play, Play selection and Compact-mode behavior remain otherwise unchanged.
+
+Player + Lists paints an opaque black background beneath the fixed-height player when the window is stretched vertically, avoiding exposure of the transparent native surface on focus changes. Player dimensions are unchanged.

@@ -588,70 +588,37 @@ const audioPlayerReducer = (state, action) => {
 
     case 'drop-tracks': {
       if (!action.tracks?.length) return state;
-      if (action.mode === 'append') {
-        const next = {
-          ...state,
-          playlistTracks: [...state.playlistTracks, ...action.tracks],
-          ...(action.explorer
-            ? {
-                player: true,
-                library: state.minimalmode ? Boolean(state.library) : true,
-                home: false,
-                update: false,
-                tagEditor: false,
-                listType: 'playlist',
-                minimalmode: Boolean(state.minimalmode),
-                minimalmodeInfo: state.minimalmode ? state.minimalmodeInfo : false,
-                miniModePlaylist: Boolean(state.minimalmode && state.miniModePlaylist)
-              }
-            : {})
-        };
-        if (!action.explorer || (state.playbackTrack && state.active)) return next;
-        return selectPlaybackTrack(
-          {
-            ...next,
-            playlistShuffle: false,
-            playlistInOrder: next.playlistTracks,
-            listSelections: withoutListSelection(next, 'playlistActive')
-          },
-          {
-            track: action.tracks[0],
-            index: state.playlistTracks.length,
-            list: 'playlistActive',
-            queue: next.playlistTracks,
-            play: true
-          }
-        );
-      }
-      const queue = action.explorer ? [...state.playlistTracks, ...action.tracks] : action.tracks;
-      const index = action.explorer ? state.playlistTracks.length : 0;
-      const next = {
-        ...state,
-        playlistTracks: queue,
-        playlistShuffle: false,
-        playlistInOrder: queue,
-        listSelections: withoutListSelection(state, 'playlistActive'),
+      const queue = [...state.playlistTracks, ...action.tracks];
+      const view = {
         player: true,
+        library: Boolean(state.library),
         home: false,
         update: false,
         tagEditor: false,
         listType: 'playlist',
-        ...(action.explorer
-          ? {
-              library: true,
-              minimalmode: false,
-              minimalmodeInfo: false,
-              miniModePlaylist: false
-            }
-          : {})
+        minimalmode: action.mode === 'append' && Boolean(state.minimalmode),
+        minimalmodeInfo:
+          action.mode === 'append' && state.minimalmode ? state.minimalmodeInfo : false,
+        miniModePlaylist:
+          action.mode === 'append' && Boolean(state.minimalmode && state.miniModePlaylist)
       };
-      return selectPlaybackTrack(next, {
-        track: action.tracks[0],
-        index,
-        list: 'playlistActive',
-        queue,
-        play: true
-      });
+      const next = { ...state, ...view, playlistTracks: queue };
+      if (action.mode === 'append' && state.playbackTrack && state.active) return next;
+      return selectPlaybackTrack(
+        {
+          ...next,
+          playlistShuffle: false,
+          playlistInOrder: queue,
+          listSelections: withoutListSelection(next, 'playlistActive')
+        },
+        {
+          track: action.tracks[0],
+          index: state.playlistTracks.length,
+          list: 'playlistActive',
+          queue,
+          play: true
+        }
+      );
     }
 
     case 'load-liked-playlist': {

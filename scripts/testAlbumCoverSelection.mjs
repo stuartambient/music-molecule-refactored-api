@@ -72,6 +72,13 @@ test('album discovery searches top-level files only, including uppercase extensi
     ['BACK.JPG', 'the album.PNG']
   );
   assert.equal(findAlbumCover(album(['inside/front.jpg'])), undefined);
+  const avif = album(['FRONT.AVIF', 'back.jpg', 'inside/cover.avif']);
+  assert.equal(findAlbumCover(avif), avif + '/FRONT.AVIF');
+  assert.deepEqual(
+    (await albumCoverChoices(db, avif)).images.map((image) => image.name),
+    ['back.jpg', 'FRONT.AVIF']
+  );
+  assert.equal((await selectAlbumCover(db, avif, avif + '/FRONT.AVIF')).img, avif + '/FRONT.AVIF');
 });
 
 test('chooser saves an explicit top-level image, preserving other album data', async () => {

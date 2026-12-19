@@ -75,7 +75,8 @@ textarea {
 }
 
 .container-player {
-  background: none;
+  /* Paint the unused area below the fixed-height player in the transparent window. */
+  background: black;
   grid-template-rows: 32px 40px minmax(0, 1fr);
   grid-template-columns: 300px minmax(0, 1fr);
   grid-auto-rows: 0px;

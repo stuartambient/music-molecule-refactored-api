@@ -8,7 +8,7 @@ export function createMusicDropController({ getState, dispatch, prepare }) {
       latest++;
     },
     drop(files, mode) {
-      const revision = ++latest;
+      const revision = mode === 'append' ? latest : ++latest;
       const request = getState().playbackRequest;
       const id = crypto.randomUUID();
       dispatch({

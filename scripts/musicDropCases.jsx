@@ -41,6 +41,9 @@ function Fixture() {
     request: state.playbackRequest,
     pause: state.pause,
     tracks: state.playlistTracks,
+    minimalmode: state.minimalmode,
+    library: state.library,
+    miniModePlaylist: state.miniModePlaylist,
     notice: state.musicNotice
   });
   window.dropDispatch = dispatch;

@@ -945,7 +945,14 @@ guardedIpc.handle('check-track-availability', async (_event, file) => {
   return createMusicAvailabilityCheck()(file);
 });
 
-guardedIpc.handle('prepare-dropped-files', (_event, files) => droppedMusic.prepare(files));
+const prepareIncomingMusic = (files, event) =>
+  prepareExplorerMusic(files, {
+    expandFolders: true,
+    prepareAudio: (audio) => droppedMusic.prepare(audio),
+    readPlaylist: (file) => readPlaylistTracks({ data: [file] }, event)
+  });
+
+guardedIpc.handle('prepare-dropped-files', (event, files) => prepareIncomingMusic(files, event));
 
 guardedIpc.handle('prepare-music-tracks', async (_event, request) => {
   const tracks = request.album !== undefined ? filesByAlbum(request.album) : request.tracks;
@@ -1203,11 +1210,11 @@ guardedIpc.handle('explorer-open-ready', (event) => {
 guardedIpc.handle('load-explorer-files', (event, requestId) => {
   if (event.sender !== mainWindow?.webContents) throw new Error('The main player is unavailable.');
   const request = fileActivationInbox.takeRequest(requestId);
-  return prepareExplorerMusic(request.files, {
-    expandFolders: request.folders === true,
-    prepareAudio: (files) => droppedMusic.prepare(files),
-    readPlaylist: (file) => readPlaylistTracks({ data: [file] }, event)
-  }).then((result) => ({ ...result, mode: request.mode, folders: request.folders === true }));
+  return prepareIncomingMusic(request.files, event).then((result) => ({
+    ...result,
+    mode: request.mode,
+    folders: request.folders === true
+  }));
 });
 
 guardedIpc.handle('load-liked-tracks', (event, requestId) =>
@@ -1618,7 +1625,7 @@ guardedIpc.handle('pick-album-cover', (event, folder) =>
       title: 'Choose local album cover',
       defaultPath: folder,
       properties: ['openFile'],
-      filters: [{ name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'webp', 'gif'] }]
+      filters: [{ name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif'] }]
     });
     return result.canceled || event.sender.isDestroyed() ? null : result.filePaths[0];
   })

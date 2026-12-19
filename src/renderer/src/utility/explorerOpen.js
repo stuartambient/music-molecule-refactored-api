@@ -41,7 +41,6 @@ export function createExplorerOpenController({ getState, dispatch, load, beforeO
               type: 'drop-tracks',
               tracks: result.tracks,
               mode: append ? 'append' : 'play',
-              explorer: true,
               folders: result.folders === true
             });
           }
