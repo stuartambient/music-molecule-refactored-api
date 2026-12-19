@@ -5,6 +5,7 @@ import fileTypes from '../shared/explorerFileTypes.cjs';
 const supported = new Set(fileTypes.extensions.map((extension) => '.' + extension));
 export function launchFiles(argv, cwd, packaged, platform = process.platform) {
   const flavor = platform === 'win32' ? path.win32 : path.posix;
+  const folders = argv.includes('--mm-explorer-folders');
   return argv
     .slice(packaged ? 1 : 2)
     .filter(
@@ -13,10 +14,21 @@ export function launchFiles(argv, cwd, packaged, platform = process.platform) {
         !value.startsWith('-') &&
         !value.includes('\0') &&
         !/^[a-z][a-z0-9+.-]*:\/\//i.test(value) &&
-        supported.has(flavor.extname(value).toLowerCase())
+        (folders || supported.has(flavor.extname(value).toLowerCase()))
     )
     .slice(0, 10000)
     .map((value) => flavor.resolve(cwd, value));
+}
+
+export function restartArguments(argv = process.argv, cwd = process.cwd()) {
+  const opened = new Set(launchFiles(argv, cwd, true));
+  return argv
+    .slice(1)
+    .filter(
+      (value) =>
+        !['--mm-explorer-append', '--mm-explorer-folders'].includes(value) &&
+        !opened.has(path.resolve(cwd, value))
+    );
 }
 
 // OS-supplied paths stay in the main process. Renderers can claim only issued IDs.
@@ -48,7 +60,7 @@ export function createFileActivationInbox({
     return request;
   }
   return {
-    enqueue(paths, requestedMode = 'play') {
+    enqueue(paths, requestedMode = 'play', folders = false) {
       const mode = requestedMode === 'append' ? 'append' : 'play';
       if (paths.length) {
         let batch = batches.at(-1);
@@ -56,6 +68,7 @@ export function createFileActivationInbox({
           batch = { files: [], mode };
           batches.push(batch);
         }
+        if (folders) batch.folders = true;
         batch.files.push(...paths.slice(0, Math.max(0, 10000 - batch.files.length)));
         if (timer) cancel(timer);
         timer = schedule(flush, delay);
@@ -93,9 +106,10 @@ export function registerFileActivation(
 ) {
   const files = launchFiles(argv, cwd, app.isPackaged, platform);
   const mode = argv.includes('--mm-explorer-append') ? 'append' : 'play';
-  const primary = app.requestSingleInstanceLock({ files, mode });
+  const folders = argv.includes('--mm-explorer-folders');
+  const primary = app.requestSingleInstanceLock({ files, mode, folders });
   if (!primary) return false;
-  inbox.enqueue(files, mode);
+  inbox.enqueue(files, mode, folders);
   app.on('second-instance', (_event, args, directory, data) => {
     const incoming = Array.isArray(data?.files)
       ? data.files
@@ -104,7 +118,17 @@ export function registerFileActivation(
       data?.mode === 'append' || (!data && args.includes('--mm-explorer-append'))
         ? 'append'
         : 'play';
-    inbox.enqueue(launchFiles(['app', ...incoming], directory, true, platform), mode);
+    const folders = data?.folders === true || (!data && args.includes('--mm-explorer-folders'));
+    inbox.enqueue(
+      launchFiles(
+        ['app', ...(folders ? ['--mm-explorer-folders'] : []), ...incoming],
+        directory,
+        true,
+        platform
+      ),
+      mode,
+      folders
+    );
   });
   app.on('open-file', (event, file) => {
     event.preventDefault();

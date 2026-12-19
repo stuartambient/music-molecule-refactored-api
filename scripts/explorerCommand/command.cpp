@@ -8,10 +8,13 @@
 #include <vector>
 #include <new>
 #include "file-types.h"
+#include "arguments.h"
 
 // A packaged COM surrogate keeps this extension outside Explorer's process.
 const CLSID CommandId = {0xa4edc5a8,0x2598,0x486a,{0x9d,0x71,0x40,0x1b,0x2e,0xa7,0x88,0x33}};
 const CLSID AppendId = {0xa4edc5a8,0x2598,0x486a,{0x9d,0x71,0x40,0x1b,0x2e,0xa7,0x88,0x34}};
+const CLSID FolderPlayId = {0xa4edc5a9,0x2598,0x486a,{0x9d,0x71,0x40,0x1b,0x2e,0xa7,0x88,0x33}};
+const CLSID FolderAppendId = {0xa4edc5a9,0x2598,0x486a,{0x9d,0x71,0x40,0x1b,0x2e,0xa7,0x88,0x34}};
 static LONG objects = 0, locks = 0;
 static HMODULE moduleHandle;
 
@@ -20,7 +23,7 @@ static bool supported(PCWSTR path) {
   for (auto allowed : fileTypes) if (_wcsicmp(ext, allowed) == 0) return true;
   return false;
 }
-static HRESULT selection(IShellItemArray* items, std::vector<std::wstring>& files) {
+static HRESULT selection(IShellItemArray* items, std::vector<std::wstring>& files, bool* hasFolder = nullptr) {
   if (!items) return E_INVALIDARG;
   DWORD count = 0;
   HRESULT hr = items->GetCount(&count);
@@ -33,12 +36,14 @@ static HRESULT selection(IShellItemArray* items, std::vector<std::wstring>& file
     SFGAOF attributes = 0;
     hr = item->GetAttributes(SFGAO_FOLDER | SFGAO_FILESYSTEM, &attributes);
     PWSTR name = nullptr;
-    if (SUCCEEDED(hr) && (attributes & SFGAO_FILESYSTEM) && !(attributes & SFGAO_FOLDER))
+    if (SUCCEEDED(hr) && (attributes & SFGAO_FILESYSTEM))
       hr = item->GetDisplayName(SIGDN_FILESYSPATH, &name);
     else hr = E_INVALIDARG;
     item->Release();
     if (FAILED(hr)) return hr;
-    const bool allowed = name && supported(name);
+    const bool folder = (attributes & SFGAO_FOLDER) != 0;
+    const bool allowed = name && (folder || supported(name));
+    if (folder && hasFolder) *hasFolder = true;
     if (allowed) files.emplace_back(name);
     CoTaskMemFree(name);
     if (!allowed) return E_INVALIDARG;
@@ -48,8 +53,9 @@ static HRESULT selection(IShellItemArray* items, std::vector<std::wstring>& file
 class Command final : public IExplorerCommand {
   LONG references = 1;
   bool append;
+  CLSID canonical;
 public:
-  explicit Command(bool adding) : append(adding) { InterlockedIncrement(&objects); }
+  Command(bool adding, REFCLSID id) : append(adding), canonical(id) { InterlockedIncrement(&objects); }
   ~Command() { InterlockedDecrement(&objects); }
   HRESULT STDMETHODCALLTYPE QueryInterface(REFIID id, void** out) override {
     if (!out) return E_POINTER;
@@ -67,7 +73,7 @@ public:
     return SHStrDupW((std::wstring(file) + L",-1").c_str(), icon);
   }
   HRESULT STDMETHODCALLTYPE GetToolTip(IShellItemArray*, PWSTR* tip) override { return SHStrDupW(append ? L"Add the selected music without interrupting playback" : L"Replace the current playlist and play the selected music", tip); }
-  HRESULT STDMETHODCALLTYPE GetCanonicalName(GUID* id) override { if (!id) return E_POINTER; *id = append ? AppendId : CommandId; return S_OK; }
+  HRESULT STDMETHODCALLTYPE GetCanonicalName(GUID* id) override { if (!id) return E_POINTER; *id = canonical; return S_OK; }
   HRESULT STDMETHODCALLTYPE GetState(IShellItemArray* items, BOOL, EXPCMDSTATE* state) override {
     if (!state) return E_POINTER;
     // Explorer can probe before it supplies the selection. Registration is extension-scoped.
@@ -79,13 +85,15 @@ public:
   HRESULT STDMETHODCALLTYPE Invoke(IShellItemArray* items, IBindCtx*) override {
     try {
       std::vector<std::wstring> files;
-      HRESULT hr = selection(items, files);
+      bool hasFolder = false;
+      HRESULT hr = selection(items, files, &hasFolder);
       if (FAILED(hr)) return hr;
       std::wstring args = append ? L"--mm-explorer-append " : L"";
+      if (hasFolder) args += L"--mm-explorer-folders ";
       for (const auto& file : files) {
-        // Windows filenames cannot contain a quote. Audio extensions exclude trailing directory slashes.
+        // Windows filenames cannot contain quotes; double trailing slashes before the closing quote (drive roots).
         if (file.find(L'"') != std::wstring::npos) return E_INVALIDARG;
-        args += L"\"" + file + L"\" ";
+        args += quoteExplorerPath(file) + L" ";
         if (args.size() > 30000) return HRESULT_FROM_WIN32(ERROR_FILENAME_EXCED_RANGE);
       }
       UINT32 size = 0;
@@ -110,8 +118,9 @@ public:
 class Factory final : public IClassFactory {
   LONG references = 1;
   bool append;
+  CLSID canonical;
 public:
-  explicit Factory(bool adding) : append(adding) { InterlockedIncrement(&objects); }
+  Factory(bool adding, REFCLSID id) : append(adding), canonical(id) { InterlockedIncrement(&objects); }
   ~Factory() { InterlockedDecrement(&objects); }
   HRESULT STDMETHODCALLTYPE QueryInterface(REFIID id, void** out) override {
     if (!out) return E_POINTER;
@@ -125,7 +134,7 @@ public:
     if (!out) return E_POINTER;
     *out = nullptr;
     if (outer) return CLASS_E_NOAGGREGATION;
-    auto command = new(std::nothrow) Command(append);
+    auto command = new(std::nothrow) Command(append, canonical);
     if (!command) return E_OUTOFMEMORY;
     const auto hr = command->QueryInterface(id, out); command->Release(); return hr;
   }
@@ -134,8 +143,8 @@ public:
 extern "C" HRESULT __stdcall DllGetClassObject(REFCLSID id, REFIID iid, void** out) {
   if (!out) return E_POINTER;
   *out = nullptr;
-  if (id != CommandId && id != AppendId) return CLASS_E_CLASSNOTAVAILABLE;
-  auto factory = new(std::nothrow) Factory(id == AppendId);
+  if (id != CommandId && id != AppendId && id != FolderPlayId && id != FolderAppendId) return CLASS_E_CLASSNOTAVAILABLE;
+  auto factory = new(std::nothrow) Factory(id == AppendId || id == FolderAppendId, id);
   if (!factory) return E_OUTOFMEMORY;
   const auto hr = factory->QueryInterface(iid, out); factory->Release(); return hr;
 }

@@ -1,4 +1,4 @@
-import { launchFiles } from './fileActivation.js';
+import { restartArguments } from './fileActivation.js';
 export const DEV_RESTART_EXIT_CODE = 42;
 
 // Relaunch is armed only after guards pass and scheduled only once shutdown succeeds.
@@ -13,13 +13,7 @@ export function createApplicationRestart({ app, development, getBlockReason }) {
       if (development) app.exit(DEV_RESTART_EXIT_CODE);
       else
         app.relaunch({
-          args: process.argv
-            .slice(1)
-            .filter(
-              (argument) =>
-                argument !== '--mm-explorer-append' &&
-                !launchFiles(['app', argument], process.cwd(), true).length
-            )
+          args: restartArguments()
         });
     });
     app.quit();

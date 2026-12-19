@@ -7,6 +7,11 @@ import '../style/Controls.css';
 
 const Controls = ({ handlePlayerControls }) => {
   const { state /* , dispatch  */ } = useAudioPlayer();
+  const likeLabel = state.playbackTrack?.temporary
+    ? 'Temporary track — scan its folder to add it to the catalog'
+    : state.isLiked
+      ? 'Remove like'
+      : 'Like track';
   const controlsClassNames = () => {
     if (state.player && !state.minimalmode) {
       return 'controls';
@@ -35,11 +40,8 @@ const Controls = ({ handlePlayerControls }) => {
         className={state.isLiked && state.active ? 'btn likeBtn isliked' : 'btn likeBtn'}
         id="like"
         aria-disabled={state.playbackTrack?.temporary || undefined}
-        title={
-          state.playbackTrack?.temporary
-            ? 'Temporary track — scan its folder to add it to the catalog'
-            : 'Like track'
-        }
+        title={likeLabel}
+        aria-label={likeLabel}
         onClick={handlePlayerControls}
       >
         <FaHeart />
@@ -49,6 +51,8 @@ const Controls = ({ handlePlayerControls }) => {
         <li
           className={state.active ? 'btn btn-blink' : 'btn'}
           id="pauseplay"
+          title="Play"
+          aria-label="Play"
           onClick={handlePlayerControls}
         >
           <GiPlayButton />
@@ -57,20 +61,40 @@ const Controls = ({ handlePlayerControls }) => {
         <li
           className={state.active ? 'btn btn-blink' : 'btn'}
           id="pauseplay"
+          title="Pause"
+          aria-label="Pause"
           onClick={handlePlayerControls}
         >
           <GiPauseButton />
         </li>
       )}
-      <li className="btn" id="backward" onClick={handlePlayerControls}>
+      <li
+        className="btn"
+        id="backward"
+        title="Previous track"
+        aria-label="Previous track"
+        onClick={handlePlayerControls}
+      >
         <FaBackward />
       </li>
 
-      <li className="btn" id="forward" onClick={handlePlayerControls}>
+      <li
+        className="btn"
+        id="forward"
+        title="Next track"
+        aria-label="Next track"
+        onClick={handlePlayerControls}
+      >
         <FaForward />
       </li>
       {state.listType === 'files' && (
-        <li className={shuffleButtonClassName()} id="shuffle" onClick={handlePlayerControls}>
+        <li
+          className={shuffleButtonClassName()}
+          id="shuffle"
+          title={state.tracksShuffle ? 'Turn off shuffle' : 'Shuffle tracks'}
+          aria-label={state.tracksShuffle ? 'Turn off shuffle' : 'Shuffle tracks'}
+          onClick={handlePlayerControls}
+        >
           <FaRandom />
         </li>
       )}
@@ -78,6 +102,8 @@ const Controls = ({ handlePlayerControls }) => {
         <li
           className={state.library ? 'btn on' : 'btn'}
           id="playlist"
+          title={state.library ? 'Hide Lists' : 'Show Lists'}
+          aria-label={state.library ? 'Hide Lists' : 'Show Lists'}
           onClick={handlePlayerControls}
         >
           <AiFillHome />

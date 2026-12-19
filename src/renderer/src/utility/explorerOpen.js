@@ -32,7 +32,7 @@ export function createExplorerOpenController({ getState, dispatch, load, beforeO
             return;
           }
           if (result.tracks.length) {
-            if (!append) await beforeOpen();
+            await beforeOpen();
             if (!current()) {
               if (!disposed) dispatch({ type: 'music-notice-result', id, notice: null });
               return;
@@ -41,7 +41,8 @@ export function createExplorerOpenController({ getState, dispatch, load, beforeO
               type: 'drop-tracks',
               tracks: result.tracks,
               mode: append ? 'append' : 'play',
-              explorer: !append
+              explorer: true,
+              folders: result.folders === true
             });
           }
           dispatch({

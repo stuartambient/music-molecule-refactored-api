@@ -145,8 +145,8 @@ test('audio and M3U selections use existing loaders, preserve selection order an
   assert.equal(result.examples[0].path, 'broken.m3u');
 });
 
-test('Explorer opens in the full player, replaces the playlist, starts playing and retains list access', async () => {
-  let state = initial(),
+test('Explorer Play preserves the playlist, starts the first appended occurrence and retains list access', async () => {
+  let state = { ...initial(), library: false, miniModePlaylist: false },
     closed = 0;
   const controller = createExplorerOpenController({
     getState: () => state,
@@ -156,14 +156,20 @@ test('Explorer opens in the full player, replaces the playlist, starts playing a
   });
   await controller.open({ id: 'open-1' });
   assert.equal(closed, 1);
-  assert.deepEqual(state.playlistTracks, [b, a]);
+  assert.deepEqual(state.playlistTracks, [a, b, a]);
+  assert.deepEqual(state.playbackQueue, [a, b, a]);
+  assert.deepEqual(state.playlistInOrder, [a, b, a]);
+  assert.equal(state.newtrack, 1);
+  assert.equal(state.prevTrack, a.track_id);
+  assert.equal(state.nextTrack, a.track_id);
   assert.equal(state.active, b.track_id);
   assert.equal(state.pause, false);
   assert.equal(state.activeList, 'playlistActive');
   assert.equal(state.listType, 'playlist');
-  assert(state.player && !state.library && !state.minimalmode && !state.miniModePlaylist);
+  assert(state.player && state.library && !state.minimalmode && !state.miniModePlaylist);
   const normal = reducer(initial(), { type: 'drop-tracks', tracks: [b], mode: 'play' });
   assert(normal.library && normal.minimalmode, 'Normal drag/drop layout changed');
+  assert.deepEqual(normal.playlistTracks, [b], 'Player drops must still replace the queue');
 });
 
 test('empty/failed selections retain playback and stale loads cannot replace newer user playback', async () => {
@@ -230,57 +236,298 @@ test('user playback during artwork collapse cancels activation and clears its bu
   assert.equal(state.musicNotice, null);
 });
 
-
 test('Settings restart keeps launch switches but does not replay original Explorer files', () => {
   const original = process.argv;
   try {
     process.argv = ['mm.exe', '--test-profile', 'C:/Music/a.mp3', 'C:/Music/test.m3u8'];
-    const app = new EventEmitter(); let args;
-    app.quit = () => {}; app.relaunch = value => args = value.args;
+    const app = new EventEmitter();
+    let args;
+    app.quit = () => {};
+    app.relaunch = (value) => (args = value.args);
     createApplicationRestart({ app, development: false, getBlockReason: () => '' })();
     app.emit('will-quit');
     assert.deepEqual(args, ['--test-profile']);
-  } finally { process.argv = original; }
+  } finally {
+    process.argv = original;
+  }
 });
 
-
-test('append commands retain playing track, seek position, mode and selection order', async () => {
+test('append commands show Lists/Playlist while retaining playback and selection order', async () => {
   let state = reducer(initial(), { type: 'drop-tracks', tracks: [a], mode: 'play' });
   state = { ...state, playbackStartTime: 42, duration: 90, minimalmode: true };
   const before = state;
-  const controller = createExplorerOpenController({ getState: () => state,
-    dispatch: action => state = reducer(state, action), load: async () => ({ tracks: [b], skippedCount: 0 }),
-    beforeOpen: () => { throw new Error('Append must not collapse artwork or change the view'); } });
+  const controller = createExplorerOpenController({
+    getState: () => state,
+    dispatch: (action) => (state = reducer(state, action)),
+    load: async () => ({ tracks: [b], skippedCount: 0 }),
+    beforeOpen: () => {}
+  });
   await controller.open({ id: 'append', mode: 'append' });
   assert.deepEqual(state.playlistTracks, [a, b]);
-  for (const key of ['playbackRequest','active','pause','playbackStartTime','duration','minimalmode']) assert.equal(state[key], before[key], key);
+  for (const key of ['playbackRequest', 'active', 'pause', 'playbackStartTime', 'duration'])
+    assert.equal(state[key], before[key], key);
+  assert(state.player && state.library && state.minimalmode && state.miniModePlaylist);
+  assert.equal(state.listType, 'playlist');
 });
 
 test('play and append requests retain their modes across startup and second-instance delivery', () => {
   const notifications = [];
   const inbox = createFileActivationInbox({ schedule: () => 1, cancel() {} });
-  inbox.enqueue(['a.mp3'], 'play'); inbox.enqueue(['b.flac'], 'append');
-  inbox.connect(request => notifications.push(request), () => {});
-  assert.deepEqual(notifications.map(request => request.mode), ['play','append']);
+  inbox.enqueue(['a.mp3'], 'play');
+  inbox.enqueue(['b.flac'], 'append');
+  inbox.connect(
+    (request) => notifications.push(request),
+    () => {}
+  );
+  assert.deepEqual(
+    notifications.map((request) => request.mode),
+    ['play', 'append']
+  );
   assert.deepEqual(inbox.takeRequest(notifications[1].id), { files: ['b.flac'], mode: 'append' });
-  const app = new EventEmitter(); app.isPackaged = true;
-  let payload; app.requestSingleInstanceLock = data => { payload = data; return true; };
+  const app = new EventEmitter();
+  app.isPackaged = true;
+  let payload;
+  app.requestSingleInstanceLock = (data) => {
+    payload = data;
+    return true;
+  };
   const calls = [];
-  registerFileActivation(app, { enqueue: (files, mode) => calls.push({files,mode}), close() {} },
-    { argv: ['mm.exe', '--mm-explorer-append', 'a.mp3'], cwd: 'C:/Music', platform: 'win32' });
-  assert.equal(payload.mode, 'append'); assert.equal(calls[0].mode, 'append');
+  registerFileActivation(
+    app,
+    { enqueue: (files, mode) => calls.push({ files, mode }), close() {} },
+    { argv: ['mm.exe', '--mm-explorer-append', 'a.mp3'], cwd: 'C:/Music', platform: 'win32' }
+  );
+  assert.equal(payload.mode, 'append');
+  assert.equal(calls[0].mode, 'append');
   app.emit('second-instance', {}, ['mm.exe'], 'C:/Music', { files: ['b.mp3'], mode: 'append' });
   assert.equal(calls.at(-1).mode, 'append');
   inbox.close();
 });
 
 test('concurrent append requests keep their order without cancelling after user playback changes', async () => {
-  let state = initial(); const first = deferred();
-  const controller = createExplorerOpenController({ getState: () => state, dispatch: action => state = reducer(state, action),
-    load: id => id === 'first' ? first.promise : Promise.resolve({tracks:[a],skippedCount:0}) });
-  const one = controller.open({id:'first',mode:'append'});
-  const two = controller.open({id:'second',mode:'append'});
+  let state = { ...initial(), playbackTrack: a, active: a.track_id };
+  const first = deferred();
+  const controller = createExplorerOpenController({
+    getState: () => state,
+    dispatch: (action) => (state = reducer(state, action)),
+    load: (id) =>
+      id === 'first' ? first.promise : Promise.resolve({ tracks: [a], skippedCount: 0 })
+  });
+  const one = controller.open({ id: 'first', mode: 'append' });
+  const two = controller.open({ id: 'second', mode: 'append' });
   state = { ...state, playbackRequest: 10 };
-  first.resolve({tracks:[b],skippedCount:0}); await Promise.all([one,two]);
-  assert.deepEqual(state.playlistTracks, [a,b,a]); assert.equal(state.playbackRequest, 10);
+  first.resolve({ tracks: [b], skippedCount: 0 });
+  await Promise.all([one, two]);
+  assert.deepEqual(state.playlistTracks, [a, b, a]);
+  assert.equal(state.playbackRequest, 10);
+});
+
+test('Explorer Add selects Playlist from Covers, Tracks, Tags and Compact without changing the playback source', async () => {
+  for (const view of [
+    { home: true, player: false, library: false, listType: 'files' },
+    { home: false, player: true, library: true, listType: 'files' },
+    { tagEditor: true, player: false, library: false, listType: 'albums' },
+    { minimalmode: true, miniModePlaylist: false, player: true, library: false, listType: 'albums' }
+  ]) {
+    let state = reducer(initial(), { type: 'drop-tracks', tracks: [a], mode: 'play' });
+    state = {
+      ...state,
+      minimalmode: false,
+      miniModePlaylist: false,
+      ...view,
+      activeList: 'albumTracksActive',
+      playbackQueue: [a],
+      playbackStartTime: 42,
+      pause: true
+    };
+    const previous = state;
+    let collapsed = 0;
+    const controller = createExplorerOpenController({
+      getState: () => state,
+      dispatch: (action) => (state = reducer(state, action)),
+      load: async () => ({ tracks: [b], skippedCount: 0 }),
+      beforeOpen: async () => collapsed++
+    });
+    await controller.open({ id: 'append-view', mode: 'append' });
+    assert.equal(collapsed, 1);
+    assert(state.player && !state.home && !state.update && !state.tagEditor);
+    assert.equal(state.library, view.minimalmode ? previous.library : true);
+    assert.equal(state.minimalmode, Boolean(view.minimalmode));
+    assert.equal(state.miniModePlaylist, Boolean(view.minimalmode && previous.miniModePlaylist));
+    assert.equal(state.listType, 'playlist');
+    assert.deepEqual(state.playlistTracks, [a, b]);
+    for (const key of [
+      'playbackRequest',
+      'active',
+      'activeList',
+      'playbackTrack',
+      'playbackStartTime',
+      'pause'
+    ])
+      assert.equal(state[key], previous[key], key);
+  }
+});
+
+test('ordinary playlist drops retain their existing view', () => {
+  const previous = { ...initial(), home: true, library: false, listType: 'files' };
+  const next = reducer(previous, { type: 'drop-tracks', tracks: [b], mode: 'append' });
+  assert.equal(next.home, true);
+  assert.equal(next.library, false);
+  assert.equal(next.listType, 'files');
+});
+
+test('Explorer Play starts at the appended position for empty queues and duplicate tracks', () => {
+  for (const existing of [[], [b], [a, b]]) {
+    const previous = { ...initial(), playlistTracks: existing, playlistShuffle: true };
+    const next = reducer(previous, {
+      type: 'drop-tracks',
+      tracks: [b, a],
+      mode: 'play',
+      explorer: true
+    });
+    assert.deepEqual(next.playlistTracks, [...existing, b, a]);
+    assert.deepEqual(next.playbackQueue, [...existing, b, a]);
+    assert.equal(next.newtrack, existing.length);
+    assert.equal(next.active, b.track_id);
+    assert.equal(next.nextTrack, a.track_id);
+    assert.equal(next.pause, false);
+    assert.equal(next.playlistShuffle, false);
+  }
+});
+
+test('Explorer Play always shows Playlist for files and folders from open or closed lists', async () => {
+  for (const scenario of [
+    { library: true, miniModePlaylist: false, folders: false, expected: true },
+    { library: false, miniModePlaylist: true, folders: false, expected: true },
+    { library: false, miniModePlaylist: false, folders: true, expected: true },
+    { library: false, miniModePlaylist: false, folders: false, expected: true }
+  ]) {
+    let state = { ...initial(), ...scenario };
+    const controller = createExplorerOpenController({
+      getState: () => state,
+      dispatch: (action) => (state = reducer(state, action)),
+      load: async () => ({ tracks: [b], folders: scenario.folders, skippedCount: 0 })
+    });
+    await controller.open({ id: 'play-view', mode: 'play' });
+    assert.equal(state.library, scenario.expected);
+    assert.equal(state.listType, 'playlist');
+    assert.equal(state.minimalmode, false);
+    assert.deepEqual(state.playlistTracks, [a, b]);
+    assert.equal(state.active, b.track_id);
+    assert.equal(state.pause, false);
+  }
+});
+
+test('Explorer Add followed by Play keeps Playlist visible and preserves its entries', async () => {
+  let state = { ...initial(), library: false, playlistTracks: [] };
+  const controller = createExplorerOpenController({
+    getState: () => state,
+    dispatch: (action) => (state = reducer(state, action)),
+    load: async (id) => ({ tracks: id === 'folder-add' ? [a] : [b], skippedCount: 0 })
+  });
+  await controller.open({ id: 'folder-add', mode: 'append' });
+  await controller.open({ id: 'file-play', mode: 'play' });
+  assert.equal(state.library, true);
+  assert.equal(state.listType, 'playlist');
+  assert.deepEqual(state.playlistTracks, [a, b]);
+  assert.equal(state.newtrack, 1);
+  assert.equal(state.active, b.track_id);
+});
+
+test('Explorer Add preserves collapsed or expanded Compact mode for files and folders', async () => {
+  for (const expanded of [false, true]) {
+    for (const folders of [false, true]) {
+      let state = {
+        ...initial(),
+        player: true,
+        minimalmode: true,
+        minimalmodeInfo: true,
+        library: expanded,
+        miniModePlaylist: expanded,
+        listType: 'files',
+        active: a.track_id,
+        playbackTrack: a,
+        playbackQueue: [a],
+        pause: false
+      };
+      const previous = state;
+      const controller = createExplorerOpenController({
+        getState: () => state,
+        dispatch: (action) => (state = reducer(state, action)),
+        load: async () => ({ tracks: [b], folders, skippedCount: 0 })
+      });
+      await controller.open({ id: 'compact-add', mode: 'append' });
+      assert(state.minimalmode && state.player);
+      assert.equal(state.miniModePlaylist, expanded);
+      assert.equal(state.library, expanded);
+      assert.equal(state.minimalmodeInfo, true);
+      assert.equal(state.listType, 'playlist');
+      assert.deepEqual(state.playlistTracks, [a, b]);
+      for (const key of ['active', 'playbackTrack', 'playbackQueue', 'pause', 'playbackRequest'])
+        assert.equal(state[key], previous[key], key);
+    }
+  }
+});
+
+test('Explorer Add starts newly added files or folders only when the player has no loaded track', async () => {
+  for (const folders of [false, true]) {
+    for (const compact of [false, true]) {
+      for (const existing of [[], [a]]) {
+        let state = {
+          ...initial(),
+          playlistTracks: existing,
+          minimalmode: compact,
+          library: false,
+          miniModePlaylist: false
+        };
+        const controller = createExplorerOpenController({
+          getState: () => state,
+          dispatch: (action) => (state = reducer(state, action)),
+          load: async () => ({ tracks: [b, a], folders, skippedCount: 0 })
+        });
+        await controller.open({ id: 'idle-add', mode: 'append' });
+        assert.deepEqual(state.playlistTracks, [...existing, b, a]);
+        assert.equal(state.newtrack, existing.length);
+        assert.equal(state.active, b.track_id);
+        assert.equal(state.pause, false);
+        assert.equal(state.listType, 'playlist');
+        assert.equal(state.minimalmode, compact);
+        assert.equal(state.miniModePlaylist, false);
+        assert.equal(state.library, !compact);
+        assert.equal(state.nextTrack, a.track_id);
+      }
+    }
+  }
+});
+
+test('Explorer Add preserves playing and paused tracks from any playback list', () => {
+  for (const pause of [false, true]) {
+    for (const activeList of ['tracklistActive', 'albumTracksActive', 'playlistActive']) {
+      const previous = {
+        ...initial(),
+        active: a.track_id,
+        playbackTrack: a,
+        activeList,
+        playbackStartTime: 37,
+        playbackRequest: 9,
+        pause
+      };
+      const next = reducer(previous, {
+        type: 'drop-tracks',
+        tracks: [b],
+        mode: 'append',
+        explorer: true
+      });
+      assert.deepEqual(next.playlistTracks, [a, b]);
+      for (const key of [
+        'active',
+        'playbackTrack',
+        'activeList',
+        'playbackStartTime',
+        'playbackRequest',
+        'pause'
+      ])
+        assert.equal(next[key], previous[key], key);
+    }
+  }
 });

@@ -77,6 +77,7 @@ export default function ArtworkView({ onExit, onControl }) {
           <span>{time(position)}</span>
           <input
             type="range"
+            title="Playback position"
             aria-label="Playback position"
             min="0"
             max={duration || 1}
@@ -96,7 +97,14 @@ export default function ArtworkView({ onExit, onControl }) {
             <button
               type="button"
               id="like"
-              aria-label="Like track"
+              title={
+                state.playbackTrack?.temporary
+                  ? 'Temporary track — scan its folder to add it to the catalog'
+                  : state.isLiked
+                    ? 'Remove like'
+                    : 'Like track'
+              }
+              aria-label={state.isLiked ? 'Remove like' : 'Like track'}
               aria-pressed={!!state.isLiked}
               disabled={!state.active || state.playbackTrack?.temporary}
               onClick={onControl}
@@ -106,6 +114,7 @@ export default function ArtworkView({ onExit, onControl }) {
             <button
               type="button"
               id="backward"
+              title="Previous track"
               aria-label="Previous track"
               disabled={!state.active}
               onClick={onControl}
@@ -115,6 +124,7 @@ export default function ArtworkView({ onExit, onControl }) {
             <button
               type="button"
               id="pauseplay"
+              title={state.pause ? 'Play' : 'Pause'}
               aria-label={state.pause ? 'Play' : 'Pause'}
               disabled={!state.playbackTrack}
               onClick={onControl}
@@ -124,6 +134,7 @@ export default function ArtworkView({ onExit, onControl }) {
             <button
               type="button"
               id="forward"
+              title="Next track"
               aria-label="Next track"
               disabled={!state.active}
               onClick={onControl}
@@ -133,7 +144,8 @@ export default function ArtworkView({ onExit, onControl }) {
             <button
               type="button"
               id="stop"
-              aria-label="Stop"
+              title="Stop playback"
+              aria-label="Stop playback"
               disabled={!state.playbackTrack}
               onClick={onControl}
             >
@@ -144,6 +156,7 @@ export default function ArtworkView({ onExit, onControl }) {
             Volume{' '}
             <input
               type="range"
+              title="Volume"
               aria-label="Volume"
               min="0"
               max="1"

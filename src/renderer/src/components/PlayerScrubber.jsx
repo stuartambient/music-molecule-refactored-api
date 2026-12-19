@@ -35,7 +35,13 @@ const PlayerScrubber = ({ cTime, setCTime }) => {
   }, [state.audioRef, isDragging, setCTime]);
 
   return (
-    <div className="seekbar-outline" id="waveform" {...drag}>
+    <div
+      className="seekbar-outline"
+      id="waveform"
+      title="Playback position"
+      aria-label="Playback position"
+      {...drag}
+    >
       <div
         className="seekbar"
         style={{

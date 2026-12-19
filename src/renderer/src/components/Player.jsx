@@ -50,6 +50,7 @@ const Player = ({ children, onExpandArtwork }) => {
           className="mini-artwork-toggle"
           draggable={false}
           onDragStart={(event) => event.preventDefault()}
+          title={state.minimalmodeInfo ? 'Hide track information' : 'Show track information'}
           aria-label={state.minimalmodeInfo ? 'Hide track information' : 'Show track information'}
           aria-pressed={!!state.minimalmodeInfo}
           aria-disabled={(!state.playbackTrack && !state.active && !state.title) || undefined}

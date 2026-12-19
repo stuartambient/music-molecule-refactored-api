@@ -588,13 +588,48 @@ const audioPlayerReducer = (state, action) => {
 
     case 'drop-tracks': {
       if (!action.tracks?.length) return state;
-      if (action.mode === 'append')
-        return { ...state, playlistTracks: [...state.playlistTracks, ...action.tracks] };
+      if (action.mode === 'append') {
+        const next = {
+          ...state,
+          playlistTracks: [...state.playlistTracks, ...action.tracks],
+          ...(action.explorer
+            ? {
+                player: true,
+                library: state.minimalmode ? Boolean(state.library) : true,
+                home: false,
+                update: false,
+                tagEditor: false,
+                listType: 'playlist',
+                minimalmode: Boolean(state.minimalmode),
+                minimalmodeInfo: state.minimalmode ? state.minimalmodeInfo : false,
+                miniModePlaylist: Boolean(state.minimalmode && state.miniModePlaylist)
+              }
+            : {})
+        };
+        if (!action.explorer || (state.playbackTrack && state.active)) return next;
+        return selectPlaybackTrack(
+          {
+            ...next,
+            playlistShuffle: false,
+            playlistInOrder: next.playlistTracks,
+            listSelections: withoutListSelection(next, 'playlistActive')
+          },
+          {
+            track: action.tracks[0],
+            index: state.playlistTracks.length,
+            list: 'playlistActive',
+            queue: next.playlistTracks,
+            play: true
+          }
+        );
+      }
+      const queue = action.explorer ? [...state.playlistTracks, ...action.tracks] : action.tracks;
+      const index = action.explorer ? state.playlistTracks.length : 0;
       const next = {
         ...state,
-        playlistTracks: action.tracks,
+        playlistTracks: queue,
         playlistShuffle: false,
-        playlistInOrder: action.tracks,
+        playlistInOrder: queue,
         listSelections: withoutListSelection(state, 'playlistActive'),
         player: true,
         home: false,
@@ -602,14 +637,19 @@ const audioPlayerReducer = (state, action) => {
         tagEditor: false,
         listType: 'playlist',
         ...(action.explorer
-          ? { library: false, minimalmode: false, minimalmodeInfo: false, miniModePlaylist: false }
+          ? {
+              library: true,
+              minimalmode: false,
+              minimalmodeInfo: false,
+              miniModePlaylist: false
+            }
           : {})
       };
       return selectPlaybackTrack(next, {
         track: action.tracks[0],
-        index: 0,
+        index,
         list: 'playlistActive',
-        queue: action.tracks,
+        queue,
         play: true
       });
     }

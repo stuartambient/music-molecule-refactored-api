@@ -52,9 +52,12 @@ function manifest(version) {
  <com:SurrogateServer DisplayName="Music Molecule Explorer commands">
  <com:Class Id="A4EDC5A8-2598-486A-9D71-401B2EA78833" Path="resources\\explorer-command\\MusicMoleculeExplorer.dll" ThreadingModel="STA" />
  <com:Class Id="A4EDC5A8-2598-486A-9D71-401B2EA78834" Path="resources\\explorer-command\\MusicMoleculeExplorer.dll" ThreadingModel="STA" />
+ <com:Class Id="A4EDC5A9-2598-486A-9D71-401B2EA78833" Path="resources\\explorer-command\\MusicMoleculeExplorer.dll" ThreadingModel="STA" />
+ <com:Class Id="A4EDC5A9-2598-486A-9D71-401B2EA78834" Path="resources\\explorer-command\\MusicMoleculeExplorer.dll" ThreadingModel="STA" />
  </com:SurrogateServer></com:ComServer></com:Extension>
  <desktop4:Extension Category="windows.fileExplorerContextMenus"><desktop4:FileExplorerContextMenus>
- ${fileTypes.extensions.map(ext => `<desktop4:ItemType Type=".${ext}"><desktop4:Verb Id="MusicMoleculePlay" Clsid="A4EDC5A8-2598-486A-9D71-401B2EA78833" /><desktop4:Verb Id="MusicMoleculeAppend" Clsid="A4EDC5A8-2598-486A-9D71-401B2EA78834" /></desktop4:ItemType>`).join('')}
+ ${fileTypes.extensions.map(ext => `<desktop5:ItemType Type=".${ext}"><desktop5:Verb Id="MusicMoleculePlay" Clsid="A4EDC5A8-2598-486A-9D71-401B2EA78833" /><desktop5:Verb Id="MusicMoleculeAppend" Clsid="A4EDC5A8-2598-486A-9D71-401B2EA78834" /></desktop5:ItemType>`).join('')}
+ <desktop5:ItemType Type="Directory"><desktop5:Verb Id="MusicMoleculeFolderPlay" Clsid="A4EDC5A9-2598-486A-9D71-401B2EA78833" /><desktop5:Verb Id="MusicMoleculeFolderAppend" Clsid="A4EDC5A9-2598-486A-9D71-401B2EA78834" /></desktop5:ItemType>
  </desktop4:FileExplorerContextMenus></desktop4:Extension>
  </Extensions>
  </Application></Applications>

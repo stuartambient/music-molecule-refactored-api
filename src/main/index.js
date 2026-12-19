@@ -1204,9 +1204,10 @@ guardedIpc.handle('load-explorer-files', (event, requestId) => {
   if (event.sender !== mainWindow?.webContents) throw new Error('The main player is unavailable.');
   const request = fileActivationInbox.takeRequest(requestId);
   return prepareExplorerMusic(request.files, {
+    expandFolders: request.folders === true,
     prepareAudio: (files) => droppedMusic.prepare(files),
     readPlaylist: (file) => readPlaylistTracks({ data: [file] }, event)
-  }).then((result) => ({ ...result, mode: request.mode }));
+  }).then((result) => ({ ...result, mode: request.mode, folders: request.folders === true }));
 });
 
 guardedIpc.handle('load-liked-tracks', (event, requestId) =>
