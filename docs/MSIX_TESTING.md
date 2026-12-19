@@ -39,3 +39,7 @@ MSIX packaging also generates scale-specific and target-size transparent icon va
 ## Explorer integration
 
 The next Explorer-enabled test package registers Open With file associations. See [behavior and test steps](EXPLORER_OPEN.md). Installation advertises the handler without changing an existing Windows default player.
+
+## Local certification-kit review
+
+MSIX Test 1.0.35.0 was tested on 19 December 2026. The local kit completed with overall WARNING: 22 PASS, one optional blocked-executable FAIL and one DPI-inspection WARNING. See [review and next steps](certification/msix-test-1.0.35.0.md). This does not constitute Microsoft Store approval.

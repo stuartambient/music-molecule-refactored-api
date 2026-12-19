@@ -12,7 +12,7 @@ References: [Microsoft distribution guide](https://learn.microsoft.com/en-us/win
 
 ## Current MSIX testing round
 
-MSIX Test 1.0.35.0 packages the changes tested in the development worktree. The certification-kit run remains pending. Version 1.0.35.0 adds Explorer Open With registrations, direct multi-file Play and Add to playlist commands and cold/warm file activation. The same commands now include recursive playback/addition from selected folders; see [Explorer behavior and manual checks](EXPLORER_OPEN.md).
+MSIX Test 1.0.35.0 packages the changes tested in the development worktree. The local certification-kit run completed with 22 passes, one optional failure and one DPI-inspection warning; see [the reviewed report](certification/msix-test-1.0.35.0.md). Version 1.0.35.0 adds Explorer Open With registrations, direct multi-file Play and Add to playlist commands and cold/warm file activation. The same commands now include recursive playback/addition from selected folders; see [Explorer behavior and manual checks](EXPLORER_OPEN.md).
 
 This round includes explicit tray popup Show/Hide without hover activation, consistent popup placement, owned native file dialogs that temporarily suspend app topmost flags, and theme-aware paused-preview buttons in the tag editor. Butterchurn now remembers the last displayed preset by name; the black-rendering Rovastar - Halcyon Dreams 3 preset was removed, leaving 79. Earlier window-stacking, Tracks search and Butterchurn changes are also included. Native BeatDrop remains disabled/excluded in MSIX. Package identity and signing are still local-test values, not Store submission credentials. See [MSIX testing](MSIX_TESTING.md).
 
@@ -24,7 +24,7 @@ After updating the existing test installation:
 4. Test manual/scheduled scans, Catalog Report and tag saving on copied music. Pause an editor preview in inherited and separate editor themes; its row and top control should stay highlighted until resumed, stopped, completed or replaced.
 5. Test Butterchurn opening, preset selection, player pause/resume, fullscreen, switching tracks and closing. Confirm BeatDrop is absent from the MSIX menu.
 
-Then run the Windows App Certification Kit and review its report. The submission package still needs actual Partner Center identity/publisher information, listing assets, release/support/privacy information, and final third-party notices. Local install success is not Store certification.
+The first Windows App Certification Kit run is complete; resolve or validate its documented findings before the final Store package. The submission package still needs actual Partner Center identity/publisher information, listing assets, release/support/privacy information, and final third-party notices. Local install success is not Store certification.
 
 ## Website
 
