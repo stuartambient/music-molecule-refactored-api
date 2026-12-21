@@ -1,28 +1,15 @@
 import Database from 'better-sqlite3';
 import { openDatabase, closeDB, dbPath, backupDirectory } from './connection.js';
-import { initializeDatabase } from './sql.js';
-import { assertSupportedSchema, SCHEMA_TOO_NEW, MIGRATION_FAILED } from './catalogMigrations.js';
-import { dbDiagnosticRepair, dbHealthCheck } from './dbMaintenance.js';
+import { checkCatalog, catalogStartupFailure } from './catalogChecks.js';
+import { assertSupportedSchema, SCHEMA_TOO_NEW } from './catalogMigrations.js';
+import { dbDiagnosticRepair } from './dbMaintenance.js';
 
 export function initializeCatalog() {
   try {
-    const db = openDatabase();
-    const integrity = db.pragma('integrity_check', { simple: true });
-    if (integrity !== 'ok') throw new Error('Database integrity check failed: ' + integrity);
-
-    const migration = initializeDatabase({ backupDirectory });
-    if (migration.from < migration.to) console.info('Catalog schema upgraded:', migration);
-    if (!dbHealthCheck(db)) throw new Error('The music catalog could not be initialized.');
-    return { ok: true };
+    return checkCatalog(openDatabase(), { backupDirectory });
   } catch (error) {
     closeDB();
-    return {
-      ok: false,
-      error: error.message,
-      ...([SCHEMA_TOO_NEW, MIGRATION_FAILED].includes(error.code)
-        ? { code: error.code, repairable: false }
-        : {})
-    };
+    return catalogStartupFailure(error);
   }
 }
 

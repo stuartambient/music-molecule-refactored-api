@@ -61,3 +61,19 @@ Settings now provides a saved startup-page choice. Automatic offers root-folder 
 Question-mark buttons explain the active main page/list, tag editors and cover search. Menu help explains each hamburger command. Root-folder guidance describes direct subfolders as albums, and Playback settings visibly explain mpv format support.
 
 Validation: 66 focused startup, IPC, preference, Explorer/drop, path and Store-packaging checks passed, plus isolated Electron help and Settings UI checks in light/dark themes. This source merge does not rebuild or install MSIX or replace the previously uploaded Store candidate.
+
+## Combined catalog update
+
+The hamburger menu now provides one Update folders and files command. Manual and scheduled updates share a folders-first, files-second sequence; repeat requests join an active sequence. Existing progress and per-phase results remain. A folder-phase error is reported and the file phase still runs. Worker discovery, metadata comparison and catalog writes are unchanged. The previously built Store candidate must be rebuilt after this change is merged and tested.
+
+The combined update ends with one summary showing Albums added/removed and Tracks added/removed together, retaining errors and skipped-root information for either phase.
+
+Intermediate folder/file completion notifications are suppressed during a combined update. Only progress is shown until both phases finish, then the combined summary is displayed. Phase errors remain in that final summary.
+
+## Responsive startup catalog checks
+
+Normal startup and the recheck after recovery now run full integrity checking, schema validation/migrations (including safety snapshots), and the existing quick health check in a worker. The main process waits for the worker to exit before opening its application connection and registering connection-local search. Startup failures still open recovery; unsupported newer schemas remain blocked from repair. Worker launch failures, crashes, malformed results and unsuccessful exits fail closed. Repair and backup-restore actions retain their established implementation.
+
+Validation used disposable catalogs: fresh initialization, legacy data/likes and safety snapshots, damaged-catalog rejection, newer-schema protection, recovery and backup rollback. An intentionally slowed worker left the main event loop responsive. The Electron-compiled worker also passed a fresh-catalog smoke check. This changes where startup work runs, not how long the catalog checks themselves take. Test by fully quitting the worktree app and running npm run dev again. Existing production, installed MSIX Test and Store candidate packages are unchanged.
+
+Compact track information now places volume above the elapsed/duration labels and time scrubber, with Lists open or closed.

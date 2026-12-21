@@ -56,14 +56,18 @@ import createUpdateTagsWorker from './updateTagsWorker?nodeWorker';
 import { pendingTagSaveSummary } from './tagSaveJournal.js';
 import { createTagSaveQueue } from './tagSaveDelivery.js';
 import createUpdateFilesWorker from './updateFilesWorker?nodeWorker';
+import { createCatalogUpdate } from './catalogUpdate.js';
 import createUpdateFoldersWorker from './updateFoldersWorker?nodeWorker';
 import createUpdateCoversWorker from './updateCoversWorker?nodeWorker';
 import createUpdateMetadataWorker from './updateMetadataWorker?nodeWorker';
 import createLoadPlaylistWorker from './loadPlaylistWorker?nodeWorker';
 import createUpdateTagFramesWorker from './updateTagFramesWorker?nodeWorker';
 import createRescanTrackErrorWorker from './rescanTrackErrorWorker?nodeWorker';
-import { getDB, backupDirectory, dbPath } from './connection';
-import { initializeCatalog, repairCatalog } from './catalogStartup.js';
+import { getDB, closeDB, openDatabase, backupDirectory, dbPath } from './connection';
+import { repairCatalog } from './catalogStartup.js';
+import { createCatalogStartup } from './catalogStartupTask.js';
+import createCatalogStartupWorker from './catalogStartupWorker?nodeWorker';
+import { registerLibrarySearch } from './librarySearch.js';
 import { createStartupWindow } from './startupWindow.js';
 import { availableMusicTracks, createMusicAvailabilityCheck } from './musicAvailability.js';
 import { createWindowPresentation } from './windowPresentation.js';
@@ -335,7 +339,7 @@ const getTheme = () => {
 
 const scanSchedule = createScanSchedule({
   cron,
-  run: () => Promise.all([updateFolders(), updateFiles()]),
+  run: () => updateCatalog(),
   onError: (error) => console.error('Scheduled catalog update failed:', error)
 });
 
@@ -427,21 +431,7 @@ function runCatalogScan(kind, target) {
   });
 }
 
-async function updateFolders() {
-  try {
-    console.log('Scheduled folder update:', await runCatalogScan('folders'));
-  } catch (error) {
-    console.error('Scheduled folder update failed:', error);
-  }
-}
-
-async function updateFiles() {
-  try {
-    console.log('Scheduled file update:', getObjectWithLengths(await runCatalogScan('files')));
-  } catch (error) {
-    console.error('Scheduled file update failed:', error);
-  }
-}
+const updateCatalog = createCatalogUpdate(runCatalogScan);
 
 export let mainWindow;
 const {
@@ -690,6 +680,13 @@ function createWindow() {
 
 /* launchDevTools(); */
 
+const initializeCatalogInBackground = createCatalogStartup({
+  createWorker: createCatalogStartupWorker,
+  workerData: { dbPath, backupDirectory },
+  closeDatabase: closeDB,
+  openDatabase,
+  registerSearch: registerLibrarySearch
+});
 let databaseStatus = { ok: false, error: 'The music catalog is starting.' };
 let repairResult;
 let restoreResult;
@@ -746,7 +743,8 @@ app
     getTheme();
     app.on('browser-window-created', (_, window) => optimizer.watchWindowShortcuts(window));
 
-    databaseStatus = initializeCatalog();
+    databaseStatus = await initializeCatalogInBackground();
+    if (closingMpv) return;
     if (databaseStatus.ok) startNormalApp();
     else createRecoveryWindow();
 
@@ -779,9 +777,10 @@ guardedIpc.handle('artwork-view', (event, enabled) => {
   return windowPresentation.setArtwork(enabled === true);
 });
 
-function completeRecovery(event) {
+async function completeRecovery(event) {
   if (normalAppStarted || event.sender !== recWindow?.webContents) return;
-  databaseStatus = initializeCatalog();
+  databaseStatus = await initializeCatalogInBackground();
+  if (closingMpv || event.sender.isDestroyed()) return;
   if (databaseStatus.ok) startNormalApp();
   else event.sender.send('recovery-error', databaseStatus.error);
 }
@@ -866,9 +865,9 @@ guardedIpc.handle('get-folder-path', (event, folderName) => {
   }
 }); */
 
-guardedIpc.handle('update-folders', () => {
-  void runCatalogScan('folders', mainWindow?.webContents).catch((error) =>
-    console.error('Folder update failed:', error)
+guardedIpc.handle('update-catalog', (event) => {
+  void updateCatalog(event.sender).catch((error) =>
+    console.error('Catalog update failed:', error)
   );
 });
 
@@ -881,11 +880,7 @@ function getObjectWithLengths(obj) {
   };
 }
 
-guardedIpc.handle('update-files', () => {
-  void runCatalogScan('files', mainWindow?.webContents).catch((error) =>
-    console.error('File update failed:', error)
-  );
-});
+
 
 guardedIpc.handle('update-meta', () => {
   runUpdateWorker(
@@ -1589,12 +1584,8 @@ guardedIpc.on('show-context-menu', (event, id, type, path = undefined) => {
         click: () => event.sender.send('hamburger-menu-command', 'settings')
       },
       {
-        label: 'Update Files',
-        click: () => event.sender.send('hamburger-menu-command', 'update-files')
-      },
-      {
-        label: 'Update Folders',
-        click: () => event.sender.send('hamburger-menu-command', 'update-folders')
+        label: 'Update folders and files',
+        click: () => event.sender.send('hamburger-menu-command', 'update-catalog')
       },
       {
         label: 'Update Covers',

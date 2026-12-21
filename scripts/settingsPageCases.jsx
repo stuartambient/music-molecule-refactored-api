@@ -23,12 +23,14 @@ let listeners,
   dispatch,
   failSave,
   failRoots,
-  failPreferences;
+  failPreferences,
+  scanStarts;
 function fixture(mainTheme = 'basic') {
   preferences = { mainTheme, schedule: { Monday: '08:30' } };
   roots = ['C:\\Music\\Library', 'D:\\Archive\\Concert recordings'];
   saves = [];
   folderSaves = [];
+  scanStarts = 0;
   listeners = new Map();
   failSave = failRoots = failPreferences = false;
   window.ipcApi = {
@@ -66,6 +68,9 @@ function fixture(mainTheme = 'basic') {
       folderSaves.push(next);
       roots = next;
       return [{ Inserted: 1 }];
+    },
+    async updateCatalog() {
+      scanStarts++;
     },
     openAlbumFolder() {}
   };
@@ -305,14 +310,55 @@ window.settingsTests = (async () => {
       'Menu help command did not open its dialog'
     );
     assert(
-      document.querySelectorAll('dialog .help-topic-section').length === 6,
+      document.querySelectorAll('dialog .help-topic-section').length === 5,
       'Menu commands are missing explanations'
     );
     assert(state.update && state.setup === 'preferences', 'Menu help changed the selected page');
     await click(document.querySelector('dialog .info-dialog-close'));
     assert(!document.querySelector('dialog[open]'), 'Menu help did not close');
+    await act(async () => {
+      for (const listener of listeners.get('hamburger-menu-command')) listener('update-catalog');
+    });
+    assert(scanStarts === 1, 'Combined menu command did not start one catalog update');
+    assert(
+      !document.querySelector('.status-loader-container'),
+      'Combined update still shows the old navigation animation'
+    );
+    assert(
+      !document.querySelector('.scan-result'),
+      'A completion notification appeared before both phases finished'
+    );
+    await act(async () => {
+      for (const listener of listeners.get('update-complete'))
+        listener('catalog', {
+          folders: { added: 3, removed: 1, skippedRoots: [] },
+          files: { added: 12, removed: 2, skippedRoots: [] }
+        });
+    });
+    const finalResult = document.querySelector('.catalog-update-result')?.textContent;
+    assert(
+      finalResult?.includes('Albums: 3 added · 1 removed') &&
+        finalResult.includes('Tracks: 12 added · 2 removed'),
+      'Final summary does not show both totals'
+    );
+    await act(async () => {
+      for (const listener of listeners.get('update-error'))
+        listener('catalog-error', {
+          folders: { error: 'Root unavailable' },
+          files: { added: 0, removed: 0, skippedRoots: [{ root: 'Z:/Music' }] }
+        });
+    });
+    const errorResult = document.querySelector('.catalog-update-result')?.textContent;
+    assert(
+      errorResult?.includes('Root unavailable') &&
+        errorResult.includes('Tracks: 0 added · 0 removed') &&
+        errorResult.includes('Z:/Music'),
+      'Final summary loses errors or skipped roots'
+    );
     await dispose();
-    results.push('PASS: Settings links and Menu help open without changing the current page');
+    results.push(
+      'PASS: Settings links, Menu help, a single final scan summary with combined totals/errors'
+    );
   }
   return results;
 })();

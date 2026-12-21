@@ -18,7 +18,7 @@ export default function CatalogWelcome({ onChoose, onClose }) {
             their subfolders are included when scanning, so you do not need to select every album.
           </p>
           <p>
-            Save your music folders in Settings, then run Update Folders and Update Files from the
+            Save your music folders in Settings, then run Update folders and files from the
             hamburger menu.
           </p>
           <button type="button" onClick={() => onChoose('settings')}>

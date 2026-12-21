@@ -25,4 +25,4 @@ Focused startup/navigation/help tests, existing Explorer/drop/path regressions, 
 
 These source changes require a new package before they appear in MSIX or the Store submission. The previously uploaded Store candidate is unchanged.
 
-The hamburger menu includes Menu help…, with individual explanations for Visualizer, Settings, Update Files, Update Folders, Update Covers, and Catalog report. Opening help leaves the selected page and scan status unchanged.
+The hamburger menu includes Menu help…, with individual explanations for Visualizer, Settings, Update folders and files, Update Covers, and Catalog report. Opening help leaves the selected page and scan status unchanged.

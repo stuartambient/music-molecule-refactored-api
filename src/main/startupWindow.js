@@ -33,7 +33,7 @@ export async function createStartupWindow({ alwaysOnTop = false } = {}) {
     await Promise.all([painted, loading]);
     window.show();
     applyWindowAlwaysOnTop(window, alwaysOnTop);
-    // Give the renderer a visible frame before synchronous database checks begin.
+    // Give the renderer a visible frame before background database checks begin.
     await window.webContents.executeJavaScript(
       'new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))'
     );

@@ -196,12 +196,12 @@ const Player = ({ children, onExpandArtwork }) => {
               {state.album}
             </div>
           )}
+          <PlayerVolume />
           <div className="mini-track-time">
             <span aria-label="Elapsed time">{cTime}</span>
             <span aria-label="Duration">{state.duration || '00:00'}</span>
           </div>
           <PlayerScrubber cTime={cTime} setCTime={setCTime} />
-          <PlayerVolume />
         </div>
       )}
       {children}

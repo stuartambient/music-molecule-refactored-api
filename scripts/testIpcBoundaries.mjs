@@ -131,7 +131,7 @@ test('main, recovery, editor, and cover permissions are distinct on the main-pro
   assert.equal(allow(recovery, 'db-repair'), 'recovery');
   assert.throws(() => allow(recovery, 'update-roots', [[audio]]));
   assert.throws(() => allow(cover, 'update-tags', [[]]));
-  assert.throws(() => allow(editor, 'update-folders'));
+  assert.throws(() => allow(editor, 'update-catalog'));
   assert.throws(() => allow(main, 'update-tags', [[]]));
   assert.equal(
     allow(cover, 'download-file', ['https://cdn.example.com/cover.jpg', path.dirname(audio)]),

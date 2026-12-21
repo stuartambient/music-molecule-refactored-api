@@ -21,6 +21,7 @@ const catalog = new Set([
   'testScanWrites.mjs',
   'testSqlQueries.mjs',
   'testStartupRecovery.mjs',
+  'testStartupCatalogWorker.mjs',
   'testTrackRescan.mjs',
   'testVerifiedTagSaves.mjs'
 ]);

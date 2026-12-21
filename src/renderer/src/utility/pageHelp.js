@@ -14,12 +14,8 @@ export const pageHelp = {
         text: 'Choose root music folders, startup page, scanning schedule, playback engine and output, display options, and themes. Each subfolder directly inside a root folder is treated as an album; tracks inside album folders and their subfolders are included when scanning.'
       },
       {
-        title: 'Update Files',
-        text: 'Scan your saved root folders for added and removed audio files and update the track catalog. New files have their metadata read. This is not a full reread of tags for tracks already in the catalog; use Catalog report after editing tags in another program.'
-      },
-      {
-        title: 'Update Folders',
-        text: 'Scan your saved roots for added and removed album folders and update the album catalog. This updates album entries separately from the track catalog. When adding or removing albums, run both Update Folders and Update Files.'
+        title: 'Update folders and files',
+        text: 'Scan your saved root folders for added and removed albums, then added and removed audio files. New tracks have their metadata read. Folder and file progress appear in turn, followed by one summary with both album and track additions and removals. Scheduled updates use the same sequence. This is not a full reread of tags for existing tracks; use Catalog report after editing tags in another program.'
       },
       {
         title: 'Update Covers',
@@ -75,7 +71,7 @@ export const pageHelp = {
     title: 'Settings',
     paragraphs: [
       'A root folder is a main folder containing music, such as D:\\Music. Each subfolder directly inside it is treated as an album, such as Artist - Album. Tracks in those album folders and their subfolders are included when scanning, so you do not need to add every album separately.',
-      'Under Setup / Modify, browse for roots and save the music folders. Use Update Folders and Update Files from the hamburger menu to scan them. Scheduling can run updates automatically.',
+      'Under Setup / Modify, browse for roots and save the music folders. Use Update folders and files from the hamburger menu to scan them. Scheduling can run updates automatically.',
       'Startup chooses the page shown when you open the app; it does not start playback. Playback selects the audio engine and output. Display controls always-on-top and hardware acceleration. Theme Preferences changes the app’s colors.',
       'Choosing mpv uses a separate audio engine with broader format support, including WAV (PCM), Ogg Vorbis, Opus, AAC and ALAC in M4A, and APE, alongside MP3 and FLAC. Select mpv for these additional formats, since playback through the built-in engine is more limited.',
       'mpv is recommended for more reliable gapless album playback. Enable the Gapless option in Playlist or Covers for continuous transitions between tracks; selecting mpv alone does not turn Gapless on. It also streams large tracks without loading the whole song into memory and lets you choose an audio output device.',

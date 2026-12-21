@@ -15,6 +15,7 @@ import { VscChromeMaximize, VscChromeMinimize, VscChromeClose } from 'react-icon
 
 import '../style/MainNav.css';
 import MetadataUpdateReport from './MetadataUpdateReport';
+import CatalogUpdateResult from './CatalogUpdateResult';
 
 const MainNav = ({ onClick }) => {
   const { state, dispatch } = useAudioPlayer();
@@ -28,6 +29,9 @@ const MainNav = ({ onClick }) => {
   const parseUpdateType = (type, result) => {
     console.log('type: ', type, 'update-results: ', updateResults);
     switch (type) {
+      case 'catalog':
+      case 'catalog-error':
+        return <CatalogUpdateResult result={result} />;
       case 'files':
       case 'folders': {
         const summary = result.nochange
@@ -124,12 +128,8 @@ const MainNav = ({ onClick }) => {
   useEffect(() => {
     const runUpdates = () => {
       switch (updateOption) {
-        case 'update-folders': {
-          window.ipcApi.updateFolders();
-          break;
-        }
-        case 'update-files': {
-          window.ipcApi.updateFiles();
+        case 'update-catalog': {
+          window.ipcApi.updateCatalog();
           break;
         }
         case 'update-covers': {
@@ -166,8 +166,6 @@ const MainNav = ({ onClick }) => {
           setUpdateOption(null);
           return;
         }
-        case 'update-all':
-          return;
         default:
           return;
       }
@@ -250,11 +248,7 @@ const MainNav = ({ onClick }) => {
             >
               <span>Tags</span>
             </li>
-            {!updateOption ||
-            updateOption === 'settings' ||
-            updateOption === 'setup / modify' ||
-            updateOption === 'schedule-updates' ||
-            updateOption === 'theme-preferences' ? null : (
+            {['update-covers', 'update-meta'].includes(updateOption) && (
               <li className="status-loader-container">
                 <StatusLoader config="status-loader nav" />
               </li>
