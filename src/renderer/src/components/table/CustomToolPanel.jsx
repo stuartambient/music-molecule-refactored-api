@@ -1,3 +1,4 @@
+import HelpButton from '../HelpButton';
 import { useState } from 'react';
 import Modal from '../Modal';
 import TableAudioControls from './TableAudioControls';
@@ -82,6 +83,7 @@ const CustomToolPanel = ({
     <>
       <div className={`hamburger-container ${theme}`}>
         <GiHamburgerMenu className="hamburger-btn" onClick={togglePanelVisibility} />
+        <HelpButton topic="tag-editor" />
         {/*     <button className="hamburger-btn" onClick={togglePanelVisibility}>
           <span></span>
           <span></span>

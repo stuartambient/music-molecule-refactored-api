@@ -52,3 +52,7 @@ ProfilingData
 !/src/main/assets/app-icon.png
 
 !/src/main/assets/installBeatdropPack.ps1
+
+# Microsoft Store submission output (separate from local MSIX Test).
+/dist-msix-store/
+/out-msix-store/

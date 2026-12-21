@@ -6,7 +6,11 @@ import StatusLoader from './table/StatusLoader';
 import { AiOutlineMenu } from 'react-icons/ai';
 import { FaListUl } from 'react-icons/fa';
 import { CgMiniPlayer } from 'react-icons/cg';
-import { IoMdHelpCircleOutline } from 'react-icons/io';
+import HelpButton from './HelpButton';
+import HelpContent from './HelpContent';
+import InfoDialog from './InfoDialog';
+import { pageHelp } from '../utility/pageHelp';
+import { mainHelpTopic } from '../utility/pageHelp';
 import { VscChromeMaximize, VscChromeMinimize, VscChromeClose } from 'react-icons/vsc';
 
 import '../style/MainNav.css';
@@ -14,6 +18,7 @@ import MetadataUpdateReport from './MetadataUpdateReport';
 
 const MainNav = ({ onClick }) => {
   const { state, dispatch } = useAudioPlayer();
+  const [menuHelpOpen, setMenuHelpOpen] = useState(false);
   const [updateOption, setUpdateOption] = useState(null);
   const [updateResults, setUpdateResults] = useState(null);
   const resultTimer = useRef(null);
@@ -171,6 +176,10 @@ const MainNav = ({ onClick }) => {
   }, [dispatch, updateOption]);
 
   const handleUpdateOption = (option) => {
+    if (option === 'menu-help') {
+      setMenuHelpOpen(true);
+      return;
+    }
     console.log('option: ', option);
     setUpdateOption(option);
   };
@@ -184,6 +193,11 @@ const MainNav = ({ onClick }) => {
 
   return (
     <nav className={mainNav}>
+      {menuHelpOpen && (
+        <InfoDialog title="Menu help" onClose={() => setMenuHelpOpen(false)}>
+          <HelpContent help={pageHelp.menu} />
+        </InfoDialog>
+      )}
       {updateResults && (
         <div className="scan-result" role="status" aria-live="polite">
           <div className="scan-result-message">{updateResults}</div>
@@ -247,8 +261,8 @@ const MainNav = ({ onClick }) => {
             )}
           </ul>
           <ul className="main-nav--right">
-            <li onClick={onClick} id="help">
-              <IoMdHelpCircleOutline />
+            <li id="help">
+              <HelpButton topic={mainHelpTopic(state)} />
             </li>
             <li onClick={onClick} id="minimize">
               <VscChromeMinimize />

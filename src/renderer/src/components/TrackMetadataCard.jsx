@@ -1,3 +1,4 @@
+import HelpButton from './HelpButton';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import useIpcEvent from '../hooks/useIpcEvent';
 import {
@@ -221,6 +222,7 @@ export default function TrackMetadataCard() {
       }}
     >
       <header className="track-card-header">
+        <HelpButton topic="single-track" />
         <span className="track-card-kicker">Edit track metadata</span>
         <h1>{track?.title || filename(track?.audiotrack) || 'Opening track…'}</h1>
         <p>{track?.performers || 'Single-track editor'}</p>

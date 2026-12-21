@@ -46,6 +46,8 @@ if (!process.versions.electron) {
             'style/MainNav.css',
             'style/NativeDragDropFolderInput.css',
             'style/Update.css',
+            'style/PageHelp.css',
+            'style/DisplayPreferences.css',
             'style/MainPreferences.css',
             'style/PlaybackPreferences.css',
             'style/ScheduleForm.css',

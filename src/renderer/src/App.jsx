@@ -9,6 +9,7 @@ import useIpcEvent from './hooks/useIpcEvent';
 import { normalizeMainTheme } from '../../shared/themePreferences';
 
 import ScanProgress from './components/ScanProgress';
+import CatalogWelcome from './components/CatalogWelcome';
 import PlaybackError from './components/PlaybackError';
 import MusicNotice from './components/MusicNotice';
 import Player from './components/Player';
@@ -54,9 +55,10 @@ function App() {
     }
   }, []);
 
-  useExplorerOpen(state, dispatch, startupReady, () =>
-    artworkExpanded ? closeArtwork() : undefined
-  );
+  useExplorerOpen(state, dispatch, startupReady, () => {
+    dispatch({ type: 'dismiss-startup-welcome' });
+    return artworkExpanded ? closeArtwork() : undefined;
+  });
 
   const handleThemeUpdate = useCallback(async () => {
     const preferences = await window.ipcApi.getPreferences();
@@ -425,6 +427,12 @@ function App() {
       />
       <PlaybackError />
       <MusicNotice />
+      {state.startupWelcome && (
+        <CatalogWelcome
+          onChoose={(page) => dispatch({ type: 'choose-startup', page })}
+          onClose={() => dispatch({ type: 'dismiss-startup-welcome' })}
+        />
+      )}
     </div>
   );
 }

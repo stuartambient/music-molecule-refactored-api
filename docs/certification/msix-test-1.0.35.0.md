@@ -65,3 +65,7 @@ The outputs are local ignored artifacts; the test package and production build w
 - [Certification-kit workflow and supported test environment](https://learn.microsoft.com/en-us/windows/uwp/debug-test-perf/windows-app-certification-kit)
 - [Desktop Bridge required and optional tests](https://learn.microsoft.com/en-us/windows/uwp/debug-test-perf/windows-desktop-bridge-app-tests)
 - [DPI-awareness manifest declarations](https://learn.microsoft.com/en-us/windows/win32/hidpi/setting-the-default-dpi-awareness-for-a-process)
+
+## Windows 11 retest completed
+
+The current-kit retest is complete on Windows 11. It produced the same counts and DPI infrastructure exception. See [Windows 11 evidence and next step](msix-test-1.0.35.0-windows11.md). The DPI warning can no longer be attributed solely to the old test environment.

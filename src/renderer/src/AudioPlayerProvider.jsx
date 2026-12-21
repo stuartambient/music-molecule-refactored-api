@@ -5,6 +5,7 @@ import usePlaybackPreferences from './hooks/usePlaybackPreferences';
 import useIpcEvent from './hooks/useIpcEvent';
 import { PlaybackAudio } from './utility/playbackAudio';
 import audioPlayerReducer from './audioPlayerReducer';
+import { initialNavigation } from '../../shared/startupPage';
 import { handlePicture } from './utility/audioUtils';
 import { mainThemes, normalizeMainTheme } from '../../shared/themePreferences';
 
@@ -40,6 +41,8 @@ export const AudioPlayerProvider = ({ children }) => {
     pendingAdvance: null,
     tracksHasMore: false,
     /* trackRef, */
+    startupWelcome: false,
+    navigationTouched: false,
     home: true,
     update: false,
     player: false,
@@ -168,44 +171,19 @@ export const AudioPlayerProvider = ({ children }) => {
     dispatch({ type: 'set-main-theme', mainTheme: startTheme });
   }, [dispatch]);
 
-  const setInitialPage = useCallback(
-    (val) => {
-      dispatch({
-        type: 'set-page',
-        home: val === 'home' ? true : false,
-        update: val === 'update' ? true : false,
-        player: false,
-        library: false,
-        tagEditor: false
-      });
-    },
-    [dispatch]
-  );
-
   useEffect(() => {
     let current = true;
-    const checkTable = async () => {
-      const [isPopulated] = await Promise.all([
+    const initialize = async () => {
+      const [roots, preferences, counts] = await Promise.all([
         window.ipcApi.getRoots(),
-        window.ipcApi.getPreferences()
+        window.ipcApi.getPreferences(),
+        window.ipcApi.totalTracksStat ? window.ipcApi.totalTracksStat() : Promise.resolve(null)
       ]);
       if (!current) return;
-      /* console.log('isPopulated: ', isPopulated.length, 'type: ', Array.isArray(isPopulated)); */
-      if (isPopulated.length === 0) {
-        setInitialPage('update');
-        dispatch({
-          type: 'config-options',
-          setup: 'setup'
-        });
-      } else if (isPopulated.length > 0) {
-        setInitialPage('home');
-        /*   dispatch({
-          type: 'database-populated',
-          databasePopulated: true
-        }); */
-      }
+      if (!Array.isArray(roots)) throw new Error('Could not read the music folders.');
+      dispatch({ type: 'initialize-startup', ...initialNavigation(roots, counts, preferences) });
     };
-    checkTable()
+    initialize()
       .catch((error) => console.error('Initial page setup failed:', error))
       .finally(() => {
         if (current) setStartupReady(true);
@@ -213,7 +191,7 @@ export const AudioPlayerProvider = ({ children }) => {
     return () => {
       current = false;
     };
-  }, [setInitialPage, dispatch]);
+  }, [dispatch]);
 
   return (
     <MainAudioContext.Provider value={{ state, dispatch, startupReady }}>

@@ -47,3 +47,17 @@ Album cover discovery and the local album-cover chooser accept AVIF images, incl
 Explorer commands and both drop zones preserve whether Lists/Playlist is open or closed. Queue handling, idle Add auto-play, Play selection and Compact-mode behavior remain otherwise unchanged.
 
 Player + Lists paints an opaque black background beneath the fixed-height player when the window is stretched vertically, avoiding exposure of the transparent native surface on focus changes. Player dimensions are unchanged.
+
+The Windows 11 retest with kit 10.0.28000.3231 also completed with 22 PASS, one optional failure and the same DPI inspection infrastructure error. See [current-kit retest](certification/msix-test-1.0.35.0-windows11.md). The DPI warning remains open; no app/package changes were made during this review.
+
+## Store identity and first candidate
+
+Partner Center identity is assigned. The separate Store submission candidate 1.0.0.0 builds under dist-msix-store with normal app/Explorer names and separate Store data. See [Store build and validation](MSIX_STORE.md). It is unsigned for upload, has not been installed or submitted, and still needs listing and final release checks. Existing production and MSIX Test packages are preserved.
+
+## Startup and contextual help
+
+Settings now provides a saved startup-page choice. Automatic offers root-folder setup or direct Player/Playlist playback for an empty catalog; otherwise it opens Covers. Explicit choices take effect on the next launch, with Explorer activation taking priority.
+
+Question-mark buttons explain the active main page/list, tag editors and cover search. Menu help explains each hamburger command. Root-folder guidance describes direct subfolders as albums, and Playback settings visibly explain mpv format support.
+
+Validation: 66 focused startup, IPC, preference, Explorer/drop, path and Store-packaging checks passed, plus isolated Electron help and Settings UI checks in light/dark themes. This source merge does not rebuild or install MSIX or replace the previously uploaded Store candidate.

@@ -32,7 +32,13 @@ function buildExplorerCommand() {
     throw new Error(
       'Install Microsoft C++ Build Tools with the Windows SDK to build the Explorer command.'
     );
-  const output = path.join(root, 'dist-msix-test/diagnostics/explorer-command');
+  const storeBuild = process.argv.includes('--store');
+  const output = path.join(
+    root,
+    storeBuild
+      ? 'dist-msix-store/diagnostics/explorer-command'
+      : 'dist-msix-test/diagnostics/explorer-command'
+  );
   fs.mkdirSync(output, { recursive: true });
   fs.writeFileSync(
     path.join(output, 'file-types.h'),
@@ -52,7 +58,9 @@ function buildExplorerCommand() {
       fs.writeFileSync(path.join(fixtures, name), 'fixture');
   }
   const testCommand = tests
-    ? 'if errorlevel 1 exit /b 1\r\ncl /nologo /EHsc /std:c++17 /O2 /MT "' +
+    ? 'if errorlevel 1 exit /b 1\r\ncl /nologo /EHsc /std:c++17 /O2 /MT ' +
+      (storeBuild ? '/DMM_STORE_BUILD ' : '') +
+      '"' +
       path.join(__dirname, 'explorerCommand/test.cpp') +
       '" /Fe:command-test.exe /link shell32.lib ole32.lib uuid.lib user32.lib\r\nif errorlevel 1 exit /b 1\r\ncommand-test.exe "' +
       path.join(output, 'MusicMoleculeExplorer.dll') +
@@ -67,7 +75,9 @@ function buildExplorerCommand() {
       path.join(install, 'VC/Auxiliary/Build/vcvars64.bat') +
       '"\r\nif errorlevel 1 exit /b 1\r\ncd /d "' +
       output +
-      '"\r\nrc /nologo /fo icon.res icon.rc\r\nif errorlevel 1 exit /b 1\r\ncl /nologo /EHsc /std:c++17 /O2 /MT /LD /guard:cf /sdl /I . "' +
+      '"\r\nrc /nologo /fo icon.res icon.rc\r\nif errorlevel 1 exit /b 1\r\ncl /nologo /EHsc /std:c++17 /O2 /MT /LD /guard:cf /sdl ' +
+      (storeBuild ? '/DMM_STORE_BUILD ' : '') +
+      '/I . "' +
       path.join(__dirname, 'explorerCommand/command.cpp') +
       '" icon.res /Fe:MusicMoleculeExplorer.dll /link /DEF:"' +
       path.join(__dirname, 'explorerCommand/exports.def') +

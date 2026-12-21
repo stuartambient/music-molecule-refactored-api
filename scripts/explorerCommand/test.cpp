@@ -8,10 +8,21 @@
 #include <stdexcept>
 #include <iostream>
 #include "arguments.h"
-const CLSID CommandId = {0xa4edc5a8,0x2598,0x486a,{0x9d,0x71,0x40,0x1b,0x2e,0xa7,0x88,0x33}};
-const CLSID AppendId = {0xa4edc5a8,0x2598,0x486a,{0x9d,0x71,0x40,0x1b,0x2e,0xa7,0x88,0x34}};
-const CLSID FolderPlayId = {0xa4edc5a9,0x2598,0x486a,{0x9d,0x71,0x40,0x1b,0x2e,0xa7,0x88,0x33}};
-const CLSID FolderAppendId = {0xa4edc5a9,0x2598,0x486a,{0x9d,0x71,0x40,0x1b,0x2e,0xa7,0x88,0x34}};
+#ifdef MM_STORE_BUILD
+#define MM_FILE_CLASS 0xb4edc5a8
+#define MM_FOLDER_CLASS 0xb4edc5a9
+static const wchar_t* expectedPlayTitle = L"Play with Music Molecule";
+static const wchar_t* expectedAppendTitle = L"Add to Music Molecule playlist";
+#else
+#define MM_FILE_CLASS 0xa4edc5a8
+#define MM_FOLDER_CLASS 0xa4edc5a9
+static const wchar_t* expectedPlayTitle = L"Play with Music Molecule MSIX Test";
+static const wchar_t* expectedAppendTitle = L"Add to Music Molecule MSIX Test playlist";
+#endif
+const CLSID CommandId = {MM_FILE_CLASS,0x2598,0x486a,{0x9d,0x71,0x40,0x1b,0x2e,0xa7,0x88,0x33}};
+const CLSID AppendId = {MM_FILE_CLASS,0x2598,0x486a,{0x9d,0x71,0x40,0x1b,0x2e,0xa7,0x88,0x34}};
+const CLSID FolderPlayId = {MM_FOLDER_CLASS,0x2598,0x486a,{0x9d,0x71,0x40,0x1b,0x2e,0xa7,0x88,0x33}};
+const CLSID FolderAppendId = {MM_FOLDER_CLASS,0x2598,0x486a,{0x9d,0x71,0x40,0x1b,0x2e,0xa7,0x88,0x34}};
 void check(bool value, const char* message) { if (!value) throw std::runtime_error(message); }
 IShellItemArray* items(const std::vector<std::wstring>& paths) {
   std::vector<PCIDLIST_ABSOLUTE> ids;
@@ -91,7 +102,7 @@ int wmain(int argc, wchar_t** argv) {
     check(SUCCEEDED(factory->CreateInstance(nullptr, IID_PPV_ARGS(&command))), "Create command");
     factory->Release(); check(unload() == S_FALSE, "Live command must prevent unload");
     PWSTR title = nullptr; check(SUCCEEDED(command->GetTitle(nullptr, &title)), "Title");
-    check(std::wstring(title) == L"Play with Music Molecule MSIX Test", "Distinct test title"); CoTaskMemFree(title);
+    check(std::wstring(title) == expectedPlayTitle, "Distinct test title"); CoTaskMemFree(title);
     const std::wstring root = argv[2];
     for (const auto& scenario : std::vector<std::pair<std::vector<std::wstring>, EXPCMDSTATE>>{
       {{root + L"\\one.wav", root + L"\\two.FLAC"}, ECS_ENABLED},
@@ -111,7 +122,7 @@ int wmain(int argc, wchar_t** argv) {
     check(SUCCEEDED(factory->CreateInstance(nullptr, IID_PPV_ARGS(&command))), "Create append command");
     factory->Release();
     check(SUCCEEDED(command->GetTitle(nullptr, &title)), "Append title");
-    check(std::wstring(title) == L"Add to Music Molecule MSIX Test playlist", "Append label"); CoTaskMemFree(title);
+    check(std::wstring(title) == expectedAppendTitle, "Append label"); CoTaskMemFree(title);
     GUID canonical; command->GetCanonicalName(&canonical); check(canonical == AppendId, "Distinct command identity");
     command->Release();
     for (const auto& id : {FolderPlayId, FolderAppendId}) {

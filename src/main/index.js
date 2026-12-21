@@ -1603,6 +1603,11 @@ guardedIpc.on('show-context-menu', (event, id, type, path = undefined) => {
       {
         label: 'Catalog report',
         click: () => event.sender.send('hamburger-menu-command', 'update-meta')
+      },
+      { type: 'separator' },
+      {
+        label: 'Menu help…',
+        click: () => event.sender.send('hamburger-menu-command', 'menu-help')
       }
     );
   }

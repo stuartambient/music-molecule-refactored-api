@@ -10,11 +10,22 @@
 #include "file-types.h"
 #include "arguments.h"
 
+#ifdef MM_STORE_BUILD
+#define MM_FILE_CLASS 0xb4edc5a8
+#define MM_FOLDER_CLASS 0xb4edc5a9
+static const wchar_t* playTitle = L"Play with Music Molecule";
+static const wchar_t* appendTitle = L"Add to Music Molecule playlist";
+#else
+#define MM_FILE_CLASS 0xa4edc5a8
+#define MM_FOLDER_CLASS 0xa4edc5a9
+static const wchar_t* playTitle = L"Play with Music Molecule MSIX Test";
+static const wchar_t* appendTitle = L"Add to Music Molecule MSIX Test playlist";
+#endif
 // A packaged COM surrogate keeps this extension outside Explorer's process.
-const CLSID CommandId = {0xa4edc5a8,0x2598,0x486a,{0x9d,0x71,0x40,0x1b,0x2e,0xa7,0x88,0x33}};
-const CLSID AppendId = {0xa4edc5a8,0x2598,0x486a,{0x9d,0x71,0x40,0x1b,0x2e,0xa7,0x88,0x34}};
-const CLSID FolderPlayId = {0xa4edc5a9,0x2598,0x486a,{0x9d,0x71,0x40,0x1b,0x2e,0xa7,0x88,0x33}};
-const CLSID FolderAppendId = {0xa4edc5a9,0x2598,0x486a,{0x9d,0x71,0x40,0x1b,0x2e,0xa7,0x88,0x34}};
+const CLSID CommandId = {MM_FILE_CLASS,0x2598,0x486a,{0x9d,0x71,0x40,0x1b,0x2e,0xa7,0x88,0x33}};
+const CLSID AppendId = {MM_FILE_CLASS,0x2598,0x486a,{0x9d,0x71,0x40,0x1b,0x2e,0xa7,0x88,0x34}};
+const CLSID FolderPlayId = {MM_FOLDER_CLASS,0x2598,0x486a,{0x9d,0x71,0x40,0x1b,0x2e,0xa7,0x88,0x33}};
+const CLSID FolderAppendId = {MM_FOLDER_CLASS,0x2598,0x486a,{0x9d,0x71,0x40,0x1b,0x2e,0xa7,0x88,0x34}};
 static LONG objects = 0, locks = 0;
 static HMODULE moduleHandle;
 
@@ -65,7 +76,7 @@ public:
   }
   ULONG STDMETHODCALLTYPE AddRef() override { return InterlockedIncrement(&references); }
   ULONG STDMETHODCALLTYPE Release() override { auto count = InterlockedDecrement(&references); if (!count) delete this; return count; }
-  HRESULT STDMETHODCALLTYPE GetTitle(IShellItemArray*, PWSTR* title) override { return SHStrDupW(append ? L"Add to Music Molecule MSIX Test playlist" : L"Play with Music Molecule MSIX Test", title); }
+  HRESULT STDMETHODCALLTYPE GetTitle(IShellItemArray*, PWSTR* title) override { return SHStrDupW(append ? appendTitle : playTitle, title); }
   HRESULT STDMETHODCALLTYPE GetIcon(IShellItemArray*, PWSTR* icon) override {
     wchar_t file[32768];
     const DWORD size = GetModuleFileNameW(moduleHandle, file, ARRAYSIZE(file));

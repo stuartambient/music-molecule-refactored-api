@@ -1,3 +1,4 @@
+import { startupNavigation } from '../../shared/startupPage.js';
 import {
   advancePlayback,
   selectPlaybackTrack,
@@ -81,7 +82,22 @@ const audioPlayerReducer = (state, action) => {
     if (state.coverPlaybackAlbum)
       state = { ...state, coverPlaybackAlbum: '', coverPlaybackTrackIds: [] };
   }
+  if (action.type === 'drop-tracks')
+    state = { ...state, startupWelcome: false, navigationTouched: true };
   switch (action.type) {
+    case 'initialize-startup':
+      if (state.navigationTouched || state.playbackTrack || state.playlistTracks?.length)
+        return state;
+      return { ...state, ...action.navigation, startupWelcome: action.showWelcome };
+    case 'choose-startup':
+      return {
+        ...state,
+        ...startupNavigation(action.page),
+        startupWelcome: false,
+        navigationTouched: true
+      };
+    case 'dismiss-startup-welcome':
+      return { ...state, startupWelcome: false };
     case 'catalog-tracks-updated':
       return refreshTrackMetadata(state, action.tracks);
     case 'album-cover-selected':
@@ -435,6 +451,8 @@ const audioPlayerReducer = (state, action) => {
     case 'set-page': {
       return {
         ...state,
+        navigationTouched: true,
+        startupWelcome: false,
         home: action.home,
         update: action.update,
         player: action.player,

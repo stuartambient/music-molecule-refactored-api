@@ -1,0 +1,8 @@
+{
+  "name": "mm-dpi-probe",
+  "version": "1.0.0",
+  "description": "Isolated Electron DPI certification comparison",
+  "author": "Music Molecule",
+  "license": "UNLICENSED",
+  "main": "main.cjs"
+}

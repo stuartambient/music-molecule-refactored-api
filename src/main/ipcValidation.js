@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { isStartupPage } from '../shared/startupPage.js';
 import { isAudioDeviceId } from '../shared/audioOutput.js';
 import { isLibraryCursor } from '../shared/libraryCursor.js';
 import { childDefinitions } from './childWindowDefinitions.js';
@@ -106,6 +107,7 @@ function preferences(value, role) {
       role === 'editor'
         ? ['theme', 'editorTheme', 'grids']
         : [
+            'startupPage',
             'mainTheme',
             'schedule',
             'playlistGapless',
@@ -122,6 +124,8 @@ function preferences(value, role) {
     'playbackBackend' in value &&
     (role !== 'main' || !oneOf('builtin', 'mpv')(value.playbackBackend))
   )
+    return false;
+  if ('startupPage' in value && (role !== 'main' || !isStartupPage(value.startupPage)))
     return false;
   if ('mpvAudioDevice' in value && (role !== 'main' || !isAudioDeviceId(value.mpvAudioDevice)))
     return false;

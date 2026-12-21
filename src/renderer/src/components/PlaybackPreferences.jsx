@@ -74,6 +74,11 @@ export default function PlaybackPreferences() {
           mpv (experimental)
         </option>
       </select>
+      <p>
+        <strong>Choose mpv for broader format support:</strong> WAV (PCM), Ogg Vorbis, Opus, M4A
+        (AAC or ALAC), AAC, and APE, as well as MP3 and FLAC. Playback of these additional formats
+        through the built-in player is more limited.
+      </p>
       {state.playbackBackend === 'mpv' && status?.available && (
         <div className="audio-output-settings">
           <label htmlFor="mpv-audio-output">Audio output</label>

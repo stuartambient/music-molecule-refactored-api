@@ -10,7 +10,8 @@ export function appPaths({
   resources,
   testProfile = false,
   beatdropTestProfile = false,
-  msixTestProfile = false
+  msixTestProfile = false,
+  storeProfile = false
 }) {
   const paths = platform === 'win32' ? path.win32 : path.posix;
   const data =
@@ -24,6 +25,22 @@ export function appPaths({
             'music-molecule'
           )
         : paths.join(appData, 'Music Molecule Data');
+  if (storeProfile) {
+    if (platform !== 'win32') throw new Error('The Store profile requires Windows.');
+    const storeData = paths.join(appData, '..', 'Local', 'Music Molecule Store');
+    return {
+      testProfile: false,
+      storeProfile: true,
+      userData: paths.join(storeData, 'profile'),
+      preferences: paths.join(storeData, 'preferences.json'),
+      playlists: paths.join(storeData, 'playlists'),
+      local: storeData,
+      db: paths.join(storeData, 'music.db'),
+      backups: paths.join(storeData, 'backups'),
+      logs: paths.join(storeData, 'logs'),
+      resources
+    };
+  }
   if (testProfile || msixTestProfile || beatdropTestProfile) {
     // The MSIX trial must never reuse an existing unpacked test or production profile.
     const override =

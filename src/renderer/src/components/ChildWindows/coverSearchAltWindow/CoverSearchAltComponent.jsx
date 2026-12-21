@@ -1,3 +1,4 @@
+import HelpButton from '../../HelpButton';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import useIpcEvent from '../../../hooks/useIpcEvent';
 import { readCoverSelection } from '../../../utility/coverSelection.js';
@@ -274,6 +275,7 @@ const CoverSearchAltApp = () => {
 
   return (
     <>
+      <HelpButton topic="cover-search" className="cover-search-help" />
       {(download || downloadResult) && (
         <div
           className="cover-download-notice"

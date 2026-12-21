@@ -44,7 +44,10 @@ function NativeDragDropFolderInput({ rootDirs, setRootDirs }) {
       setFolders([]);
       setSaved(true);
     } catch (failure) {
-      setError(failure?.message || 'Could not save the music folders. Your edits are still here; please try again.');
+      setError(
+        failure?.message ||
+          'Could not save the music folders. Your edits are still here; please try again.'
+      );
     } finally {
       setSaving(false);
     }
@@ -88,6 +91,12 @@ function NativeDragDropFolderInput({ rootDirs, setRootDirs }) {
     >
       <fieldset disabled={saving || picking}>
         <legend>Library folders</legend>
+        <p className="settings-help">
+          A root folder is a main music folder, such as D:\Music. Each subfolder directly inside it
+          is treated as an album. For example, D:\Music\Artist - Album is one album. Tracks in those
+          album folders and their subfolders are included when scanning; you do not need to add
+          every album separately.
+        </p>
         {rootDirs.length ? (
           folderList(rootDirs, false)
         ) : (
@@ -100,8 +109,8 @@ function NativeDragDropFolderInput({ rootDirs, setRootDirs }) {
           </div>
         )}
         <p className="settings-help">
-          Saving removes catalog entries and likes for folders no longer included.
-          Your music files are kept. Folders covered by another saved root remain in the catalog.
+          Saving removes catalog entries and likes for folders no longer included. Your music files
+          are kept. Folders covered by another saved root remain in the catalog.
         </p>
         <div className="settings-actions">
           <button type="button" className="settings-secondary" onClick={pickFolders}>

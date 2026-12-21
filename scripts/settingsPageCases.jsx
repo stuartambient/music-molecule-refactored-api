@@ -37,6 +37,14 @@ function fixture(mainTheme = 'basic') {
       listeners.get(channel).add(callback);
       return () => listeners.get(channel).delete(callback);
     },
+    async getDisplaySettings() {
+      return {
+        enabled: true,
+        runningEnabled: true,
+        restartRequired: false,
+        mainWindowAlwaysOnTop: false
+      };
+    },
     async getRoots() {
       if (failRoots) throw Error('offline');
       return [...roots];
@@ -164,7 +172,7 @@ window.settingsTests = (async () => {
     fixture(theme);
     const dispose = await mount(theme);
     assert(
-      document.querySelectorAll('.settings-card').length === 4,
+      document.querySelectorAll('.settings-card').length === 6,
       'Settings sections are not on one page'
     );
     assert(
@@ -246,7 +254,7 @@ window.settingsTests = (async () => {
       'Settings navigation leaked listeners'
     );
     results.push(
-      `PASS: ${theme} readable theme choices, four persistent sections, explicit folder/theme/schedule saves, and save failure recovery`
+      `PASS: ${theme} readable theme choices, six persistent sections, explicit folder/theme/schedule saves, and save failure recovery`
     );
   }
   {
@@ -286,11 +294,25 @@ window.settingsTests = (async () => {
       for (const listener of listeners.get('hamburger-menu-command')) listener('theme-preferences');
     });
     assert(
-      state.setup === 'preferences' && document.querySelectorAll('.settings-card').length === 4,
+      state.setup === 'preferences' && document.querySelectorAll('.settings-card').length === 6,
       'Existing theme link does not target the shared page'
     );
+    await act(async () => {
+      for (const listener of listeners.get('hamburger-menu-command')) listener('menu-help');
+    });
+    assert(
+      document.querySelector('dialog[open] h2')?.textContent === 'Menu help',
+      'Menu help command did not open its dialog'
+    );
+    assert(
+      document.querySelectorAll('dialog .help-topic-section').length === 6,
+      'Menu commands are missing explanations'
+    );
+    assert(state.update && state.setup === 'preferences', 'Menu help changed the selected page');
+    await click(document.querySelector('dialog .info-dialog-close'));
+    assert(!document.querySelector('dialog[open]'), 'Menu help did not close');
     await dispose();
-    results.push('PASS: the Settings menu and existing section links open the unified page');
+    results.push('PASS: Settings links and Menu help open without changing the current page');
   }
   return results;
 })();

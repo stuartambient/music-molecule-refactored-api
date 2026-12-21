@@ -18,6 +18,7 @@
     "build:beatdrop:test": "node scripts/buildBeatdropTestPackage.cjs",
     "build:test": "node scripts/buildTestPackage.cjs",
     "build:msix:test": "node scripts/buildMsixTest.cjs",
+    "build:msix:store": "node scripts/buildMsixStore.cjs",
     "build:unpack": "npm run build && electron-builder --dir",
     "build:win": "npm run build && electron-builder --win",
     "build:mac": "npm run build && electron-builder --mac",
