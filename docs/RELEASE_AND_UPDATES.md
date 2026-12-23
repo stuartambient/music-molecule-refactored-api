@@ -77,3 +77,9 @@ Normal startup and the recheck after recovery now run full integrity checking, s
 Validation used disposable catalogs: fresh initialization, legacy data/likes and safety snapshots, damaged-catalog rejection, newer-schema protection, recovery and backup rollback. An intentionally slowed worker left the main event loop responsive. The Electron-compiled worker also passed a fresh-catalog smoke check. This changes where startup work runs, not how long the catalog checks themselves take. Test by fully quitting the worktree app and running npm run dev again. Existing production, installed MSIX Test and Store candidate packages are unchanged.
 
 Compact track information now places volume above the elapsed/duration labels and time scrubber, with Lists open or closed.
+
+## Explorer folder command filtering
+
+Play/Add commands are hidden for folders confirmed to contain no supported audio, including MKV-only, empty and playlist-only folders. Nested audio remains supported. A bounded background presence check returns a definite menu state, avoiding disabled audio-folder commands; inconclusive slow/large/unreadable folders retain activation. Play tooltip now matches its existing append-and-play behavior.
+
+Validated by native Test/Store command harnesses, the installed packaged command fast-state query, and user testing of MSIX Test 1.0.40.0. Test package SHA-256: c74032d34cbe9e446e4efe0eb312b9a2820046af7efc5b1b66e1d16a6c58b435. This merge does not rebuild production or the Store submission package.

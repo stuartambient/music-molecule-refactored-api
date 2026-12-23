@@ -37,6 +37,11 @@ IShellItemArray* items(const std::vector<std::wstring>& paths) {
   check(SUCCEEDED(hr), "Create test selection");
   return result;
 }
+HRESULT menuState(IExplorerCommand* command, IShellItemArray* selected, EXPCMDSTATE* state) {
+  const auto hr = command->GetState(selected, FALSE, state);
+  if (FAILED(hr)) return hr;
+  return command->GetState(selected, TRUE, state);
+}
 int wmain(int argc, wchar_t** argv) {
   if (argc != 3 && argc != 4) return 2;
   CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
@@ -66,7 +71,7 @@ int wmain(int argc, wchar_t** argv) {
         wchar_t label[1024] = {};
         GetMenuStringW(menu, i, label, ARRAYSIZE(label), MF_BYPOSITION);
         const std::wstring text = label;
-        if (folders || text.find(L"Molecule") != std::wstring::npos || text.find(L"VLC") != std::wstring::npos || text == L"&Play") std::wcout << text << L'\n';
+        if (folders || text.find(L"Molecule") != std::wstring::npos || text.find(L"VLC") != std::wstring::npos || text == L"&Play") std::wcout << text << L" [" << ((GetMenuState(menu, i, MF_BYPOSITION) & (MF_DISABLED | MF_GRAYED)) ? L"disabled" : L"enabled") << L"]\n";
         if (text.find(L"Molecule") != std::wstring::npos) ++found;
       }
       std::cout << "Music Molecule selection menu items: " << found << '\n';
@@ -82,7 +87,11 @@ int wmain(int argc, wchar_t** argv) {
       const bool folders = std::wstring(argv[3]).find(L"folder") != std::wstring::npos;
       auto selected = items({std::wstring(argv[2]) + (folders ? L"\\Folder album A" : L"\\01 Explorer cold launch.wav"), std::wstring(argv[2]) + (folders ? L"\\Folder album B" : L"\\02 Explorer warm launch.wav")});
       if (std::wstring(argv[3]) == L"--registered-folder-state") {
-        EXPCMDSTATE state = ECS_HIDDEN; hr = command->GetState(selected, FALSE, &state);
+        EXPCMDSTATE state = ECS_DISABLED;
+        hr = command->GetState(selected, FALSE, &state);
+        std::cout << "Registered folder fast GetState hr=" << std::hex << hr << " state=" << state << '\n';
+        check(hr == S_OK && state == ECS_ENABLED, "Installed audio-folder command must be enabled on Explorer's fast query");
+        hr = command->GetState(selected, TRUE, &state);
         std::cout << "Registered folder GetState hr=" << std::hex << hr << " state=" << state << '\n';
         selected->Release(); command->Release(); CoUninitialize(); return FAILED(hr) || state != ECS_ENABLED ? 1 : 0;
       }
@@ -108,9 +117,17 @@ int wmain(int argc, wchar_t** argv) {
       {{root + L"\\one.wav", root + L"\\two.FLAC"}, ECS_ENABLED},
       {{root + L"\\one.wav", root + L"\\set.m3u8"}, ECS_ENABLED},
       {{root + L"\\one.wav", root + L"\\notes.txt"}, ECS_HIDDEN},
-      {{root + L"\\folder.mp3"}, ECS_ENABLED}}) {
+      {{root + L"\\folder.mp3"}, ECS_ENABLED},
+      {{root + L"\\video-only"}, ECS_HIDDEN},
+      {{root + L"\\empty-folder"}, ECS_HIDDEN},
+      {{root + L"\\playlist-only"}, ECS_HIDDEN},
+      {{root + L"\\nested-audio"}, ECS_ENABLED},
+      {{root + L"\\nested-video"}, ECS_HIDDEN},
+      {{root + L"\\mixed-folder"}, ECS_ENABLED},
+      {{root + L"\\video-only", root + L"\\one.wav"}, ECS_ENABLED},
+      {{root + L"\\video-only", root + L"\\empty-folder"}, ECS_HIDDEN}}) {
       auto selected = items(scenario.first); EXPCMDSTATE state = ECS_DISABLED;
-      check(SUCCEEDED(command->GetState(selected, FALSE, &state)) && state == scenario.second, "Selection filter");
+      check(SUCCEEDED(menuState(command, selected, &state)) && state == scenario.second, "Selection filter");
       selected->Release();
     }
     EXPCMDSTATE state; check(SUCCEEDED(command->GetState(nullptr, FALSE, &state)) && state == ECS_ENABLED, "Initial menu probe enabled");
@@ -130,7 +147,13 @@ int wmain(int argc, wchar_t** argv) {
       check(SUCCEEDED(factory->CreateInstance(nullptr, IID_PPV_ARGS(&command))), "Folder command"); factory->Release();
       command->GetCanonicalName(&canonical); check(canonical == id, "Distinct folder identity");
       auto folder = items({root + L"\\folder.mp3"}); EXPCMDSTATE state;
-      check(SUCCEEDED(command->GetState(folder, FALSE, &state)) && state == ECS_ENABLED, "Folder state");
+      check(command->GetState(folder, FALSE, &state) == S_OK && state == ECS_ENABLED, "Audio folder is immediately usable without a deferred shell state");
+      check(SUCCEEDED(command->GetState(folder, TRUE, &state)) && state == ECS_ENABLED, "Music folder state");
+      check(command->GetState(folder, FALSE, &state) == S_OK && state == ECS_ENABLED, "Completed music folder stays enabled on Explorer fast recheck");
+      auto video = items({root + L"\\video-only"});
+      check(SUCCEEDED(menuState(command, video, &state)) && state == ECS_HIDDEN, "Hide both commands for video-only folders");
+      check(command->GetState(video, FALSE, &state) == S_OK && state == ECS_HIDDEN, "Completed video folder stays hidden on Explorer fast recheck");
+      video->Release();
       folder->Release(); command->Release();
     }
     check(unload() == S_OK, "COM cleanup"); FreeLibrary(module);

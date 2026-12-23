@@ -44,6 +44,8 @@ function buildExplorerCommand() {
     path.join(output, 'file-types.h'),
     'static const wchar_t* fileTypes[] = {' +
       types.extensions.map((ext) => 'L".' + ext + '"').join(',') +
+      '};\nstatic const wchar_t* audioFileTypes[] = {' +
+      types.audio.map((ext) => 'L".' + ext + '"').join(',') +
       '};\n'
   );
   fs.writeFileSync(
@@ -54,6 +56,25 @@ function buildExplorerCommand() {
   const fixtures = path.join(output, 'fixtures');
   if (tests) {
     fs.mkdirSync(path.join(fixtures, 'folder.mp3'), { recursive: true });
+    for (const folder of [
+      'video-only',
+      'empty-folder',
+      'playlist-only',
+      'nested-audio/Disc 1',
+      'nested-video/Disc 1',
+      'mixed-folder'
+    ])
+      fs.mkdirSync(path.join(fixtures, folder), { recursive: true });
+    for (const name of [
+      'folder.mp3/track.wav',
+      'video-only/movie.mkv',
+      'playlist-only/set.m3u',
+      'nested-audio/Disc 1/track.OPUS',
+      'nested-video/Disc 1/movie.mkv',
+      'mixed-folder/movie.mkv',
+      'mixed-folder/track.flac'
+    ])
+      fs.writeFileSync(path.join(fixtures, name), 'fixture');
     for (const name of ['one.wav', 'two.FLAC', 'set.m3u8', 'notes.txt'])
       fs.writeFileSync(path.join(fixtures, name), 'fixture');
   }

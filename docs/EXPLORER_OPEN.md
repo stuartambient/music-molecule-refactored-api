@@ -27,7 +27,7 @@ The native helper is first-party C++ built with the locally installed Windows SD
 
 ## Folder selections (MSIX Test 1.0.23.0)
 
-The same Play/Add commands are registered on selected filesystem folders, including multiple folders and mixed folder/audio selections. The native helper passes folder paths to the main process; discovery is performed after activation, never while constructing the Explorer menu.
+The same Play/Add commands are registered on selected filesystem folders, including multiple folders and mixed folder/audio selections. The native helper passes folder paths to the main process; full discovery is performed after activation. Menu visibility uses only a bounded audio-presence probe when Explorer permits background state evaluation.
 
 Folders include audio recursively. Names are sorted naturally within each directory (Disc 2 before Disc 10). Playlist/CUE/text/image files encountered inside folders are ignored; explicitly selected M3U/M3U8 files still work. Overlapping folder/audio selections are de-duplicated by full normalized path; repeated entries in an explicit playlist are preserved. Child junctions and symlinks are skipped to avoid loops, and unreadable folders are reported while other selected folders continue. Empty selections preserve current playback and playlist. Audio preparation runs in batches of 250 through the existing catalog/temporary-track loader; no catalog imports are performed.
 
@@ -42,3 +42,9 @@ Explorer Add preserves a playing or paused track. If no track is loaded, it star
 Drag/drop uses these same rules: player drops act as Play, and Playlist drops act as Add. Both accept files, folders and explicit playlists through the same loader. Installed Explorer menu registration remains MSIX-specific.
 
 Additional manual checks: Add files and folders to collapsed and expanded Compact, both while playing/paused and with an empty/stopped player. Confirm panel visibility and current playback are preserved, and that idle playback starts at the new selection. Repeat in the full player and confirm Playlist is revealed.
+
+## Folder command visibility
+
+Play/Add are hidden for folders confirmed to contain no supported audio, including video-only (such as MKV), empty, and playlist-only folders. The probe checks child folders recursively, skips reparse-point entries, and uses the same advertised audio-extension list. Explicitly selected playlists remain supported. Folder probing runs on a thread-pool callback with the DLL held loaded until the callback returns. GetState always returns a definite S_OK state: its fast path waits at most 25 ms for the probe, its permitted slower path waits at most 150 ms, and unfinished checks leave the command enabled. Completed decisions are retained for two seconds for the same selection. This avoids the installed classic menu leaving E_PENDING commands grayed out. The probe checks at most 4096 entries, 128 directories, depth 32 and a 150 ms work budget; an individual filesystem call can still take longer. If the result is inconclusive because a folder is large, unreadable or the work budget expires, the commands remain available and the app performs its normal discovery after activation. No audio is decoded, no files are changed, and no catalog lookup is required to build the menu.
+
+Native tests cover audio/video-only/empty/playlist-only folders, nested audio and video, mixed selections, definite fast-path state evaluation and both Store/Test variants. The installed-command harness explicitly checks GetState(FALSE), rather than forcing a slow re-query that could conceal a disabled fast-path command. Changes require rebuilding and installing MSIX; running the worktree alone does not replace an installed shell extension.
