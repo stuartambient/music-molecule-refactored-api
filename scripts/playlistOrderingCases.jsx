@@ -106,6 +106,30 @@ window.runPlaylistCases = async () => {
       !current.pause,
     'Shuffle changed playback'
   );
+  assert(
+    document.querySelector('#shuffle').classList.contains('on'),
+    'Shuffle icon did not turn on'
+  );
+  assert(
+    document.querySelector('#shuffle').title.includes('restore playlist order'),
+    'Restore tooltip missing'
+  );
+  await act(async () => document.querySelector('#shuffle').click());
+  await settle();
+  assert(
+    current.playlistTracks.every((track, index) => track === before[index]),
+    'Second click did not restore prior order'
+  );
+  assert(
+    !current.playlistShuffle && !document.querySelector('#shuffle').classList.contains('on'),
+    'Shuffle icon stayed on'
+  );
+  assert(
+    current.newtrack === 2 && current.playbackRequest === 8,
+    'Restoring order changed current playback'
+  );
+  await act(async () => document.querySelector('#shuffle').click());
+  await settle();
   const moving = current.playlistTracks[0];
   const transfer = new DataTransfer();
   await act(async () =>
@@ -159,6 +183,7 @@ window.runPlaylistCases = async () => {
   );
   await settle();
   assert(current.playlistTracks.at(-2) === moving, 'Keyboard reorder failed');
+  assert(!current.playlistShuffle, 'Manual reorder did not turn shuffle off');
   const pending = current.playlistTracks;
   await act(async () => send({ type: 'playlist-loading', loading: true }));
   await act(async () => document.querySelector('#shuffle').click());

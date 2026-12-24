@@ -165,3 +165,84 @@ test('built-in gapless rebases the playing occurrence even before its buffer fin
   session.updateQueue([b, c, a, b], 3);
   assert.equal(session.entry.index, 3);
 });
+
+test('a second shuffle click restores the exact original order and playing duplicate occurrence', () => {
+  const original = initial();
+  const shuffled = reducer(original, { type: 'playlist-shuffle', order: [2, 3, 0, 1] });
+  assert.deepEqual(shuffled.playlistInOrder, queue);
+  const restored = reducer(shuffled, {
+    type: 'playlist-shuffle',
+    expectedPlaylist: shuffled.playlistTracks
+  });
+  assert.deepEqual(restored.playlistTracks, queue);
+  assert.equal(restored.playlistShuffle, false);
+  assert.equal(restored.playlistShuffleRanks, null);
+  assert.equal(restored.newtrack, 2);
+  assert.equal(restored.listSelections.playlistActive.index, 2);
+  for (const key of ['playbackTrack', 'playbackRequest', 'pause', 'playbackStartTime', 'cover'])
+    assert.equal(restored[key], original[key]);
+  assert.deepEqual(
+    parsePlaylist(serializePlaylist(restored.playlistTracks, 'win32'), 'C:/current.m3u'),
+    queue.map((track) => track.audiotrack)
+  );
+});
+
+test('restoring removes deleted rows, keeps refreshed metadata and appends newly added rows', () => {
+  let state = reducer(initial(), { type: 'playlist-shuffle', order: [2, 3, 0, 1] });
+  const d = { track_id: 'd', audiotrack: 'C:/Music/d.flac' };
+  state = reducer(state, { type: 'track-to-playlist', playlistTracks: [d] });
+  state = reducer(state, { type: 'remove-track', id: 'c' });
+  state = reducer(state, {
+    type: 'catalog-tracks-updated',
+    tracks: [{ ...a, title: 'Updated title' }]
+  });
+  const restored = reducer(state, { type: 'playlist-shuffle' });
+  assert.deepEqual(
+    restored.playlistTracks.map((track) => track.track_id),
+    ['a', 'b', 'b', 'd']
+  );
+  assert.equal(restored.playlistTracks[0].title, 'Updated title');
+  assert.equal(restored.newtrack, 2);
+  assert.equal(restored.playlistShuffle, false);
+});
+
+test('manual dragging ends shuffle and becomes the baseline for the next shuffle toggle', () => {
+  let state = reducer(initial(), { type: 'playlist-shuffle', order: [2, 3, 0, 1] });
+  state = reducer(state, { type: 'playlist-reorder', order: [3, 0, 1, 2] });
+  const manual = state.playlistTracks;
+  assert.equal(state.playlistShuffle, false);
+  assert.equal(state.playlistShuffleRanks, null);
+  state = reducer(state, { type: 'playlist-shuffle', order: [3, 2, 1, 0] });
+  state = reducer(state, { type: 'playlist-shuffle' });
+  assert.deepEqual(state.playlistTracks, manual);
+  assert.equal(state.newtrack, 1);
+});
+
+test('replacement playlists discard the old shuffle baseline', () => {
+  const state = reducer(initial(), { type: 'playlist-shuffle', order: [2, 3, 0, 1] });
+  const replaced = reducer(state, { type: 'load-playlist', playlistTracks: [c, a] });
+  assert.equal(replaced.playlistShuffle, false);
+  assert.equal(replaced.playlistShuffleRanks, null);
+  const album = reducer(state, {
+    type: 'play-this-album',
+    playlistTracks: [c, a],
+    list: 'playlistActive'
+  });
+  assert.equal(album.playlistShuffle, false);
+  assert.equal(album.playlistShuffleRanks, null);
+});
+
+test('shuffle can turn off even after only one row survives', () => {
+  let state = reducer(initial(), { type: 'playlist-shuffle', order: [2, 3, 0, 1] });
+  state = reducer(state, { type: 'remove-track', id: 'b' });
+  state = reducer(state, { type: 'remove-track', id: 'c' });
+  assert.equal(state.playlistTracks.length, 1);
+  state = reducer(state, { type: 'playlist-shuffle' });
+  assert.equal(state.playlistShuffle, false);
+  assert.deepEqual(state.playlistTracks, [a]);
+});
+
+test('dropping a shuffled row in its existing position does not end shuffle', () => {
+  const state = reducer(initial(), { type: 'playlist-shuffle', order: [2, 3, 0, 1] });
+  assert.equal(reducer(state, { type: 'playlist-reorder', order: [0, 1, 2, 3] }), state);
+});

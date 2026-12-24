@@ -93,27 +93,32 @@ const Controls = ({ handlePlayerControls }) => {
           id="shuffle"
           title={
             state.listType === 'playlist'
-              ? 'Shuffle playlist'
+              ? state.playlistShuffle
+                ? 'Turn off shuffle — restore playlist order'
+                : 'Shuffle playlist'
               : state.tracksShuffle
                 ? 'Turn off shuffle'
                 : 'Shuffle tracks'
           }
           aria-label={
             state.listType === 'playlist'
-              ? 'Shuffle playlist'
+              ? state.playlistShuffle
+                ? 'Turn off shuffle — restore playlist order'
+                : 'Shuffle playlist'
               : state.tracksShuffle
                 ? 'Turn off shuffle'
                 : 'Shuffle tracks'
           }
           aria-disabled={
             (state.listType === 'playlist' &&
-              (state.playlistLoading || state.playlistTracks.length < 2)) ||
+              (state.playlistLoading ||
+                (!state.playlistShuffle && state.playlistTracks.length < 2))) ||
             undefined
           }
           onClick={(event) => {
             if (
               state.listType === 'playlist' &&
-              (state.playlistLoading || state.playlistTracks.length < 2)
+              (state.playlistLoading || (!state.playlistShuffle && state.playlistTracks.length < 2))
             )
               return;
             handlePlayerControls(event);

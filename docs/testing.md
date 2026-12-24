@@ -95,5 +95,6 @@ checks Butterchurn's player-button toggle through the real sandboxed preload.
 For a listening check, shuffle or drag rows while a Playlist track is playing or
 paused. Its position should stay intact; Next should follow the displayed order.
 Save as M3U and reopen it to confirm the same order, including duplicate entries.
-Each click on Playlist's shuffle button creates a new order; dragging a handle
-sets a manual order. The Playlist page's help explains these controls.
+Playlist's shuffle button toggles between a shuffled order and the previous order.
+New tracks remain appended and removed tracks stay removed when restoring. Dragging
+a handle turns shuffle off and sets a new manual order. The Playlist page's help explains these controls.

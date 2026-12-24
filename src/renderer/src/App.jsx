@@ -207,7 +207,9 @@ function App() {
           dispatch({
             type: 'playlist-shuffle',
             expectedPlaylist: state.playlistTracks,
-            order: shuffledPlaylistOrder(state.playlistTracks.length)
+            order: state.playlistShuffle
+              ? undefined
+              : shuffledPlaylistOrder(state.playlistTracks.length)
           });
         }
 
