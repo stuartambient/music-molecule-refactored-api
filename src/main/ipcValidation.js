@@ -254,6 +254,7 @@ const emptyChannels = [
   'explorer-open-ready',
   'get-visualizer-state',
   'open-butterchurn',
+  'toggle-butterchurn',
   'get-butterchurn-preset',
   'visualizer-ready'
 ];
@@ -327,7 +328,11 @@ Object.assign(validators, {
       value.volume <= 1
   ),
   'mpv-update-queue': argsOf(
-    (value) => keys(value, ['sessionId', 'ids']) && id(value.sessionId) && list(value.ids, id)
+    (value) =>
+      keys(value, ['sessionId', 'ids', 'index']) &&
+      id(value.sessionId) &&
+      list(value.ids, id) &&
+      (value.index === undefined || (page(value.index) && value.index < value.ids.length))
   ),
   'mpv-control': argsOf(
     (value) =>

@@ -1,4 +1,5 @@
 import { forwardRef } from 'react';
+import { MdDragIndicator } from 'react-icons/md';
 import ContextMenu from './ContextMenu';
 import { useAudioPlayer } from '../mainAudioContext';
 import handleTrackSelect from '../utility/audioUtils';
@@ -134,8 +135,25 @@ const Item = forwardRef((props, ref) => {
         className={`${props.className || 'item'}${props.showSelectionPlay ? ' has-selection-play' : ''}${props.track?.temporary ? ' temporary-track' : ''}`}
         data-selected={props.isSelected || undefined}
         data-playback-problem={problem ? true : undefined}
-        ref={ref} /* fromlisttype={props.type} */
+        ref={ref}
+        {...props.reorder?.row(Number(props['data-val']))}
       >
+        {props.reorder && (
+          <button
+            type="button"
+            className="playlist-drag-handle"
+            aria-label="Reorder track"
+            title="Drag to reorder (Alt + Up or Down)"
+            draggable={!props.reorder.disabled}
+            disabled={props.reorder.disabled}
+            onClick={(event) => event.stopPropagation()}
+            onDragStart={(event) => props.reorder.start(Number(props['data-val']), event)}
+            onDragEnd={props.reorder.finish}
+            onKeyDown={(event) => props.reorder.key(Number(props['data-val']), event)}
+          >
+            <MdDragIndicator aria-hidden="true" />
+          </button>
+        )}
         {props.showSelectionPlay && (
           <SelectionPlayButton
             list="playlistActive"
@@ -146,6 +164,7 @@ const Item = forwardRef((props, ref) => {
           />
         )}
         <a
+          draggable={false}
           className="track-details"
           href={props.href}
           id={props.id}

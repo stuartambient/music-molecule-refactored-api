@@ -81,3 +81,19 @@ requires a desktop-capable runner (a configured virtual display on Linux).
 Dependencies and Electron must be installed for the runner's OS and architecture.
 Formatting/linting and release packaging remain separate checks; these commands
 neither build nor publish an installer/archive.
+
+## Playlist ordering checks
+
+`node --test scripts/testPlaylistOrdering.mjs` checks shuffle and manual order,
+M3U round trips, duplicate entries, stale drops, and retaining the current playback
+occurrence in the built-in and mpv queue controllers. It uses mocks and no music files.
+`node scripts/testPlaylistOrderingRenderer.cjs` checks the shuffle control and drag
+handle with virtualized rows, drop markers, keyboard moves and loading guards in
+an isolated Electron profile. `node scripts/testPlayerVisualizerShortcut.cjs`
+checks Butterchurn's player-button toggle through the real sandboxed preload.
+
+For a listening check, shuffle or drag rows while a Playlist track is playing or
+paused. Its position should stay intact; Next should follow the displayed order.
+Save as M3U and reopen it to confirm the same order, including duplicate entries.
+Each click on Playlist's shuffle button creates a new order; dragging a handle
+sets a manual order. The Playlist page's help explains these controls.

@@ -23,6 +23,7 @@ export const ipcContracts = {
       'mpv-stop',
       'artwork-view',
       'open-butterchurn',
+      'toggle-butterchurn',
       'get-roots',
       'update-roots',
       'pick-folder',

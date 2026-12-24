@@ -500,7 +500,7 @@ export class MpvService extends EventEmitter {
       return { ok: true };
     });
   }
-  updateQueue(sessionId, queue) {
+  updateQueue(sessionId, queue, currentIndex) {
     return this.enqueue(async () => {
       if (
         this.session?.sessionId !== sessionId ||
@@ -522,9 +522,12 @@ export class MpvService extends EventEmitter {
         const current = this.entries.get(currentId);
         if (!current?.track) return { ok: false, cancelled: true };
         this.currentId = currentId;
-        const index = sameTrack(queue[current.index], current.track)
-          ? current.index
-          : queue.findIndex((track) => sameTrack(track, current.track));
+        const index =
+          Number.isInteger(currentIndex) && sameTrack(queue[currentIndex], current.track)
+            ? currentIndex
+            : sameTrack(queue[current.index], current.track)
+              ? current.index
+              : queue.findIndex((track) => sameTrack(track, current.track));
         const nextIndex = index < 0 ? current.index : index + 1;
         const playing = playlist.findIndex((entry) => entry.id === currentId);
         const tail = queue.slice(nextIndex);

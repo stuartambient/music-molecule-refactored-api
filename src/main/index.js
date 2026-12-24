@@ -180,6 +180,10 @@ guardedIpc.handle('open-butterchurn', async () => {
   await visualizers.open('milkdrop');
   return true;
 });
+guardedIpc.handle('toggle-butterchurn', async () => {
+  await visualizers.toggle('milkdrop');
+  return visualizer.isOpen();
+});
 guardedIpc.handle('get-butterchurn-preset', () => getPreferencesSync().butterchurnPreset);
 guardedIpc.handle('set-butterchurn-preset', (_event, name) =>
   savePreferences({ butterchurnPreset: name })
@@ -219,7 +223,7 @@ guardedIpc.handle('mpv-control', (_event, command) =>
   mpvService.control(command.sessionId, command.operation, command.value)
 );
 guardedIpc.handle('mpv-update-queue', (_event, config) =>
-  mpvService.updateQueue(config.sessionId, droppedMusic.resolve(config.ids))
+  mpvService.updateQueue(config.sessionId, droppedMusic.resolve(config.ids), config.index)
 );
 guardedIpc.handle('mpv-stop', (_event, sessionId) => mpvService.stop(sessionId));
 protocol.registerSchemesAsPrivileged([

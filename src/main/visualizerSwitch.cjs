@@ -11,19 +11,27 @@ function createVisualizerSwitch({
     generation = 0,
     queue = Promise.resolve(),
     dismiss;
-  function open(kind) {
+  function open(kind, toggle = false) {
     if (!targets[kind]) return Promise.reject(new Error('Unknown visualizer.'));
     if (closed) return Promise.reject(new Error('Music Molecule is closing.'));
     const request = ++generation;
     const report = (stage) => {
       try {
         onStatus({ kind, request, stage });
-      } catch {}
+      } catch {
+        /* Status reporting must not interrupt switching. */
+      }
     };
     report('requested');
     const operation = queue.then(async () => {
       if (closed || request !== generation) return;
       const target = targets[kind];
+      if (toggle && target.isOpen()) {
+        presentation = (await target.presentation?.()) || presentation;
+        await target.stop();
+        if (active === kind) active = undefined;
+        return false;
+      }
       if (active === kind && target.isOpen()) {
         await target.open();
         return;
@@ -86,6 +94,6 @@ function createVisualizerSwitch({
     await Promise.all([milkdrop.close(), beatdrop.close()]);
     await queue;
   }
-  return { open, close };
+  return { open, toggle: (kind) => open(kind, true), close };
 }
 module.exports = { createVisualizerSwitch };

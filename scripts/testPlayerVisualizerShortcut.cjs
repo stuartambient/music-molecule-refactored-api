@@ -54,9 +54,9 @@ if (!process.versions.electron) {
       beatdrop: { isOpen: () => false, async stop() {}, async close() {} }
     });
     try {
-      ipcMain.handle('open-butterchurn', async () => {
-        await coordinator.open('milkdrop');
-        return true;
+      ipcMain.handle('toggle-butterchurn', async () => {
+        await coordinator.toggle('milkdrop');
+        return !!visualWindow && !visualWindow.isDestroyed();
       });
       ipcMain.handle('test-shortcut-stats', () => ({ opens, windows }));
       ipcMain.handle('test-shortcut-fail', () => {

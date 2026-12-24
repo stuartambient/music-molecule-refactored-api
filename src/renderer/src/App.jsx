@@ -9,6 +9,7 @@ import useIpcEvent from './hooks/useIpcEvent';
 import { normalizeMainTheme } from '../../shared/themePreferences';
 
 import ScanProgress from './components/ScanProgress';
+import { shuffledPlaylistOrder } from './utility/playlistOrder.js';
 import CatalogWelcome from './components/CatalogWelcome';
 import PlaybackError from './components/PlaybackError';
 import MusicNotice from './components/MusicNotice';
@@ -205,7 +206,8 @@ function App() {
         if (state.listType === 'playlist') {
           dispatch({
             type: 'playlist-shuffle',
-            playlistShuffle: !state.playlistShuffle
+            expectedPlaylist: state.playlistTracks,
+            order: shuffledPlaylistOrder(state.playlistTracks.length)
           });
         }
 

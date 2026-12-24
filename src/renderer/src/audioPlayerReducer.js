@@ -13,6 +13,7 @@ import { recordTrackProblem, clearTrackProblem } from './utility/trackProblems.j
 import { withoutListSelection } from './utility/listSelection.js';
 import { getCoverPlaybackAlbum } from './utility/coverPlayback.js';
 import { refreshTrackMetadata } from './utility/refreshTrackMetadata.js';
+import { applyPlaylistOrder } from './utility/playlistOrder.js';
 
 function setPlaylistGapless(state, enabled) {
   if (state.playlistGapless === enabled) return state;
@@ -691,7 +692,8 @@ const audioPlayerReducer = (state, action) => {
         ...(replacingPlayback
           ? { listSelections: withoutListSelection(next, 'playlistActive') }
           : {}),
-        playlistTracks: action.playlistTracks
+        playlistTracks: action.playlistTracks,
+        ...(replacingPlayback ? { playlistShuffle: false } : {})
       };
     }
 
@@ -894,12 +896,11 @@ const audioPlayerReducer = (state, action) => {
       };
     }
 
-    case 'playlist-shuffle': {
-      return {
-        ...state,
-        playlistShuffle: action.playlistShuffle
-      };
-    }
+    case 'playlist-loading':
+      return { ...state, playlistLoading: action.loading };
+    case 'playlist-shuffle':
+    case 'playlist-reorder':
+      return applyPlaylistOrder(state, action);
 
     case 'seeking': {
       return { ...state, seeking: action.seeking };

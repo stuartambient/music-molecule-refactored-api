@@ -56,6 +56,7 @@ export const pageHelp = {
     paragraphs: [
       'Open an M3U playlist, load liked tracks with the heart button, or drop audio files and folders here. Dropped tracks can play without being in the catalog.',
       'Save writes a playlist referencing the original file locations; it does not copy your music. Temporary entries can be saved, but cannot be liked until they are in the catalog.',
+      'Use Shuffle playlist to randomize the current rows. Drag a track by its handle to reorder it, or focus the handle and press Alt + Up or Down. Saving an M3U keeps the displayed order.',
       'Clear empties Playlist. Removing the playing track advances to the next track when one is available. Adding files keeps playing or paused audio; when the player is idle, the added selection starts playing.'
     ]
   },

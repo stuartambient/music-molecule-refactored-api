@@ -178,3 +178,14 @@ test('quitting during capture does not create a late transition window', async (
   assert(!f.calls.includes('cover.show'));
   assert.equal(f.alive.size, 0);
 });
+
+test('the player toggle closes Butterchurn and a later toggle reopens it without disposing the coordinator', async () => {
+  const { controller: switcher, alive } = fixture();
+  await switcher.toggle('milkdrop');
+  assert(alive.has('milkdrop'));
+  await switcher.toggle('milkdrop');
+  assert(!alive.has('milkdrop'));
+  await switcher.toggle('milkdrop');
+  assert(alive.has('milkdrop'));
+  await switcher.close();
+});

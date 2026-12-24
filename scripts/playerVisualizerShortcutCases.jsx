@@ -79,9 +79,15 @@ window.runShortcutCases = async () => {
   });
   await waitFor(() => !button.disabled);
   stats = await window.testApi.stats();
-  assert(stats.opens === 2 && stats.windows === 1, 'Reopening created a duplicate visualizer');
+  assert(
+    stats.opens === 1 && stats.windows === 1,
+    'Second click did not close instead of reopening'
+  );
+  assert(button.getAttribute('aria-pressed') === 'false', 'Toggle state remained open');
   assert(dispatches === 0, 'Shortcut changed player or playback state');
-  results.push('PASS real preload IPC opens/restores one visualizer without player actions');
+  results.push(
+    'PASS real preload IPC toggles one visualizer open and closed without player actions'
+  );
   await window.testApi.failNext();
   await act(async () => {
     button.click();

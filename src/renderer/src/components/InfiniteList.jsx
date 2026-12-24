@@ -10,6 +10,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { Virtuoso } from 'react-virtuoso';
 import MediaMenu from './MediaMenu';
 import Item from './Item';
+import usePlaylistReorder from '../hooks/usePlaylistReorder';
 import Loader from './Loader';
 import SearchLoading from './SearchLoading';
 import SearchPlaybackTrack from './SearchPlaybackTrack';
@@ -140,6 +141,11 @@ const InfiniteList = () => {
     dispatch,
     setPlaylistReq
   );
+
+  const playlistReorder = usePlaylistReorder(state.playlistTracks, dispatch, playlistLoading);
+  useEffect(() => {
+    dispatch({ type: 'playlist-loading', loading: playlistLoading });
+  }, [dispatch, playlistLoading]);
 
   const albumSelection = state.listSelections?.albumTracksActive;
   const playingAlbum =
@@ -574,6 +580,7 @@ const InfiniteList = () => {
                 return (
                   <Item
                     type="playlist"
+                    reorder={playlistReorder}
                     key={`${item.track_id}:${index}`}
                     divId={`${item.track_id}--item-div`}
                     className={

@@ -185,7 +185,7 @@ export default function usePlayback(state, dispatch, playbackSnapshot) {
   ]);
 
   useEffect(() => {
-    sessionRef.current?.updateQueue?.(queue);
+    sessionRef.current?.updateQueue?.(queue, getPlaybackPosition(latestState.current, queue));
   }, [queue]);
 
   useEffect(() => {

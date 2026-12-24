@@ -136,7 +136,8 @@ export class MpvPlayback extends EventTarget {
         snapshot.entryKey &&
         snapshot.entryKey !== this.entryKey);
     if (snapshot.entryKey) this.entryKey = snapshot.entryKey;
-    if (!changed && next && sameTrack(next, this.track)) this.index = snapshot.index;
+    if (!changed && !this.updatingQueue && next && sameTrack(next, this.track))
+      this.index = snapshot.index;
     if (changed) {
       if (!next || next.track_id !== snapshot.trackId) return;
       this.track = next;
@@ -187,8 +188,14 @@ export class MpvPlayback extends EventTarget {
     }
     return true;
   }
-  updateQueue(queue) {
+  updateQueue(queue, currentIndex) {
+    const rebased =
+      Number.isInteger(currentIndex) &&
+      sameTrack(queue[currentIndex], this.track) &&
+      currentIndex !== this.index;
+    if (rebased) this.index = currentIndex;
     if (
+      !rebased &&
       queue.length === this.queue.length &&
       queue.every((entry, index) => sameTrack(entry, this.queue[index]))
     ) {
@@ -198,7 +205,7 @@ export class MpvPlayback extends EventTarget {
     this.queue = queue;
     // Keep at most one native update in flight. New loading batches supersede
     // pending updates, so mpv does not rebuild every intermediate queue.
-    this.pendingQueue = queue;
+    this.pendingQueue = { queue, index: this.index };
     if (this.updatingQueue) return;
     this.updatingQueue = true;
     void this.flushQueue();
@@ -207,11 +214,12 @@ export class MpvPlayback extends EventTarget {
     try {
       await this.ready;
       while (!this.disposed && this.loaded && this.pendingQueue) {
-        const queue = this.pendingQueue;
+        const { queue, index } = this.pendingQueue;
         this.pendingQueue = null;
         const result = await this.api.mpvUpdateQueue({
           sessionId: this.sessionId,
-          ids: queue.map((entry) => entry.track_id)
+          ids: queue.map((entry) => entry.track_id),
+          ...(Number.isInteger(index) && sameTrack(queue[index], this.track) ? { index } : {})
         });
         if (!result?.ok && !result?.cancelled)
           throw new Error(result?.error?.message || 'mpv could not update the queue.');

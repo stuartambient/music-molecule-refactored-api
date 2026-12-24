@@ -29,7 +29,7 @@ const Controls = ({ handlePlayerControls }) => {
       return 'btn on';
     }
     if (state.playlistShuffle && state.listType === 'playlist') {
-      return 'btn plshuffle';
+      return 'btn on';
     } else {
       return 'btn';
     }
@@ -87,13 +87,37 @@ const Controls = ({ handlePlayerControls }) => {
       >
         <FaForward />
       </li>
-      {state.listType === 'files' && (
+      {(state.listType === 'files' || state.listType === 'playlist') && (
         <li
           className={shuffleButtonClassName()}
           id="shuffle"
-          title={state.tracksShuffle ? 'Turn off shuffle' : 'Shuffle tracks'}
-          aria-label={state.tracksShuffle ? 'Turn off shuffle' : 'Shuffle tracks'}
-          onClick={handlePlayerControls}
+          title={
+            state.listType === 'playlist'
+              ? 'Shuffle playlist'
+              : state.tracksShuffle
+                ? 'Turn off shuffle'
+                : 'Shuffle tracks'
+          }
+          aria-label={
+            state.listType === 'playlist'
+              ? 'Shuffle playlist'
+              : state.tracksShuffle
+                ? 'Turn off shuffle'
+                : 'Shuffle tracks'
+          }
+          aria-disabled={
+            (state.listType === 'playlist' &&
+              (state.playlistLoading || state.playlistTracks.length < 2)) ||
+            undefined
+          }
+          onClick={(event) => {
+            if (
+              state.listType === 'playlist' &&
+              (state.playlistLoading || state.playlistTracks.length < 2)
+            )
+              return;
+            handlePlayerControls(event);
+          }}
         >
           <FaRandom />
         </li>

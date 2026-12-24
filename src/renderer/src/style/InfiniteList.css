@@ -501,7 +501,6 @@ div #minus path {
   font-weight: 600;
 }
 
-
 .files-list {
   overflow-y: auto;
 }
@@ -639,4 +638,42 @@ div #minus path {
   height: auto;
   padding: 1rem;
   font-size: 1.1rem;
+}
+
+.playlist-list .item[data-playlist-row] {
+  position: relative;
+  padding-left: 1.65rem;
+}
+.playlist-drag-handle {
+  position: absolute;
+  left: 0.1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1.35rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-muted);
+  cursor: grab;
+  -webkit-app-region: no-drag;
+}
+.playlist-drag-handle:active {
+  cursor: grabbing;
+}
+.playlist-drag-handle:hover {
+  color: var(--ui-accent);
+}
+.playlist-drag-handle:focus-visible {
+  outline: 2px solid var(--ui-accent);
+}
+.playlist-drag-handle:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.playlist-list .item[data-drop-side='before'] {
+  box-shadow: inset 0 3px var(--ui-accent);
+}
+.playlist-list .item[data-drop-side='after'] {
+  box-shadow: inset 0 -3px var(--ui-accent);
 }

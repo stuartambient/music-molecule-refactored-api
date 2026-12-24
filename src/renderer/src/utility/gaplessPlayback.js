@@ -144,7 +144,9 @@ export class GaplessPlayback extends EventTarget {
     else this.callbacks.onFallback(error);
   }
 
-  updateQueue(queue) {
+  updateQueue(queue, currentIndex) {
+    if (Number.isInteger(currentIndex) && sameTrack(queue[currentIndex], this.entry.track))
+      this.entry.index = currentIndex;
     this.queue = queue;
     if (!this.entry.buffer || this.disposed) return;
     const entry = this.entry;
