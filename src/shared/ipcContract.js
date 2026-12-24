@@ -22,6 +22,7 @@ export const ipcContracts = {
       'mpv-update-queue',
       'mpv-stop',
       'artwork-view',
+      'open-butterchurn',
       'get-roots',
       'update-roots',
       'pick-folder',

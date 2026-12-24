@@ -1,6 +1,7 @@
 import { useAudioPlayer } from '../mainAudioContext';
 import { HiMiniBolt } from 'react-icons/hi2';
 import { FaStop } from 'react-icons/fa';
+import ButterchurnButton from './ButterchurnButton';
 import '../style/Extras.css';
 
 const Extras = ({ handlePlayerControls }) => {
@@ -25,6 +26,11 @@ const Extras = ({ handlePlayerControls }) => {
       >
         <HiMiniBolt />
       </li>
+      {state.player && !state.library && !state.minimalmode && !state.home && (
+        <li className="butterchurn-shortcut">
+          <ButterchurnButton />
+        </li>
+      )}
       <li className={state.library ? 'library on' : 'library off'}>
         <p>library</p>
       </li>

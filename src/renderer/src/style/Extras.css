@@ -49,3 +49,24 @@
   display: flex;
   align-items: center;
 }
+
+.audio-player .extras .butterchurn-button {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  font: inherit;
+  line-height: 1;
+  -webkit-app-region: no-drag;
+}
+.extras .butterchurn-button svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+.extras .butterchurn-button:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+.extras .butterchurn-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

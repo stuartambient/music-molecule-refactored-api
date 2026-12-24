@@ -328,3 +328,12 @@ test('Butterchurn can persist only a bounded preset name through its dedicated o
   assert.throws(() => allow(visualizer, 'save-preferences', [{ mainWindowAlwaysOnTop: true }]));
   assert.throws(() => allow(windowFor('coverSearch'), 'set-butterchurn-preset', ['test']));
 });
+
+
+test('the player shortcut can open Butterchurn only through a no-argument main-window operation', () => {
+  allow(windowFor('main'), 'open-butterchurn');
+  assert.throws(() => allow(windowFor('main'), 'open-butterchurn', ['beatdrop']));
+  for (const role of ['editor','visualizer','cover','recovery'])
+    assert.throws(() => allow(windowFor(role), 'open-butterchurn'));
+  assert.equal(ipcContracts.main.invoke.openButterchurn, 'open-butterchurn');
+});

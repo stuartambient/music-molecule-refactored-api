@@ -253,6 +253,7 @@ const emptyChannels = [
   'get-tag-repair-backups',
   'explorer-open-ready',
   'get-visualizer-state',
+  'open-butterchurn',
   'get-butterchurn-preset',
   'visualizer-ready'
 ];

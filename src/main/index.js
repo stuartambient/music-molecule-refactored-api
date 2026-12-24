@@ -175,6 +175,11 @@ const visualizers = visualizerSwitch.createVisualizerSwitch({ milkdrop:visualize
 guardedIpc.on('visualizer-ready', event => visualizer.rendered(event.sender));
 guardedIpc.on('visualizer-frame', (_event, frame) => visualizer.update(frame));
 guardedIpc.handle('get-visualizer-state', () => visualizer.snapshot());
+// Player-only shortcut uses the same coordinated launch/restore path as the menu.
+guardedIpc.handle('open-butterchurn', async () => {
+  await visualizers.open('milkdrop');
+  return true;
+});
 guardedIpc.handle('get-butterchurn-preset', () => getPreferencesSync().butterchurnPreset);
 guardedIpc.handle('set-butterchurn-preset', (_event, name) =>
   savePreferences({ butterchurnPreset: name })

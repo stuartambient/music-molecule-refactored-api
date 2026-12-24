@@ -83,3 +83,9 @@ Compact track information now places volume above the elapsed/duration labels an
 Play/Add commands are hidden for folders confirmed to contain no supported audio, including MKV-only, empty and playlist-only folders. Nested audio remains supported. A bounded background presence check returns a definite menu state, avoiding disabled audio-folder commands; inconclusive slow/large/unreadable folders retain activation. Play tooltip now matches its existing append-and-play behavior.
 
 Validated by native Test/Store command harnesses, the installed packaged command fast-state query, and user testing of MSIX Test 1.0.40.0. Test package SHA-256: c74032d34cbe9e446e4efe0eb312b9a2820046af7efc5b1b66e1d16a6c58b435. This merge does not rebuild production or the Store submission package.
+
+## Player-only Butterchurn shortcut
+
+The regular player-only view has a waveform icon directly after Compact in its secondary controls, with an Open Butterchurn visualizer tooltip. It invokes the existing coordinated Butterchurn open/restore path without changing playback or playlist state. The shortcut is omitted from Player + Lists, Compact and Covers. Launch failures have a dismissible themed message. Both development and MSIX use the same source.
+
+Validation: 40 IPC/visualizer-switch/renderer checks passed; an isolated sandboxed Electron UI test covered icon order, all seven main themes, the 300px action row, real preload IPC, reopen without duplicate windows, player-only visibility and launch-error handling.
