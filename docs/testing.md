@@ -98,3 +98,25 @@ Save as M3U and reopen it to confirm the same order, including duplicate entries
 Playlist's shuffle button toggles between a shuffled order and the previous order.
 New tracks remain appended and removed tracks stay removed when restoring. Dragging
 a handle turns shuffle off and sets a new manual order. The Playlist page's help explains these controls.
+
+## Album preview and responsive list checks
+
+`node scripts/testListLayouts.cjs` uses silent built-in/mpv controller fixtures to
+verify that a finished album preview unloads, clears player metadata and resets
+the timeline. It also checks title-bar hit regions with a long expanded album and
+Tracks/Playlist details at list widths of 400, 720, 1100 and 1550 pixels in light
+and dark themes. `node scripts/testAlbumControls.cjs` covers individual Playlist
+add/remove checks, paused previews, completion and album browsing restoration.
+
+For a manual check, finish a Lists/Albums preview with each engine: the player
+should empty and the scrubber should return to zero. Add and uncheck a track,
+then resize the lists and drag the window using the space after Tags. The reported
+intermittent native window-drag issue still needs checking during ordinary use;
+the automated test checks that the drag area is present and unobstructed.
+
+Expanded Tracks/Playlist rows now use shared column slots, including blank values,
+and a single horizontal scrollbar on each virtualized list. The layout fixture
+compares column positions and row heights across populated, sparse, remembered
+and temporary entries. `testListMetadata.mjs` verifies the actual Tracks, liked
+tracks and M3U queries supply the extra fields without adding large tag payloads
+to their normal projections. Existing catalog fixtures use the canonical schema.

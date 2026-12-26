@@ -1,3 +1,4 @@
+import { listTrackFields } from './listTrackFields.js';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
@@ -40,7 +41,7 @@ async function loadPlaylistEntries(db, entries) {
   const placeholders = entries.map(() => '?').join(',');
   const rows = db
     .prepare(
-      `SELECT track_id, like, audiotrack, performers, title, album
+      `SELECT ${listTrackFields}
     FROM "audio-tracks" WHERE audiotrack IN (${placeholders})`
     )
     .all(...entries);
@@ -77,7 +78,7 @@ async function loadPlaylistEntries(db, entries) {
 export async function loadLikedTracks(db, onProgress) {
   const tracks = db
     .prepare(
-      `SELECT track_id, like, audiotrack, performers, title, album
+      `SELECT ${listTrackFields}
     FROM "audio-tracks" WHERE "like" = 1
     ORDER BY birthtime DESC, track_id DESC, rowid DESC`
     )

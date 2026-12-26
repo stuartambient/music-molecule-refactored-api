@@ -540,11 +540,23 @@ window.albumTests = (async () => {
       'Availability check requested the whole album'
     );
     const added = document.querySelector(
-      `button[aria-label="${tracks[0].title} is already in playlist"]`
+      `button[aria-label="Remove ${tracks[0].title} from playlist"]`
     );
-    assert(added.disabled, 'Already-added track does not show its playlist status');
+    assert(
+      !added.disabled && added.getAttribute('aria-pressed') === 'true',
+      'Playlist checkmark cannot be toggled'
+    );
     await click(added);
-    assert(additions.length === 1, 'Duplicate click issued another add request');
+    assert(
+      additions.length === 1 && state.playlistTracks.length === 0,
+      'Uncheck did not remove the track'
+    );
+    assert(
+      state.active === 'one' && state.playbackRequest === request,
+      'Unchecking interrupted album preview'
+    );
+    await click(add(tracks[0].title));
+    assert(state.playlistTracks.length === 1, 'Removed track could not be added again');
     await act(async () => {
       dispatch({ type: 'pauseplay' });
     });
@@ -560,8 +572,8 @@ window.albumTests = (async () => {
       dispatch({ type: 'advance-track', direction: 1, ended: true, play: true, request });
     });
     assert(
-      state.active === 'one' && state.pause,
-      'Album track automatically advanced when it ended'
+      state.active === '' && state.playbackTrack === null && state.pause && state.duration === '',
+      'Album preview did not unload and clear on completion'
     );
     const checkEndedHighlight = () => {
       const button = play(tracks[0].title);
@@ -868,10 +880,13 @@ window.albumTests = (async () => {
     const previousTheme = themeHost.className;
     themeHost.classList.add('theme-1');
     const rememberedStyle = getComputedStyle(rememberedRow);
-    assert(rememberedStyle.backgroundColor !== 'rgba(0, 0, 0, 0)' &&
-      rememberedStyle.boxShadow !== 'none' &&
-      Number(getComputedStyle(rememberedRow.querySelector('.album-track-title')).fontWeight) >= 600,
-      'Light theme remembered track lacks a visible row highlight, edge marker or bold title');
+    assert(
+      rememberedStyle.backgroundColor !== 'rgba(0, 0, 0, 0)' &&
+        rememberedStyle.boxShadow !== 'none' &&
+        Number(getComputedStyle(rememberedRow.querySelector('.album-track-title')).fontWeight) >=
+          600,
+      'Light theme remembered track lacks a visible row highlight, edge marker or bold title'
+    );
     themeHost.className = previousTheme;
 
     await expand();

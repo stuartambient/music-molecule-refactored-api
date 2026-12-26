@@ -1,3 +1,4 @@
+import { createAudioTracks } from '../src/main/catalogSchema.js';
 // Disposable synthetic catalog; no user database or music files are accessed.
 import fs from 'node:fs';
 import console from 'node:console';
@@ -46,14 +47,14 @@ const measure = (operation) => {
 try {
   db.pragma('journal_mode = WAL');
   db.pragma('cache_size = -32768');
-  db.exec(`CREATE TABLE "audio-tracks" (track_id, birthtime, audiotrack, like, performers, title, album, albumArtists, genres, padding);
+  db.exec(`${createAudioTracks}; ALTER TABLE "audio-tracks" ADD COLUMN padding;
     CREATE TABLE albums (id, birthtime, fullpath, foldername, img);
     CREATE INDEX tracks_date ON "audio-tracks"(birthtime, track_id);
     CREATE INDEX albums_date ON albums(birthtime, id);
     CREATE INDEX idx_audio_tracks_audiotrack ON "audio-tracks"(audiotrack COLLATE NOCASE);`);
   registerLibrarySearch(db);
   const insertTrack = db.prepare(
-    'INSERT INTO "audio-tracks" VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?, ?)'
+    'INSERT INTO "audio-tracks" (track_id,birthtime,audiotrack,like,performers,title,album,albumArtists,genres,padding) VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?, ?)'
   );
   const insertAlbum = db.prepare('INSERT INTO albums VALUES (?, ?, ?, ?, ?)');
   console.log(`Populating ${size} tracks / ${albums} albums...`);

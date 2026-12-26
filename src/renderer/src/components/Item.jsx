@@ -3,7 +3,7 @@ import { MdDragIndicator } from 'react-icons/md';
 import ContextMenu from './ContextMenu';
 import { useAudioPlayer } from '../mainAudioContext';
 import handleTrackSelect from '../utility/audioUtils';
-import TrackProblemBadge from './TrackProblemBadge';
+import TrackDetails from './TrackDetails';
 import { getTrackProblem } from '../utility/trackProblems';
 import SelectionPlayButton from './SelectionPlayButton';
 /* import { FaCirclePlus as Plus } from 'react-icons/fa6'; */
@@ -12,22 +12,6 @@ import { HiPlusSm as Plus } from 'react-icons/hi';
 import { HiMinusSm as Minus } from 'react-icons/hi';
 /* import { Plus, Minus } from '../assets/icons'; */
 import '../style/FlashEffect.css';
-
-const TrackDetails = ({ artist, title, album, track }) => (
-  <>
-    {[
-      ['Artist', artist],
-      ['Title', title],
-      ['Album', album]
-    ].map(([label, value]) => (
-      <span className="track-field" key={label} title={`${label}: ${value}`}>
-        <span className="track-field-label">{label}:</span>
-        <span className="track-field-value">{value}</span>
-      </span>
-    ))}
-    <TrackProblemBadge track={track} />
-  </>
-);
 
 const Item = forwardRef((props, ref) => {
   const { state, dispatch } = useAudioPlayer();

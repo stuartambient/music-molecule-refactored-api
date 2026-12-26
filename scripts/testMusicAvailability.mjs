@@ -1,3 +1,4 @@
+import { createAudioTracks } from '../src/main/catalogSchema.js';
 // Use Electron's Node runtime for the installed better-sqlite3 ABI.
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -5,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { Worker } from 'node:worker_threads';
+import { URL } from 'node:url';
 import { test } from 'node:test';
 import {
   availableMusicTracks,
@@ -34,9 +36,7 @@ await fs.writeFile(d.audiotrack, 'fixture offline');
 await fs.rename(offline, offline + '-disconnected');
 const filename = path.join(root, 'catalog.db');
 const db = new Database(filename);
-db.exec(
-  'CREATE TABLE "audio-tracks" (track_id TEXT PRIMARY KEY, audiotrack TEXT, title TEXT, performers TEXT, album TEXT, like INTEGER)'
-);
+db.exec(createAudioTracks);
 const insert = db.prepare(
   'INSERT INTO "audio-tracks" (track_id, audiotrack, title) VALUES (@track_id, @audiotrack, @title)'
 );

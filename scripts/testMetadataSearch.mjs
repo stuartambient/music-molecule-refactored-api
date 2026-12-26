@@ -1,3 +1,4 @@
+import { createAudioTracks } from '../src/main/catalogSchema.js';
 import process from 'node:process';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -9,7 +10,7 @@ import { readLibraryPage, libraryPageQuery } from '../src/main/libraryPages.js';
 function fixture(t) {
   const db = new Database(':memory:');
   t.after(() => db.close());
-  db.exec(`CREATE TABLE "audio-tracks" (track_id, birthtime, audiotrack, like, performers, title, album, albumArtists, genres);
+  db.exec(`${createAudioTracks};
     CREATE TABLE albums (id, birthtime, fullpath, foldername, img);
     CREATE INDEX tracks_date ON "audio-tracks"(birthtime, track_id);
     CREATE INDEX albums_date ON albums(birthtime, id);
@@ -30,7 +31,9 @@ function fixture(t) {
   };
   const track = (file, metadata = {}) => {
     const id = metadata.id === undefined ? `track-${++serial}` : metadata.id;
-    db.prepare('INSERT INTO "audio-tracks" VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?)').run(
+    db.prepare(
+      'INSERT INTO "audio-tracks" (track_id,birthtime,audiotrack,like,performers,title,album,albumArtists,genres) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?)'
+    ).run(
       id,
       metadata.time === undefined ? '2026-01-01' : metadata.time,
       file,

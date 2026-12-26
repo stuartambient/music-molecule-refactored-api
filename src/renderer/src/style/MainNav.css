@@ -3,7 +3,8 @@
   grid-column: 1 / -1;
   grid-row: 1 /2;
   display: grid;
-  grid-template-columns: 5% 1fr 1.5fr 0.2fr;
+  grid-template-columns: 2rem max-content minmax(2rem, 1fr) max-content;
+  z-index: 10;
   grid-template-rows: 2rem;
   align-items: center;
   background: var(--main-nav-background);
@@ -121,8 +122,8 @@
 }
 
 .main-nav--right {
-  grid-column: 5 /6;
-  min-width: 100%;
+  grid-column: 4 / 5;
+  justify-self: end;
 }
 
 .main-nav--right li {
@@ -336,4 +337,18 @@
 .metadata-report-section:has(.metadata-report-info:hover, .metadata-report-info:focus)
   > .metadata-report-tooltip {
   display: block;
+}
+
+/* Keep only actual controls out of Electron's native caption hit region. */
+.main-nav:not(.main-nav--minimal) > .main-nav--left,
+.main-nav:not(.main-nav--minimal) > .main-nav--center,
+.main-nav:not(.main-nav--minimal) > .main-nav--right {
+  width: max-content;
+}
+.main-nav-drag {
+  grid-column: 3 / 4;
+  grid-row: 1;
+  align-self: stretch;
+  min-width: 2rem;
+  -webkit-app-region: drag;
 }

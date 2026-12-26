@@ -1,3 +1,4 @@
+import { createAudioTracks } from '../src/main/catalogSchema.js';
 import { Buffer } from 'node:buffer';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -15,7 +16,7 @@ test('dropped audio stays temporary, preserves catalog entries and resolves mixe
   const databasePath = path.join(root, 'catalog.db');
   const db = new Database(databasePath);
   try {
-    db.exec('CREATE TABLE "audio-tracks" (track_id, audiotrack, title, performers, album, like)');
+    db.exec(createAudioTracks);
     const wave = Buffer.alloc(44 + 4800);
     wave.write('RIFF');
     wave.writeUInt32LE(wave.length - 8, 4);
@@ -36,14 +37,9 @@ test('dropped audio stays temporary, preserves catalog entries and resolves mixe
     for (const file of [external, catalog]) fs.writeFileSync(file, wave);
     fs.writeFileSync(bad, 'not audio');
     fs.writeFileSync(text, 'text');
-    db.prepare('INSERT INTO "audio-tracks" VALUES (?, ?, ?, ?, ?, ?)').run(
-      'known',
-      catalog.replaceAll('\\', '/'),
-      'Catalog title',
-      'Artist',
-      'Album',
-      1
-    );
+    db.prepare(
+      'INSERT INTO "audio-tracks" (track_id,audiotrack,title,performers,album,like) VALUES (?, ?, ?, ?, ?, ?)'
+    ).run('known', catalog.replaceAll('\\', '/'), 'Catalog title', 'Artist', 'Album', 1);
     const before = db.prepare('SELECT * FROM "audio-tracks"').all();
     const service = createDroppedMusic({ getCatalog: () => db });
     const result = await service.prepare([

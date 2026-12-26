@@ -50,3 +50,50 @@ test('an old album Stop cannot stop another source, track, album, or newer reque
   ])
     assert.equal(reducer(state, stop), state);
 });
+
+test('finished album preview unloads its queue, clears player details and rejects late session events', () => {
+  const playing = {
+    ...selected,
+    playbackQueue: [track],
+    artist: 'Artist',
+    title: 'Track',
+    album: 'Album',
+    cover: 'embedded',
+    duration: '04:00',
+    delay: true,
+    seeking: true
+  };
+  const finished = reducer(playing, {
+    type: 'advance-track',
+    ended: true,
+    direction: 1,
+    request: 4
+  });
+  assert.equal(finished.playbackTrack, null);
+  assert.equal(finished.playbackAlbumPath, null);
+  assert.deepEqual(finished.playbackQueue, []);
+  assert.equal(finished.playbackStartTime, 0);
+  assert.equal(finished.playbackRequest, 5);
+  for (const field of [
+    'active',
+    'activeList',
+    'artist',
+    'title',
+    'album',
+    'duration',
+    'nextTrack',
+    'prevTrack'
+  ])
+    assert.equal(finished[field], '');
+  assert.equal(finished.delay, false);
+  assert.equal(finished.seeking, false);
+  assert.equal(finished.listSelections.albumTracksActive.completed, true);
+  assert.equal(finished.listSelections.albumTracksActive.position, 0);
+  assert.deepEqual(finished.playlistTracks, [track]);
+  for (const action of [
+    { type: 'advance-track', ended: true, direction: 1, request: 4 },
+    { type: 'duration', duration: '04:00', request: 4 },
+    { type: 'pauseplay' }
+  ])
+    assert.equal(reducer(finished, action), finished);
+});

@@ -254,6 +254,7 @@ const MainNav = ({ onClick }) => {
               </li>
             )}
           </ul>
+          <div className="main-nav-drag" aria-hidden="true" title="Drag to move window" />
           <ul className="main-nav--right">
             <li id="help">
               <HelpButton topic={mainHelpTopic(state)} />

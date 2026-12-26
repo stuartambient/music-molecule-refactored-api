@@ -36,7 +36,11 @@ function AlbumTrack({ track, index, tracks, albumPath }) {
   const count = trackNumber(track.trackCount);
 
   const addTrack = async () => {
-    if (adding || inPlaylist) return;
+    if (adding) return;
+    if (inPlaylist) {
+      dispatch({ type: 'remove-track', id: track.track_id });
+      return;
+    }
     setAdding(true);
     try {
       const available = await requestMusicTracks(
@@ -102,12 +106,13 @@ function AlbumTrack({ track, index, tracks, albumPath }) {
         type="button"
         className="album-add-track"
         onClick={addTrack}
-        disabled={adding || inPlaylist}
+        disabled={adding}
         aria-busy={adding}
-        aria-label={inPlaylist ? `${title} is already in playlist` : `Add ${title} to playlist`}
+        aria-pressed={inPlaylist}
+        aria-label={inPlaylist ? `Remove ${title} from playlist` : `Add ${title} to playlist`}
         title={
           inPlaylist
-            ? 'Already in playlist'
+            ? 'Remove track from playlist'
             : adding
               ? 'Adding to playlist…'
               : 'Add track to playlist'

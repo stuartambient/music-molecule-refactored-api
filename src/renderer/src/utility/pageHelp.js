@@ -40,15 +40,15 @@ export const pageHelp = {
     paragraphs: [
       'Browse and search tracks in your catalog. Choose the search field to look for tracks or genres, and use the sort controls to change their order.',
       'The scroll-follow button brings the playing track into view as playback advances. Turn it off to browse without being pulled back to the current track.',
-      'The track menu includes metadata editing. To play files without adding them to the catalog, drop them into the player or Playlist instead.'
+      'Widen the list to reveal duration, year and genre, followed by audio format, bitrate and sample rate, with more tag details at the widest sizes. Scroll horizontally to reach further columns; blank tags retain their place. The track menu includes metadata editing. To play files without adding them to the catalog, drop them into the player or Playlist instead.'
     ]
   },
   albums: {
     title: 'Lists / Albums',
     paragraphs: [
       'Use + to expand an album and see its tracks. You can keep several albums expanded at the same time.',
-      'A track’s play button becomes a stop button while it plays. The active-track marker also distinguishes a paused selection.',
-      'Add an album’s tracks to Playlist from its menu. Switching views keeps your browsing position, with the current album-track selection taking priority when applicable.'
+      'A track’s play button becomes a stop button while it plays. The active-track marker also distinguishes a paused selection. When an album-track preview finishes, it unloads and clears the player details and timeline.',
+      'Use the + beside a track to add it to Playlist; click its checkmark to remove it again. Add an album’s tracks to Playlist from its menu. Switching views keeps your browsing position, with the current album-track selection taking priority when applicable.'
     ]
   },
   playlist: {
@@ -57,7 +57,7 @@ export const pageHelp = {
       'Open an M3U playlist, load liked tracks with the heart button, or drop audio files and folders here. Dropped tracks can play without being in the catalog.',
       'Save writes a playlist referencing the original file locations; it does not copy your music. Temporary entries can be saved, but cannot be liked until they are in the catalog.',
       'Use Shuffle playlist to randomize the current rows; click again to restore their previous order. Added tracks stay at the end when restoring, and removed tracks stay removed. Drag a track by its handle to set a manual order and turn shuffle off, or focus the handle and press Alt + Up or Down. Saving an M3U keeps the displayed order.',
-      'Clear empties Playlist. Removing the playing track advances to the next track when one is available. Adding files keeps playing or paused audio; when the player is idle, the added selection starts playing.'
+      'Widen the list to reveal aligned tag and audio columns, and scroll horizontally for the remaining details. Clear empties Playlist. Removing the playing track advances to the next track when one is available. Adding files keeps playing or paused audio; when the player is idle, the added selection starts playing.'
     ]
   },
   tags: {

@@ -83,7 +83,24 @@ export function createDroppedMusic({
               like: 0,
               title: common.title || path.basename(file),
               performers: common.artist || common.artists?.join('; ') || '',
-              album: common.album || ''
+              album: common.album || '',
+              albumArtists: common.albumartist || '',
+              composers: common.composer?.join(', ') || '',
+              genres: common.genre?.join(', ') || '',
+              year: common.year || null,
+              duration: Number.isFinite(metadata.format.duration)
+                ? metadata.format.duration * 1000
+                : null,
+              audioBitrate: Number.isFinite(metadata.format.bitrate)
+                ? metadata.format.bitrate / 1000
+                : null,
+              audioSampleRate: metadata.format.sampleRate || null,
+              codecs: metadata.format.codec || '',
+              track: common.track?.no || null,
+              trackCount: common.track?.of || null,
+              disc: common.disk?.no || null,
+              discCount: common.disk?.of || null,
+              beatsPerMinute: common.bpm || null
             };
             byPath.set(key(file), id);
             temporary.set(id, track);

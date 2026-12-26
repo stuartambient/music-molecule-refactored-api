@@ -1,3 +1,4 @@
+import { listTrackFields } from './listTrackFields.js';
 import { albumDirectoryRanges } from './catalogPaths.js';
 import { isLibraryCursor } from '../shared/libraryCursor.js';
 
@@ -7,7 +8,7 @@ const definitions = {
     id: 'track_id',
     path: 'audiotrack',
     size: 200,
-    fields: 'track_id, like, audiotrack, performers, title, album'
+    fields: listTrackFields
   },
   albums: { table: 'albums', id: 'id', path: 'fullpath', size: 200, fields: '*' },
   covers: {

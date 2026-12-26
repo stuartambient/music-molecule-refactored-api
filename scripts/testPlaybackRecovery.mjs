@@ -97,10 +97,11 @@ test('an album track stops on completion while manual navigation remains availab
     play: true,
     request: playing.playbackRequest
   });
-  assert.equal(ended.active, 'a');
+  assert.equal(ended.active, '');
+  assert.equal(ended.playbackTrack, null);
   assert.equal(ended.pause, true);
-  assert.equal(ended.playbackRequest, playing.playbackRequest);
-  assert.equal(ended.playbackQueue, playing.playbackQueue);
+  assert.equal(ended.playbackRequest, playing.playbackRequest + 1);
+  assert.deepEqual(ended.playbackQueue, []);
   const manual = reducer(playing, { type: 'advance-track', direction: 1 });
   assert.equal(manual.active, 'b');
   assert.equal(manual.pause, false);
