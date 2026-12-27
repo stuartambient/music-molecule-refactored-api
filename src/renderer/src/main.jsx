@@ -5,15 +5,20 @@ import { ContextMenuListener } from './ContextMenuListener';
 import { StartupGuard } from './StartupGuard';
 import './assets/index.css';
 import App from './App';
+import CompactLists from './CompactLists';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <StartupGuard>
-      <AudioPlayerProvider>
-        <ContextMenuListener>
-          <App />
-        </ContextMenuListener>
-      </AudioPlayerProvider>
-    </StartupGuard>
+    {window.compactListsWindow ? (
+      <CompactLists />
+    ) : (
+      <StartupGuard>
+        <AudioPlayerProvider>
+          <ContextMenuListener>
+            <App />
+          </ContextMenuListener>
+        </AudioPlayerProvider>
+      </StartupGuard>
+    )}
   </React.StrictMode>
 );

@@ -69,6 +69,7 @@ export const ipcContracts = {
       'save-preferences'
     ],
     [
+      'companion-lists-state',
       'window-action',
       'screen-mode',
       'clear-table',
@@ -78,6 +79,8 @@ export const ipcContracts = {
       'update-tray-playback'
     ],
     [
+      'companion-lists-action',
+      'companion-lists-hidden',
       'visualizer-visibility',
       'playlist-load-progress',
       'explorer-open',
@@ -100,6 +103,31 @@ export const ipcContracts = {
       'updated-tags',
       'window-closed'
     ]
+  ),
+  lists: contract(
+    [
+      'get-album-tracks',
+      'prepare-music-tracks',
+      'prepare-dropped-files',
+      'check-track-availability',
+      'open-playlist',
+      'load-liked-tracks',
+      'save-playlist',
+      'get-preferences',
+      'update-like',
+      'is-liked',
+      'show-text-input-menu'
+    ],
+    [
+      'companion-lists-ready',
+      'companion-lists-action',
+      'companion-lists-hide',
+      'companion-lists-dock',
+      'companion-lists-maximize',
+      'show-context-menu',
+      'open-album-folder'
+    ],
+    ['companion-lists-state', 'playlist-load-progress']
   ),
   visualizer: contract(
     ['get-visualizer-state', 'get-butterchurn-preset', 'set-butterchurn-preset'],

@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { validCompanionAction } from '../shared/companionLists.js';
 import { isStartupPage } from '../shared/startupPage.js';
 import { isAudioDeviceId } from '../shared/audioOutput.js';
 import { isLibraryCursor } from '../shared/libraryCursor.js';
@@ -230,6 +231,9 @@ const emptyChannels = [
   'recovery-complete',
   'app-restart',
   'get-roots',
+  'companion-lists-ready',
+  'companion-lists-hide',
+  'companion-lists-maximize',
   'pick-folder',
   'update-catalog',
   'get-scan-progress',
@@ -260,6 +264,15 @@ const emptyChannels = [
 ];
 const validators = Object.fromEntries(emptyChannels.map((channel) => [channel, noArgs]));
 Object.assign(validators, {
+  'companion-lists-state': argsOf(object, page),
+  'companion-lists-dock': argsOf(bool),
+  'companion-lists-action': argsOf(
+    (value) =>
+      keys(value, ['action', 'id', 'epoch']) &&
+      validCompanionAction(value.action) &&
+      page(value.id) &&
+      page(value.epoch)
+  ),
   'load-explorer-files': argsOf(id),
   'set-butterchurn-preset': argsOf((value) => text(value, 512) && value.length > 0),
   'visualizer-style': argsOf(oneOf('milkdrop')),
@@ -481,7 +494,7 @@ Object.assign(validators, {
   'show-context-menu': (args, role) => {
     if (args.length < 2 || args.length > 3) return false;
     const [value, type, folder] = args;
-    if (role === 'main')
+    if (role === 'main' || role === 'lists')
       return (
         ['files', 'folder', 'playlist', 'menu'].includes(type) &&
         (id(value) || value === 1) &&

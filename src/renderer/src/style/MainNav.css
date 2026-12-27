@@ -352,3 +352,6 @@
   min-width: 2rem;
   -webkit-app-region: drag;
 }
+.main-nav--minimal {
+  color: var(--main-nav-font-color);
+}

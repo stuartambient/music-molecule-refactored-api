@@ -219,7 +219,7 @@ window.miniPlayerTests = (async () => {
     );
     const image = document.querySelector('.mini-artwork').getBoundingClientRect();
     assert(
-      image.width === (expanded ? 380 : 290) && image.height === 290,
+      image.width === 290 && image.height === 290,
       'Artwork does not fit its mini-player area'
     );
     const before = expands;
@@ -240,7 +240,7 @@ window.miniPlayerTests = (async () => {
   await click(
     [...document.querySelectorAll('.tabs .tab')].find((tab) => tab.textContent === 'playlist')
   );
-  const likedButton = document.querySelector('button[aria-label="Load liked tracks"]');
+  let likedButton = document.querySelector('button[aria-label="Load liked tracks"]');
   assert(likedButton?.title === 'Load liked tracks', 'Liked Playlist button has no tooltip');
   const previousRequest = state.playbackRequest;
   await click(likedButton);
@@ -268,6 +268,39 @@ window.miniPlayerTests = (async () => {
     'PASS Playlist heart loads only likes, including tracks beyond the visible page, without autoplay'
   );
   const loadLikes = window.ipcApi.loadLikedTracks;
+  const previousRows = state.playlistTracks;
+  await send({
+    type: 'playlist-shuffle',
+    order: previousRows.map((_, i) => previousRows.length - 1 - i)
+  });
+  const shuffledLikes = state.playlistTracks;
+  let repeatLoads = 0;
+  window.ipcApi.loadLikedTracks = (...args) => {
+    repeatLoads++;
+    return loadLikes(...args);
+  };
+  await click(likedButton);
+  assert(
+    repeatLoads === 0 &&
+      state.playlistTracks === shuffledLikes &&
+      state.playbackRequest === previousRequest,
+    'An already-open liked Playlist was loaded again'
+  );
+  assert(
+    likedButton.disabled && likedButton.getAttribute('aria-pressed') === 'true',
+    'Loaded liked Playlist is not marked'
+  );
+  results.push('PASS reopening liked Playlist preserves its rows, shuffle order and playback');
+  await send({ type: 'mini-mode-playlist', miniModePlaylist: false, library: false });
+  await send({ type: 'mini-mode-playlist', miniModePlaylist: true, library: true });
+  likedButton = document.querySelector('#playlist-liked');
+  await click(likedButton);
+  assert(
+    repeatLoads === 0 && state.playlistTracks === shuffledLikes,
+    'Reopening Compact Lists reloaded liked tracks'
+  );
+  window.ipcApi.loadLikedTracks = loadLikes;
+  await send({ type: 'load-playlist', playlistTracks: demoTracks });
   let progressListener;
   let removedProgressListener = false;
   window.ipcApi.on = (channel, listener) => {
@@ -337,6 +370,7 @@ window.miniPlayerTests = (async () => {
     'PASS checked batches appear before completion, show progress and ignore obsolete request events'
   );
   window.ipcApi.loadLikedTracks = loadLikes;
+  await send({ type: 'load-playlist', playlistTracks: [...demoTracks] });
   let finishLikes;
   window.ipcApi.loadLikedTracks = () =>
     new Promise((resolve) => {
@@ -373,6 +407,81 @@ window.miniPlayerTests = (async () => {
     return true;
   };
   window.checkPlaylistActionsFit();
+  window.checkCompactListFit = () => {
+    const container = document.querySelector('.container');
+    assert(container.getBoundingClientRect().width === 290, 'Compact width changed with Lists');
+    const list = document.querySelector('.playlist-list');
+    assert(list.scrollWidth <= list.clientWidth + 1, 'Compact Playlist needs horizontal scrolling');
+    for (const row of list.querySelectorAll('.item')) {
+      assert(row.getBoundingClientRect().height <= 40, 'Compact row is not slim');
+      const fields = [...row.querySelectorAll('.track-core .track-field-value')];
+      assert(
+        fields.length === 3 &&
+          fields.every(
+            (field) =>
+              Math.abs(field.getBoundingClientRect().top - fields[0].getBoundingClientRect().top) <
+              1
+          ),
+        'Compact metadata is not on one line'
+      );
+      assert(
+        row.querySelector('.track-details').title.includes(' · '),
+        'Full row hover text is missing'
+      );
+      assert(
+        fields.every((field) => field.parentElement.title.includes(field.textContent)),
+        'Full field hover text is missing'
+      );
+    }
+    window.checkPlaylistActionsFit();
+    return true;
+  };
+  window.checkCompactSearchFit = async () => {
+    for (const listType of ['files', 'albums']) {
+      await send({ type: 'set-list-type', listType });
+      await frame();
+      await frame();
+      const menu = document.querySelector('.media-menu').getBoundingClientRect();
+      const search = document.querySelector('.search-field').getBoundingClientRect();
+      assert(
+        search.left >= menu.left && search.right <= menu.right,
+        'Compact search extends outside the window'
+      );
+      for (const tab of document.querySelectorAll('.tabs .tab'))
+        assert(tab.getBoundingClientRect().top >= search.bottom, 'Compact tabs overlap search');
+      const sorts = document.querySelectorAll('.compact-sort-menu button');
+      const sortBox = document.querySelector('.compact-sort-menu').getBoundingClientRect();
+      const tabBox = document.querySelector('.tabs').getBoundingClientRect();
+      assert(
+        sorts.length === 2 && sortBox.right <= tabBox.left,
+        'Compact sort arrows are not to the left of the tabs'
+      );
+      assert(
+        [...sorts].every(
+          (button) =>
+            button.title &&
+            button.getAttribute('aria-label') &&
+            button.getBoundingClientRect().width <= 24
+        ),
+        'Compact sort controls are missing tooltips or too wide'
+      );
+      const list = document.querySelector(listType === 'files' ? '.files-list' : '.albums-list');
+      assert(list.scrollWidth <= list.clientWidth + 1, 'Compact list extends beyond 290px');
+      if (listType === 'albums') {
+        const expand = document.querySelector('.albums-list .item-albumtrack');
+        if (expand && !document.querySelector('.albums-list .albumtrack')) await click(expand);
+        await frame();
+        await frame();
+        for (const button of document.querySelectorAll('.albums-list .album-add-track'))
+          assert(
+            button.getBoundingClientRect().right <= list.getBoundingClientRect().right,
+            'Expanded album controls extend outside Compact'
+          );
+      }
+    }
+    await send({ type: 'set-list-type', listType: 'playlist' });
+    return true;
+  };
   window.setFullPlaylistPreview = async () => {
     await send({ type: 'player-minimode', minimalmode: false, player: true, home: false });
     await send({ type: 'mini-mode-playlist', miniModePlaylist: false, library: true });

@@ -30,7 +30,7 @@ if (!process.versions.electron) {
   app.disableHardwareAcceleration();
   app.whenReady().then(async () => {
     const win = new BrowserWindow({
-      width: 380,
+      width: 290,
       height: 620,
       useContentSize: true,
       show: false,
@@ -122,9 +122,13 @@ if (!process.versions.electron) {
           const ratio = Math.min(1, 0.5 + 30 / point.width);
           const actual = selector.includes('volume') ? values.volume : values.position / 243;
           assert.ok(Math.abs(actual - ratio) < 0.002, 'Slider lost the drag outside its track');
-          assert.equal(await win.webContents.executeJavaScript(
-            `document.querySelector(${JSON.stringify(selector)}).hasPointerCapture(window.nativePointerId)`
-          ), false, 'Slider kept pointer capture after release');
+          assert.equal(
+            await win.webContents.executeJavaScript(
+              `document.querySelector(${JSON.stringify(selector)}).hasPointerCapture(window.nativePointerId)`
+            ),
+            false,
+            'Slider kept pointer capture after release'
+          );
         }
         const selected = await win.webContents.executeJavaScript(
           "window.getSelection().containsNode(document.querySelector('.mini-artwork'),true)"
@@ -147,6 +151,31 @@ if (!process.versions.electron) {
       await win.webContents.executeJavaScript('window.setFullPlaylistPreview()');
       await win.webContents.executeJavaScript('window.checkPlaylistActionsFit()');
       console.log('PASS liked-track button fits full-player and mini-player Playlist toolbars');
+      win.setContentSize(290, 620);
+      for (const theme of [
+        'basic',
+        'theme-1',
+        'theme-2',
+        'theme-3',
+        'theme-4',
+        'theme-5',
+        'theme-6'
+      ]) {
+        await win.webContents.executeJavaScript(
+          'window.setMiniPreview(' + JSON.stringify({ expanded: true, info: false, theme }) + ')'
+        );
+        const fit = await win.webContents.executeJavaScript(
+          '(()=>{try{return window.checkCompactListFit()}catch(error){return {error:error.message}}})()'
+        );
+        assert.equal(fit, true, JSON.stringify(fit));
+      }
+      const searchFit = await win.webContents.executeJavaScript(
+        '(async()=>{try{return await window.checkCompactSearchFit()}catch(error){return {error:error.message}}})()'
+      );
+      assert.equal(searchFit, true, JSON.stringify(searchFit));
+      console.log(
+        'PASS 290px Compact list rows, hover details, search and expanded album controls fit'
+      );
       const option = process.argv.indexOf('--screenshot-dir');
       if (option >= 0) {
         const output = process.argv[option + 1];
@@ -161,7 +190,7 @@ if (!process.versions.electron) {
           ['mini-lists', true, false, false, 'basic'],
           ['mini-lists-info', true, true, true, 'theme-1']
         ]) {
-          win.setContentSize(expanded ? 380 : 290, expanded ? 620 : 350);
+          win.setContentSize(290, expanded ? 620 : 350);
           await win.webContents.executeJavaScript(
             `window.setMiniPreview(${JSON.stringify({ expanded, info, landscape, theme })})`
           );

@@ -209,3 +209,24 @@ test('mpv plays a large loaded queue and coalesces later loading batches', async
     session.dispose();
   }
 });
+
+test('liked Playlist origin survives browsing and reordering but a replacement or Clear permits a new load', () => {
+  let state = reducer(initial(), { type: 'load-liked-playlist', playlistTracks: [b, a] });
+  assert.equal(state.playlistOrigin, 'liked');
+  state = reducer(state, { type: 'set-list-type', listType: 'files' });
+  state = reducer(state, { type: 'set-list-type', listType: 'playlist' });
+  state = reducer(state, { type: 'playlist-reorder', order: [1, 0] });
+  assert.equal(state.playlistOrigin, 'liked');
+  const replaced = reducer(state, { type: 'load-playlist', playlistTracks: [a] });
+  assert.equal(replaced.playlistOrigin, 'm3u');
+  const cleared = reducer(state, { type: 'playlist-clear', playlistTracks: [], pause: true });
+  assert.equal(cleared.playlistOrigin, null);
+  const partial = reducer(state, {
+    type: 'load-liked-playlist',
+    playlistTracks: [b],
+    partial: true
+  });
+  assert.equal(partial.playlistOrigin, null);
+  const empty = reducer(state, { type: 'load-liked-playlist', playlistTracks: [] });
+  assert.equal(empty, state);
+});

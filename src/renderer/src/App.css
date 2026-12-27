@@ -56,10 +56,10 @@ textarea {
 }
 
 .container-mini-expanded {
-  grid-template-rows: 30px 290px 30px 60px 200px;
-  grid-template-columns: 380px;
-  width: 380px;
-  height: 610px;
+  grid-template-rows: 30px 290px 30px 64px minmax(0, 1fr);
+  grid-template-columns: 290px;
+  width: 290px;
+  height: 620px;
   row-gap: 0;
 }
 

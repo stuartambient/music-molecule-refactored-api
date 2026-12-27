@@ -331,6 +331,7 @@ div #minus path {
   list-style: none;
   color: var(--list-font-color);
   padding: 0.5rem 0;
+  padding-inline-start: 1rem;
   grid-row: 3 / 4;
   grid-column: 1 / -1;
   min-width: 0;
@@ -799,5 +800,101 @@ div #minus path {
   .files-list .track-facts--extended,
   .playlist-list .track-facts--extended {
     display: contents;
+  }
+}
+
+/* Compact's list has its own slim row treatment at the same 290px player width. */
+.container-mini-expanded .results-minimal {
+  border-top: 1px solid var(--ui-border);
+  padding-top: 0.3rem;
+}
+@container (max-width: 599px) {
+  .container-mini-expanded .results-minimal .item,
+  .container-mini-expanded .results-minimal .item.has-selection-play,
+  .container-mini-expanded .results-minimal .item.temporary-track,
+  .container-mini-expanded .results-minimal .item.temporary-track.has-selection-play {
+    grid-template-columns: 1.2rem minmax(0, 1fr) 1.5rem;
+    column-gap: 0.2rem;
+    margin: 0 0.2rem 0.3rem;
+    padding: 0.32rem 0.22rem;
+    border-radius: 0.35rem;
+    background: color-mix(in srgb, var(--ui-raised) 70%, var(--list-background));
+  }
+  .container-mini-expanded .results-minimal .playlist-list .item[data-playlist-row] {
+    padding-left: 1rem;
+  }
+  .container-mini-expanded .results-minimal .item.active {
+    background: var(--active);
+    border-color: var(--active-border);
+  }
+  .container-mini-expanded .results-minimal .track-details {
+    gap: 0;
+    margin: 0;
+  }
+  .container-mini-expanded .results-minimal .track-core {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 0.28rem;
+  }
+  .container-mini-expanded .results-minimal .track-field {
+    min-width: 0;
+    font-size: 0.7rem;
+  }
+  .container-mini-expanded .results-minimal .track-field-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .container-mini-expanded .results-minimal .track-field + .track-field {
+    padding-left: 0.3rem;
+    border-left: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  }
+  .container-mini-expanded .results-minimal .track-field[data-field='Title'] {
+    font-weight: 600;
+  }
+  .container-mini-expanded .results-minimal .track-facts {
+    display: none;
+  }
+  .container-mini-expanded .results-minimal .selection-play:not(.album-track-play) {
+    width: 1.2rem;
+    height: 1.5rem;
+    padding: 0;
+  }
+  .container-mini-expanded .results-minimal .playlist-drag-handle {
+    width: 0.8rem;
+    left: 0.05rem;
+  }
+  .container-mini-expanded .results-minimal .temporary-track-label {
+    display: none;
+  }
+  .container-mini-expanded
+    .results-minimal
+    :is(.files-list, .albums-list, .playlist-list)::-webkit-scrollbar {
+    width: 9px;
+  }
+  .container-mini-expanded .results-minimal .item-albumname a {
+    font-size: 0.75rem;
+  }
+  .container-mini-expanded .results-minimal .albumtrack {
+    gap: 0.2rem;
+    padding-inline: 0;
+  }
+  .container-mini-expanded .results-minimal .album-track-number {
+    font-size: 0.62rem;
+    padding: 0.1rem 0.2rem;
+  }
+  .container-mini-expanded .results-minimal .album-add-track {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+  .container-mini-expanded .results-minimal .album-track-play {
+    font-size: 0.72rem;
+    gap: 0.25rem;
+    padding-inline: 0.15rem;
+  }
+  .container-mini-expanded .results-minimal .item {
+    min-height: 2.3rem;
   }
 }

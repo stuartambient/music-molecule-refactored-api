@@ -278,3 +278,86 @@
   opacity: 0.45;
   cursor: default;
 }
+
+.playlist-actions .playlist-liked[aria-pressed='true'] {
+  opacity: 1;
+  color: var(--ui-accent);
+  border-color: var(--ui-accent);
+  background: color-mix(in srgb, var(--ui-accent) 12%, var(--ui-raised));
+  cursor: default;
+}
+.container-mini-expanded .media-menu--minimal {
+  grid-column: 1 / -1;
+  padding-inline: 0.4rem;
+}
+.container-mini-expanded .media-menu--minimal .form {
+  width: 100%;
+}
+.container-mini-expanded .media-menu--minimal .playlist-dialogs {
+  width: 100%;
+  gap: 0.3rem;
+  justify-content: center;
+}
+.container-mini-expanded .playlist-actions {
+  gap: 0.15rem;
+}
+.container-mini-expanded .playlist-actions button {
+  font-size: 0.72rem;
+  padding-inline: 0.32rem;
+}
+.container-mini-expanded .gapless-toggle {
+  font-size: 0.72rem;
+  gap: 0.2rem;
+  padding-inline: 0.3rem;
+}
+
+/* Reserve a small sort pair to the left of Compact's tab row. */
+.container-mini-expanded .media-menu--minimal {
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  grid-template-areas: 'form form' 'sortmenu tabs';
+  column-gap: 0.25rem;
+}
+.container-mini-expanded .media-menu--minimal .form,
+.container-mini-expanded .media-menu--minimal .playlist-dialogs {
+  grid-column: 1 / -1;
+}
+.container-mini-expanded .media-menu--minimal .tabs {
+  grid-column: 2;
+  width: 100%;
+}
+.compact-sort-menu {
+  grid-area: sortmenu;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: end;
+  height: 24px;
+  margin: 0;
+  -webkit-app-region: no-drag;
+}
+.compact-sort-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--sort-icon-inactive);
+  cursor: pointer;
+}
+.compact-sort-menu button svg {
+  width: 11px;
+  height: 11px;
+}
+.compact-sort-menu button[aria-pressed='true'] {
+  color: var(--sort-icon-active);
+}
+.compact-sort-menu button:hover {
+  color: var(--sort-icon-inactive-hover);
+}
+.compact-sort-menu button:focus-visible {
+  outline: 1px solid var(--ui-focus);
+  outline-offset: 0;
+}

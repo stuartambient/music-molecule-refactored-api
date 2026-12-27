@@ -79,6 +79,7 @@ export const AudioPlayerProvider = ({ children }) => {
     coversDateSort: 'DESC',
     coversMissingReq: 'not-requested',
     playlistTracks: [],
+    playlistOrigin: null,
     shuffledTracks: [],
     playlistInOrder: [],
     listType: 'files',

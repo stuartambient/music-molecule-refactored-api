@@ -1,3 +1,4 @@
+import { validListBrowse } from '../../shared/listBrowsing.js';
 import { startupNavigation } from '../../shared/startupPage.js';
 import {
   advancePlayback,
@@ -86,6 +87,18 @@ const audioPlayerReducer = (state, action) => {
   if (action.type === 'drop-tracks')
     state = { ...state, startupWelcome: false, navigationTouched: true };
   switch (action.type) {
+    case 'list-browse': {
+      if (
+        !validListBrowse(action.field, action.value) ||
+        state.listBrowsing?.[action.field] === action.value
+      )
+        return state;
+      return { ...state, listBrowsing: { ...state.listBrowsing, [action.field]: action.value } };
+    }
+    case 'list-page-status': {
+      if (JSON.stringify(state.listPageStatus) === JSON.stringify(action.status)) return state;
+      return { ...state, listPageStatus: action.status };
+    }
     case 'initialize-startup':
       if (state.navigationTouched || state.playbackTrack || state.playlistTracks?.length)
         return state;
@@ -646,6 +659,7 @@ const audioPlayerReducer = (state, action) => {
       const next = {
         ...state,
         playlistTracks,
+        playlistOrigin: action.partial ? null : 'liked',
         playlistShuffle: false,
         playlistInOrder: playlistTracks
       };
@@ -693,6 +707,7 @@ const audioPlayerReducer = (state, action) => {
           ? { listSelections: withoutListSelection(next, 'playlistActive') }
           : {}),
         playlistTracks: action.playlistTracks,
+        playlistOrigin: 'm3u',
         ...(replacingPlayback ? { playlistShuffle: false } : {})
       };
     }
@@ -715,6 +730,7 @@ const audioPlayerReducer = (state, action) => {
       if (!action.playlistTracks?.length) return state;
       const next = {
         ...state,
+        playlistOrigin: 'album',
         coverPlaybackAlbum: action.albumPath || '',
         coverPlaybackTrackIds: action.albumPath
           ? action.playlistTracks.map((track) => track.track_id)
@@ -745,6 +761,7 @@ const audioPlayerReducer = (state, action) => {
     case 'stop-this-album': {
       return {
         ...state,
+        playlistOrigin: null,
         listSelections: withoutListSelection(state, 'playlistActive'),
         playbackAlbumPath: null,
         playbackTrack: null,
@@ -798,6 +815,7 @@ const audioPlayerReducer = (state, action) => {
     case 'playlist-clear': {
       return {
         ...state,
+        playlistOrigin: null,
         listSelections: withoutListSelection(state, 'playlistActive'),
         playbackAlbumPath: null,
         playbackTrack: null,

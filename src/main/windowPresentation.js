@@ -6,7 +6,7 @@ const modes = {
   'player-library': { size: [660, 500], resizable: true },
   player: { size: [300, 500], resizable: false },
   mini: { size: [290, 350], resizable: false },
-  'mini-expanded': { size: [380, 620], resizable: false }
+  'mini-expanded': { size: [290, 620], resizable: false }
 };
 
 export function createWindowPresentation(getWindow, getPreferences = () => ({})) {

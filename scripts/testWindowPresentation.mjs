@@ -206,3 +206,20 @@ test('a newly created window uses the saved pin choice on its first mode', () =>
   view.setMode('player-library');
   assert.equal(window.pinned, true);
 });
+
+test('Compact keeps its width when Lists opens and closes, including after artwork expansion', () => {
+  const window = new Window();
+  const view = createWindowPresentation(() => window);
+  view.setMode('mini');
+  const width = window.bounds.width;
+  view.setMode('mini-expanded');
+  assert.equal(window.bounds.width, width);
+  assert.equal(width, 290);
+  assert.equal(window.bounds.height, 620);
+  view.setArtwork(true);
+  view.setArtwork(false);
+  assert.equal(window.bounds.width, width);
+  view.setMode('mini');
+  assert.equal(window.bounds.width, width);
+  assert.equal(window.bounds.height, 350);
+});

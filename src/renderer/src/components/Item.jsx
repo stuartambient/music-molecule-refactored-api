@@ -41,6 +41,9 @@ const Item = forwardRef((props, ref) => {
         )}
         <a
           className="track-details"
+          title={
+            state.minimalmode ? `${props.artist} · ${props.title} · ${props.album}` : undefined
+          }
           href={props.href}
           id={props.id}
           data-val={props['data-val']}
@@ -89,6 +92,7 @@ const Item = forwardRef((props, ref) => {
           <a
             href={props.href}
             id={props.id}
+            title={props.foldername}
             onClick={(event) => {
               event.preventDefault();
               dispatch({ type: 'select-album', albumPath: props.fullpath });
@@ -150,6 +154,9 @@ const Item = forwardRef((props, ref) => {
         <a
           draggable={false}
           className="track-details"
+          title={
+            state.minimalmode ? `${props.artist} · ${props.title} · ${props.album}` : undefined
+          }
           href={props.href}
           id={props.id}
           data-val={props['data-val']}

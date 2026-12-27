@@ -13,7 +13,9 @@ export default function useLibraryPages(
   revision = 0,
   shuffle = false,
   missing = 'not-requested',
-  searchField = 'metadata'
+  searchField = 'metadata',
+  active = true,
+  surfaceEpoch = 0
 ) {
   const requestKey = JSON.stringify([
     kind,
@@ -31,6 +33,10 @@ export default function useLibraryPages(
   const [error, setError] = useState(false);
   const [hasMore, setHasMore] = useState(false);
   useEffect(() => {
+    if (!active) {
+      sessions.delete(dispatch);
+      return;
+    }
     let current = true;
     const key = JSON.stringify([term, sort, resetKey, revision, shuffle, missing, searchField]);
     let lists = sessions.get(dispatch);
@@ -134,7 +140,9 @@ export default function useLibraryPages(
     shuffle,
     missing,
     searchField,
-    requestKey
+    requestKey,
+    active,
+    surfaceEpoch
   ]);
   const pending = loading || settledKey !== requestKey;
   return {

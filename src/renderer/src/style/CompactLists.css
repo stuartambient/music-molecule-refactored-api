@@ -1,0 +1,162 @@
+.compact-lists {
+  width: 100vw;
+  height: 100vh;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 30px 72px minmax(0, 1fr);
+  justify-content: stretch;
+  background: var(--list-background);
+  border: 1px solid var(--main-nav-background);
+  color: var(--list-font-color);
+}
+.compact-lists-header {
+  -webkit-app-region: drag;
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 0 12px;
+  background: var(--main-nav-background);
+  color: var(--main-nav-font-color);
+  font-size: 0.72rem;
+  user-select: none;
+}
+.compact-lists-header b {
+  font-weight: 400;
+  opacity: 0.7;
+  margin-left: 0.5rem;
+}
+.compact-lists-header button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 0 5px;
+  -webkit-app-region: no-drag;
+}
+.compact-lists-header button:hover {
+  color: var(--player-button-hover-color);
+  background: #ffffff18;
+}
+.compact-lists .media-menu {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  width: 100%;
+  padding: 4px 8px;
+}
+.compact-lists .results {
+  grid-column: 1;
+  grid-row: 3;
+  min-height: 0;
+  min-width: 0;
+}
+.compact-lists .results-minimal {
+  grid-column: 1;
+  grid-row: 3;
+}
+.compact-lists-loading {
+  min-width: 100vw;
+  min-height: 100vh;
+  padding: 1rem;
+  background: #101315;
+  color: white;
+}
+
+/* Keep the tabs seated on the list divider at every companion size. */
+.compact-lists .media-menu.media-menu--minimal {
+  grid-template-rows: minmax(28px, 1fr) 24px;
+  padding: 4px 8px 0;
+  align-content: stretch;
+}
+.compact-lists .media-menu--minimal .tabs {
+  align-self: end;
+  height: 24px;
+}
+
+/* Album headers have their own layout, separate from slim track rows. */
+.compact-lists .results-minimal .albums-list .item {
+  grid-template-columns: 1.5rem minmax(0, 1fr) 1.5rem;
+  grid-template-rows: auto auto;
+  column-gap: 0.35rem;
+}
+.compact-lists .albums-list .item > .item-albumname {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0.15rem 0;
+}
+.compact-lists .albums-list .item-albumname a {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  margin: 0;
+  line-height: 1.35;
+}
+.compact-lists .albums-list .item > .item-menu,
+.compact-lists .albums-list .item > .item-albumtrack {
+  grid-row: 1;
+  width: 1.5rem;
+  height: 1.5rem;
+  min-width: 0;
+  align-items: center;
+  justify-self: center;
+  border-radius: 0.25rem;
+}
+.compact-lists .albums-list .item > .item-menu {
+  grid-column: 3;
+}
+.compact-lists .albums-list .item > .item-albumtrack {
+  grid-column: 1;
+}
+.compact-lists .albums-list .item > .albumtracks {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  width: 100%;
+}
+
+.compact-lists .results-minimal .item:is(.hasmoretracks, .itemloading, .trackserror) {
+  display: block;
+  height: auto;
+  padding: 0.55rem;
+  text-align: center;
+}
+
+/* Preserve the regular Albums hover and selection states over Compact's row fill. */
+.compact-lists .results-minimal .albums-list .item:hover,
+.compact-lists .results-minimal .albums-list .item.album-playing {
+  background: var(--item-hover);
+  color: var(--item-hover-color);
+}
+.compact-lists .results-minimal .albums-list .item.album-selected {
+  background: var(--active);
+  color: var(--active-color);
+}
+
+.compact-lists-window-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-shrink: 0;
+  -webkit-app-region: no-drag;
+}
+.compact-lists-header .compact-lists-dock {
+  font-size: 0.68rem;
+  line-height: 1.3;
+  padding: 0.2rem 0.35rem;
+  border: 1px solid var(--ui-border);
+  border-radius: 4px;
+}
+.compact-lists-header button:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -2px;
+}
+
+.compact-lists-maximize svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}

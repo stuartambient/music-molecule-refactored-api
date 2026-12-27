@@ -1,6 +1,7 @@
 import { useEffect, useCallback, useState } from 'react';
 import classNames from 'classnames';
 import { useAudioPlayer } from './mainAudioContext';
+import useCompactLists from './hooks/useCompactLists';
 import useMusicDrop from './hooks/useMusicDrop';
 import useExplorerOpen from './hooks/useExplorerOpen';
 import useTrayPlayback from './hooks/useTrayPlayback';
@@ -28,10 +29,13 @@ import './appstyles/mainThemes.css';
 
 function App() {
   const { state, dispatch, startupReady } = useAudioPlayer();
+  const companion = Boolean(window.ipcApi.companionListsState);
+  const companionMode = companion && state.minimalmode && state.player;
   const musicDrop = useMusicDrop(state, dispatch);
   useTrayPlayback(state, dispatch);
   useVisualizer(state);
   const [artworkExpanded, setArtworkExpanded] = useState(false);
+  useCompactLists(state, dispatch, artworkExpanded);
   const [tagsVisited, setTagsVisited] = useState(false);
   useEffect(() => {
     if (state.tagEditor) setTagsVisited(true);
@@ -135,7 +139,9 @@ function App() {
     let subscribed = true;
     const changeScreenMode = () => {
       if (state.minimalmode && state.player) {
-        window.ipcApi.screenMode(state.miniModePlaylist ? 'mini-expanded' : 'mini');
+        window.ipcApi.screenMode(
+          companion ? 'mini' : state.miniModePlaylist ? 'mini-expanded' : 'mini'
+        );
       } else if (!state.minimalmode && state.player && state.library) {
         window.ipcApi.screenMode('player-library');
       } else if (state.player && !state.library) {
@@ -148,7 +154,7 @@ function App() {
       changeScreenMode();
     }
     return () => (subscribed = false);
-  }, [state.minimalmode, state.player, state.miniModePlaylist, state.library]);
+  }, [state.minimalmode, state.player, state.miniModePlaylist, state.library, companion]);
 
   const handleUpdateLike = async (id) => {
     if (!id) return;
@@ -374,7 +380,7 @@ function App() {
     'artwork-expanded': artworkExpanded,
     'container-home': state.home || state.tagEditor,
     'container-update': state.update,
-    'container-mini-expanded': state.miniModePlaylist,
+    'container-mini-expanded': state.miniModePlaylist && !companionMode,
     'container-minimal': state.minimalmode && state.player,
     'container-maximized': state.maximized,
     'container-player':
@@ -417,7 +423,7 @@ function App() {
       {state.minimalmode && <Controls handlePlayerControls={handlePlayerControls} />}
 
       {state.player || state.miniModePlaylist || state.home || state.update || state.tagEditor ? (
-        <InfiniteList />
+        <InfiniteList active={!companionMode} queryActive />
       ) : null}
       {artworkExpanded && <ArtworkView onExit={closeArtwork} onControl={handlePlayerControls} />}
       {/* Keep non-draggable notices after the window's draggable surfaces. */}
@@ -429,8 +435,8 @@ function App() {
           )
         }
       />
-      <PlaybackError />
-      <MusicNotice />
+      {!(companionMode && state.miniModePlaylist) && <PlaybackError />}
+      {!(companionMode && state.miniModePlaylist) && <MusicNotice />}
       {state.startupWelcome && (
         <CatalogWelcome
           onChoose={(page) => dispatch({ type: 'choose-startup', page })}

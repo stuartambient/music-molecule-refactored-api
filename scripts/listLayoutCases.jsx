@@ -7,6 +7,7 @@ import { MainAudioContext } from '../src/renderer/src/mainAudioContext';
 import reducer from '../src/renderer/src/audioPlayerReducer';
 import usePlayback from '../src/renderer/src/hooks/usePlayback';
 import { PlaybackAudio } from '../src/renderer/src/utility/playbackAudio';
+import Player from '../src/renderer/src/components/Player';
 import PlayerScrubber from '../src/renderer/src/components/PlayerScrubber';
 import MainNav from '../src/renderer/src/components/MainNav';
 import Item from '../src/renderer/src/components/Item';
@@ -103,10 +104,17 @@ class FakeAudio extends EventTarget {
   }
 }
 let state, dispatch, audio;
-function Preview({ backend }) {
+function Preview({ backend, minimalmode }) {
   const [current, send] = useReducer(reducer, null, () =>
     reducer(
-      { ...base, playbackBackend: backend, audioRef: { current: audio } },
+      {
+        ...base,
+        minimalmode,
+        minimalmodeInfo: minimalmode,
+        volume: 0.5,
+        playbackBackend: backend,
+        audioRef: { current: audio }
+      },
       {
         type: 'select-track',
         track,
@@ -124,6 +132,7 @@ function Preview({ backend }) {
   const [time, setTime] = useState('00:00');
   return (
     <MainAudioContext.Provider value={{ state: current, dispatch: send }}>
+      <Player />
       <span data-time>{time}</span>
       <PlayerScrubber cTime={time} setCTime={setTime} />
     </MainAudioContext.Provider>
@@ -189,82 +198,104 @@ function Layout({ width, theme, type = 'files' }) {
 }
 window.runListLayoutCases = async () => {
   const results = [];
-  for (const backend of ['builtin', 'mpv']) {
-    stopped = 0;
-    audio = new PlaybackAudio(new FakeAudio());
-    await act(async () => root.render(<Preview key={backend} backend={backend} />));
-    await wait();
-    const request = state.playbackRequest;
-    const receive = [...(listeners.get('mpv-state') || [])][0];
-    await act(async () => {
-      if (backend === 'mpv') {
-        // Capture the session id from the controller currently used by the stable audio facade.
-        receive({
-          sessionId: audio.transport.sessionId,
-          trackId: 'one',
-          index: 0,
-          entryKey: 'entry-one',
-          ready: true,
-          duration: 271,
-          position: 42,
-          ended: false
-        });
-      } else {
-        audio.nativeAudio.currentTime = 42;
-        audio.nativeAudio.dispatchEvent(new Event('timeupdate'));
-      }
-    });
-    assert(
-      document.querySelector('[data-time]').textContent === '00:42',
-      backend + ' did not set initial timeline'
-    );
-    await act(async () => {
-      if (backend === 'mpv')
-        receive({
-          sessionId: audio.transport.sessionId,
-          trackId: 'one',
-          index: 0,
-          entryKey: 'entry-one',
-          ready: true,
-          duration: 271,
-          position: 271,
-          type: 'ended',
-          ended: true
-        });
-      else audio.nativeAudio.dispatchEvent(new Event('ended'));
-    });
-    await wait();
-    assert(
-      state.playbackTrack === null &&
-        state.active === '' &&
-        state.title === '' &&
-        state.duration === '' &&
-        state.playbackQueue.length === 0,
-      backend + ' did not clear ended album preview'
-    );
-    assert(
-      document.querySelector('[data-time]').textContent === '00:00' &&
-        document.querySelector('.seekbar').style.width === '0%',
-      backend + ' did not reset timeline'
-    );
-    assert(state.playbackRequest === request + 1, backend + ' did not invalidate finished session');
-    if (backend === 'mpv') assert(stopped === 1, 'mpv finished session was not stopped');
-    else
-      assert(
-        audio.nativeAudio.src === '' && audio.nativeAudio.paused,
-        'built-in source remained loaded'
+  for (const backend of ['builtin', 'mpv'])
+    for (const minimalmode of [false, true]) {
+      stopped = 0;
+      audio = new PlaybackAudio(new FakeAudio());
+      await act(async () =>
+        root.render(
+          <Preview key={backend + minimalmode} backend={backend} minimalmode={minimalmode} />
+        )
       );
-    await act(async () => dispatch({ type: 'pauseplay' }));
-    assert(
-      state.playbackTrack === null && state.pause,
-      'Finished preview could be restarted by stale player controls'
-    );
-    results.push(
-      'PASS ' + backend + ' album EOF unloads source, clears metadata and resets timeline'
-    );
-    await act(async () => root.render(null));
-    audio.dispose();
-  }
+      await wait();
+      if (minimalmode)
+        assert(
+          document.querySelector('.mini-track-info .mini-track-title')?.textContent === track.title,
+          'Compact information was not visible during playback'
+        );
+      const request = state.playbackRequest;
+      const receive = [...(listeners.get('mpv-state') || [])][0];
+      await act(async () => {
+        if (backend === 'mpv') {
+          // Capture the session id from the controller currently used by the stable audio facade.
+          receive({
+            sessionId: audio.transport.sessionId,
+            trackId: 'one',
+            index: 0,
+            entryKey: 'entry-one',
+            ready: true,
+            duration: 271,
+            position: 42,
+            ended: false
+          });
+        } else {
+          audio.nativeAudio.currentTime = 42;
+          audio.nativeAudio.dispatchEvent(new Event('timeupdate'));
+        }
+      });
+      assert(
+        document.querySelector('[data-time]').textContent === '00:42',
+        backend + ' did not set initial timeline'
+      );
+      await act(async () => {
+        if (backend === 'mpv')
+          receive({
+            sessionId: audio.transport.sessionId,
+            trackId: 'one',
+            index: 0,
+            entryKey: 'entry-one',
+            ready: true,
+            duration: 271,
+            position: 271,
+            type: 'ended',
+            ended: true
+          });
+        else audio.nativeAudio.dispatchEvent(new Event('ended'));
+      });
+      await wait();
+      assert(
+        state.playbackTrack === null &&
+          state.active === '' &&
+          state.title === '' &&
+          state.duration === '' &&
+          state.playbackQueue.length === 0,
+        backend + ' did not clear ended album preview'
+      );
+      assert(
+        document.querySelector('[data-time]').textContent === '00:00' &&
+          document.querySelector('.seekbar').style.width === '0%',
+        backend + ' did not reset timeline'
+      );
+      if (minimalmode)
+        assert(
+          !document.querySelector('.mini-track-info') &&
+            !document.querySelector('.mini-track-title'),
+          'Idle Compact retains a title or unknown-title fallback after EOF'
+        );
+      assert(
+        state.playbackRequest === request + 1,
+        backend + ' did not invalidate finished session'
+      );
+      if (backend === 'mpv') assert(stopped === 1, 'mpv finished session was not stopped');
+      else
+        assert(
+          audio.nativeAudio.src === '' && audio.nativeAudio.paused,
+          'built-in source remained loaded'
+        );
+      await act(async () => dispatch({ type: 'pauseplay' }));
+      assert(
+        state.playbackTrack === null && state.pause,
+        'Finished preview could be restarted by stale player controls'
+      );
+      results.push(
+        'PASS ' +
+          backend +
+          (minimalmode ? ' Compact' : ' full player') +
+          ' album EOF unloads source, clears metadata and resets timeline'
+      );
+      await act(async () => root.render(null));
+      audio.dispose();
+    }
   for (const theme of ['basic', 'theme-1'])
     for (const type of ['files', 'playlist'])
       for (const width of [400, 720, 1100, 1550]) {

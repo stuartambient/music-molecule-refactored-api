@@ -7,11 +7,18 @@ contextBridge.exposeInMainWorld(
   argument ? argument.slice('--mainTheme='.length) : 'basic'
 );
 contextBridge.exposeInMainWorld('testProfile', process.argv.includes('--test-profile'));
-const role = process.argv.includes('--window-role=recovery') ? 'recovery' : 'main';
+const role = process.argv.includes('--window-role=recovery')
+  ? 'recovery'
+  : process.argv.includes('--window-role=lists')
+    ? 'lists'
+    : 'main';
+contextBridge.exposeInMainWorld('compactListsWindow', role === 'lists');
 contextBridge.exposeInMainWorld(
   'ipcApi',
   Object.freeze({
     ...createBridge(ipcRenderer, role),
-    ...(role === 'main' ? { dropMusicFiles: createMusicDropBridge(ipcRenderer, webUtils) } : {})
+    ...(['main', 'lists'].includes(role)
+      ? { dropMusicFiles: createMusicDropBridge(ipcRenderer, webUtils) }
+      : {})
   })
 );

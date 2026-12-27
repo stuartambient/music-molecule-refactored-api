@@ -120,3 +120,42 @@ compares column positions and row heights across populated, sparse, remembered
 and temporary entries. `testListMetadata.mjs` verifies the actual Tracks, liked
 tracks and M3U queries supply the extra fields without adding large tag payloads
 to their normal projections. Existing catalog fixtures use the canonical schema.
+
+## Compact width and liked Playlist
+
+The liked-tracks button remains marked and does not load again while that
+Playlist is open, including after sorting/reordering or hiding and showing Lists.
+Clear or load a different playlist before requesting a fresh liked-tracks load.
+An interrupted progressive load remains retryable.
+
+Compact stays 290 × 350 with or without Lists. Its Lists button now opens a
+separate attached window, initially 440 × 500, with independent width/height.
+After Compact appears, a 250 ms deferred task prepares Lists while keeping it
+hidden. An immediate Show Lists skips that delay; leaving Compact or quitting
+cancels pending preparation. The prepared renderer is reused when opened.
+While docked, it follows Compact and falls back to the left near the monitor edge.
+Drag its title bar (or click Detach) to move it independently. Dock to Compact
+reattaches it at the starting 440 × 500 size, positioning it beside Compact.
+The detached-only Maximize button toggles Restore; docking from maximized restores
+the window before attaching it. Detach restores the previous floating size.
+At 600, 960 and 1400 pixels, Tracks/Playlist reveal the same extra fields and shared
+horizontal scrolling as full-size Lists. Detached position, size and docking mode stay in the session,
+including hide/reopen and full/Compact switches. It hides with Compact. Closing Lists keeps playback running. Its size, tab, search, expanded
+albums and browsing position remain in the current session; they are not saved
+as preferences. Full-player Lists stays in the main window. Compact and Lists share
+the Always on Top setting in docked and detached modes; file dialogs temporarily
+lower both windows, then restore their current setting.
+
+Rows use compact one-line Artist / Title / Album fields with full text on hover.
+The existing mini-player fixture checks toolbar fit and row styling in every
+main theme, alongside native slider-drag and artwork checks.
+
+Run `node --test scripts/testCompactLists.mjs` for attachment/lifecycle and IPC
+permission checks. After a development build, run
+`node scripts/testCompactListsUi.cjs` for two isolated Electron renderers:
+selection, playback highlight synchronization, progressive Likes loading,
+shuffle/restore, keyboard reordering, saved M3U order, independent resizing,
+hide/reopen, scroll retention and continued playback across a hidden Tracks page boundary. This fixture
+uses synthetic rows, no personal catalog and no audible playback. Manually check
+both playback engines, expanded albums, context-menu editing, file dialogs,
+monitor-edge movement and minimizing/restoring before merging the prototype.

@@ -12,6 +12,8 @@ const MediaMenu = ({
   handleSortClick,
   handleTextSearch,
   tracksSearchField = 'metadata',
+  tracksSearchTerm,
+  albumsSearchTerm,
   onTracksSearchFieldChange,
   handlePlaylistFiles,
   playlistLoading = false,
@@ -104,6 +106,7 @@ const MediaMenu = ({
       {!state.tracksShuffle && state.listType === 'files' && (
         <li className="form">
           <SearchField
+            query={tracksSearchTerm}
             label={tracksSearchField === 'genre' ? 'Search genres' : 'Search tracks'}
             placeholder={tracksSearchField === 'genre' ? 'e.g. prog rock' : 'Search tracks'}
             id="textsearch"
@@ -124,6 +127,7 @@ const MediaMenu = ({
       {state.listType === 'albums' && (
         <li className="form">
           <SearchField
+            query={albumsSearchTerm}
             label="Search albums"
             placeholder="Search albums"
             id="textsearch"
@@ -176,8 +180,13 @@ const MediaMenu = ({
                 id="playlist-liked"
                 className="playlist-liked"
                 onClick={handlePlaylistFiles}
-                disabled={playlistLoading}
-                title="Load liked tracks"
+                disabled={playlistLoading || state.playlistOrigin === 'liked'}
+                aria-pressed={state.playlistOrigin === 'liked'}
+                title={
+                  state.playlistOrigin === 'liked'
+                    ? 'Liked tracks are already open'
+                    : 'Load liked tracks'
+                }
                 aria-label="Load liked tracks"
               >
                 <FaHeart aria-hidden="true" />
@@ -185,6 +194,35 @@ const MediaMenu = ({
             </span>
           </li>
         </>
+      )}
+      {state.miniModePlaylist && ['files', 'albums'].includes(state.listType) && (
+        <li className="compact-sort-menu" aria-label="Sort order">
+          {['DESC', 'ASC'].map((order) => {
+            const selected =
+              (state.listType === 'files' ? filesSortType : albumsSortType) === order;
+            const label =
+              'Sort ' +
+              (state.listType === 'files' ? 'tracks' : 'albums') +
+              ' ' +
+              (order === 'ASC' ? 'ascending' : 'descending');
+            return (
+              <button
+                type="button"
+                key={order}
+                id={order}
+                aria-label={label}
+                title={label}
+                aria-pressed={selected}
+                onClick={handleSortClick}
+              >
+                <AiFillDownSquare
+                  aria-hidden="true"
+                  style={order === 'DESC' ? { transform: 'rotate(180deg)' } : undefined}
+                />
+              </button>
+            );
+          })}
+        </li>
       )}
       <li className="tabs">
         <div

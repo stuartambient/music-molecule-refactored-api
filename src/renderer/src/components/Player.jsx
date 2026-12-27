@@ -181,7 +181,7 @@ const Player = ({ children, onExpandArtwork }) => {
           <PlayerScrubber cTime={cTime} setCTime={setCTime} />
         </>
       )}
-      {state.minimalmode && state.minimalmodeInfo && (
+      {state.minimalmode && state.minimalmodeInfo && hasTrack && (
         <div className="mini-track-info">
           <div className="mini-track-title" title={state.title}>
             {state.title || 'Unknown title'}

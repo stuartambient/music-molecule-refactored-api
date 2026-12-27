@@ -1,0 +1,305 @@
+import { setTimeout, clearTimeout } from 'node:timers';
+import {
+  companionBounds,
+  restoreDetachedBounds,
+  compactListsStartingSize,
+  ownerBoundsForDock
+} from '../shared/companionLists.js';
+import { applyWindowAlwaysOnTop } from './windowOnTop.js';
+export function createCompactListsWindow({
+  createWindow,
+  getOwner,
+  getWorkArea,
+  load,
+  register,
+  onAction,
+  onHide,
+  scheduleWarmup = (callback) => setTimeout(callback, 250),
+  cancelWarmup = clearTimeout
+}) {
+  let window,
+    active = false,
+    epoch = 0,
+    state = {},
+    ack = 0,
+    ready = false;
+  let docked = true;
+  let detachedBounds = null;
+  let applyingBounds = false;
+  let warmup = null;
+  const cancelPreparation = () => {
+    if (warmup !== null) cancelWarmup(warmup);
+    warmup = null;
+  };
+  let size = { ...compactListsStartingSize };
+  const send = (patch = state, full = true) => {
+    if (ready && window && !window.isDestroyed())
+      window.webContents.send('companion-lists-state', {
+        state: patch,
+        full,
+        active,
+        epoch,
+        ack,
+        docked,
+        maximized: window.isMaximized()
+      });
+  };
+  const refreshAlwaysOnTop = () => {
+    const owner = getOwner();
+    if (!window || window.isDestroyed() || !owner || owner.isDestroyed()) return;
+    // A matching boolean does not establish the Windows stacking level after
+    // ShowWindow, maximize/restore, or changes to native window styles.
+    applyWindowAlwaysOnTop(window, owner.isAlwaysOnTop());
+  };
+  const applyBounds = (bounds) => {
+    const old = window.getBounds();
+    if (!Object.keys(bounds).some((key) => old[key] !== bounds[key])) return;
+    const previous = applyingBounds;
+    applyingBounds = true;
+    try {
+      window.setBounds(bounds, false);
+    } finally {
+      applyingBounds = previous;
+    }
+  };
+  const changeDocked = (value, restoreFloating = false) => {
+    if (docked === value) return;
+    if (value) {
+      detachedBounds = window.isMaximized() ? window.getNormalBounds() : window.getBounds();
+      docked = true;
+      applyingBounds = true;
+      const finish = () => {
+        size = { ...compactListsStartingSize };
+        window.setMaximizable(false);
+        const owner = getOwner();
+        if (owner && !owner.isDestroyed()) {
+          const current = owner.getBounds(),
+            next = ownerBoundsForDock(current, size, getWorkArea(current));
+          if (next.x !== current.x || next.y !== current.y) owner.setBounds(next, false);
+        }
+        position();
+        applyingBounds = false;
+        refreshAlwaysOnTop();
+        send({}, false);
+      };
+      if (window.isMaximized()) {
+        window.once('unmaximize', finish);
+        window.unmaximize();
+      } else finish();
+    } else {
+      docked = false;
+      window.setMaximizable(true);
+      if (restoreFloating && detachedBounds)
+        applyBounds(restoreDetachedBounds(detachedBounds, getWorkArea(detachedBounds)));
+      else detachedBounds = window.getBounds();
+      const bounds = window.getBounds();
+      size = { width: bounds.width, height: bounds.height };
+      refreshAlwaysOnTop();
+      send({}, false);
+    }
+  };
+  const position = () => {
+    if (!docked) return;
+    const owner = getOwner();
+    if (!owner || !window || window.isDestroyed()) return;
+    const bounds = companionBounds(owner.getBounds(), size, getWorkArea(owner.getBounds()));
+    applyBounds(bounds);
+  };
+  const syncVisibility = () => {
+    const owner = getOwner();
+    if (!window || window.isDestroyed() || !owner) return;
+    if (active && owner.isVisible() && !owner.isMinimized() && ready) {
+      if (docked) position();
+      else if (!window.isVisible() && detachedBounds && !window.isMaximized()) {
+        applyBounds(restoreDetachedBounds(detachedBounds, getWorkArea(detachedBounds)));
+        detachedBounds = window.getBounds();
+      }
+      const showing = !window.isVisible();
+      if (showing) window.showInactive();
+      if (showing || window.isAlwaysOnTop() !== owner.isAlwaysOnTop()) refreshAlwaysOnTop();
+    } else window.hide();
+  };
+  const ensureWindow = () => {
+    cancelPreparation();
+    if (window) return;
+    window = createWindow();
+    register(window);
+    ready = false;
+    window.setMaximizable(!docked);
+    window.on('show', refreshAlwaysOnTop);
+    window.on('focus', refreshAlwaysOnTop);
+    window.on('maximize', () => {
+      refreshAlwaysOnTop();
+      send({}, false);
+    });
+    window.on('unmaximize', () => {
+      if (applyingBounds) return;
+      if (!docked) detachedBounds = window.getBounds();
+      refreshAlwaysOnTop();
+      send({}, false);
+    });
+    window.on('will-move', () => {
+      if (ready && active && !applyingBounds) changeDocked(false);
+    });
+    window.on('move', () => {
+      if (applyingBounds || !ready || !active || window.isMaximized()) return;
+      const bounds = window.getBounds();
+      if (docked) {
+        const owner = getOwner();
+        if (!owner || owner.isDestroyed()) return;
+        const target = companionBounds(owner.getBounds(), bounds, getWorkArea(owner.getBounds()));
+        // Programmatic following stays docked. Moving the title bar elsewhere
+        // detaches, including on platforms without the will-move event.
+        if (bounds.x !== target.x || bounds.y !== target.y) {
+          if (bounds.width !== size.width || bounds.height !== size.height) {
+            size = { width: bounds.width, height: bounds.height };
+            position();
+            return;
+          }
+          changeDocked(false);
+        }
+      }
+      if (!docked) detachedBounds = bounds;
+    });
+    window.on('resize', () => {
+      if (applyingBounds || window.isMaximized()) return;
+      const { width, height } = window.getBounds();
+      size = { width, height };
+      if (docked) position();
+      else detachedBounds = window.getBounds();
+    });
+    window.on('close', (event) => {
+      event.preventDefault();
+      active = false;
+      epoch++;
+      window.hide();
+      send();
+      onHide();
+    });
+    window.webContents.on('render-process-gone', () => {
+      ready = false;
+      active = false;
+      onHide();
+      window.destroy();
+      window = undefined;
+    });
+    const loading = window;
+    Promise.resolve(load(window)).catch((error) => {
+      console.error('Unable to open Compact Lists:', error.message);
+      if (window !== loading) return;
+      active = false;
+      ready = false;
+      window.destroy();
+      window = undefined;
+      onHide();
+    });
+  };
+  const canPrepare = () => {
+    const owner = getOwner();
+    return (
+      state.minimalmode &&
+      state.player &&
+      !state.companionSuspended &&
+      owner &&
+      !owner.isDestroyed() &&
+      owner.isVisible() &&
+      !owner.isMinimized()
+    );
+  };
+  const prepareLater = () => {
+    if (!canPrepare()) {
+      cancelPreparation();
+      return;
+    }
+    if (window || active || warmup !== null) return;
+    // Let the Compact resize/paint finish before starting another renderer.
+    warmup = scheduleWarmup(() => {
+      warmup = null;
+      if (!canPrepare()) return;
+      try {
+        ensureWindow();
+        syncVisibility();
+      } catch (error) {
+        console.error('Unable to prepare Compact Lists:', error.message);
+      }
+    });
+  };
+  const ownerVisibilityChanged = () => {
+    syncVisibility();
+    refreshAlwaysOnTop();
+    prepareLater();
+  };
+  return {
+    getWindow: () => window,
+    refreshAlwaysOnTop,
+    owns: (sender) => !!window && !window.isDestroyed() && window.webContents === sender,
+    attach(owner) {
+      owner.on('move', position);
+      owner.on('resize', position);
+      owner.on('focus', refreshAlwaysOnTop);
+      for (const event of ['show', 'hide', 'minimize', 'restore', 'always-on-top-changed'])
+        owner.on(event, ownerVisibilityChanged);
+      owner.once('closed', () => {
+        cancelPreparation();
+        active = false;
+        if (window && !window.isDestroyed()) window.destroy();
+        window = undefined;
+      });
+    },
+    publish(patch, acknowledged) {
+      state = { ...state, ...patch };
+      ack = acknowledged;
+      const next = !!(
+        state.minimalmode &&
+        state.player &&
+        state.miniModePlaylist &&
+        !state.companionSuspended
+      );
+      const changed = next !== active;
+      if (changed) {
+        active = next;
+        epoch++;
+      }
+      if (active) ensureWindow();
+      else prepareLater();
+      send(changed ? state : patch, changed);
+      syncVisibility();
+    },
+    ready(sender) {
+      if (this.owns(sender)) {
+        ready = true;
+        send();
+        syncVisibility();
+      }
+    },
+    action(sender, request) {
+      if (this.owns(sender) && active && request.epoch === epoch) onAction(request);
+    },
+    setDocked(sender, value) {
+      if (this.owns(sender) && active) changeDocked(value, true);
+    },
+    toggleMaximized(sender) {
+      if (!this.owns(sender) || !active || docked) return;
+      if (window.isMaximized()) window.unmaximize();
+      else {
+        detachedBounds = window.getBounds();
+        window.maximize();
+      }
+    },
+    hide(sender) {
+      if (this.owns(sender)) window.close();
+    },
+    close() {
+      cancelPreparation();
+      docked = true;
+      detachedBounds = null;
+      state = {};
+      ack = 0;
+      ready = false;
+      epoch++;
+      active = false;
+      if (window && !window.isDestroyed()) window.destroy();
+      window = undefined;
+    }
+  };
+}

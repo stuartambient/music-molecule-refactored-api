@@ -12,7 +12,9 @@ const useTracks = (
   state,
   dispatch,
   shuffle,
-  searchField = 'metadata'
+  searchField = 'metadata',
+  active = true,
+  surfaceEpoch = 0
 ) => {
   const result = useLibraryPages(
     'tracks',
@@ -24,7 +26,9 @@ const useTracks = (
     state.tracksRevision || 0,
     shuffle,
     'not-requested',
-    searchField
+    searchField,
+    active,
+    surfaceEpoch
   );
   return {
     tracksLoading: result.loading,
@@ -36,8 +40,30 @@ const useTracks = (
     resetKey
   };
 };
-const useAlbums = (page, term, sort, resetKey, dispatch, revision = 0) => {
-  const result = useLibraryPages('albums', page, term, sort, resetKey, dispatch, revision);
+const useAlbums = (
+  page,
+  term,
+  sort,
+  resetKey,
+  dispatch,
+  revision = 0,
+  active = true,
+  surfaceEpoch = 0
+) => {
+  const result = useLibraryPages(
+    'albums',
+    page,
+    term,
+    sort,
+    resetKey,
+    dispatch,
+    revision,
+    false,
+    'not-requested',
+    'metadata',
+    active,
+    surfaceEpoch
+  );
   return {
     albumsLoading: result.loading,
     albumsInitialLoading: result.initialLoading,
@@ -168,16 +194,35 @@ const useAllAlbumsCovers = (
   };
 };
 
-const usePlaylistDialog = (req, playlistTracks, dispatch, setPlaylistReq) => {
+const usePlaylistDialog = (
+  req,
+  playlistTracks,
+  dispatch,
+  setPlaylistReq,
+  playlistOrigin,
+  active = true
+) => {
+  const origin = useRef(playlistOrigin);
+  origin.current = playlistOrigin;
   const [playlistLoading, setPlaylistLoading] = useState(false);
   const [playlistProgress, setPlaylistProgress] = useState(null);
   const currentPlaylist = useRef(playlistTracks);
   currentPlaylist.current = playlistTracks;
   useEffect(() => {
+    if (!active) {
+      setPlaylistReq('');
+      setPlaylistLoading(false);
+      setPlaylistProgress(null);
+      return;
+    }
     let isSubscribed = true;
     let expectedPlaylist = currentPlaylist.current;
     let loaded = [];
     const liked = req === 'playlist-liked';
+    if (liked && origin.current === 'liked') {
+      setPlaylistReq('');
+      return;
+    }
 
     const openplaylist = async () => {
       setPlaylistLoading(true);
@@ -211,6 +256,7 @@ const usePlaylistDialog = (req, playlistTracks, dispatch, setPlaylistReq) => {
               dispatch({
                 type: liked ? 'load-liked-playlist' : 'load-playlist',
                 playlistTracks: loaded,
+                partial: liked && !openpl,
                 replacePlayback: false
               });
             }
@@ -258,7 +304,7 @@ const usePlaylistDialog = (req, playlistTracks, dispatch, setPlaylistReq) => {
     return () => {
       isSubscribed = false; // Cleanup when component unmounts
     };
-  }, [req, dispatch, setPlaylistReq]);
+  }, [req, dispatch, setPlaylistReq, active]);
   return { playlistLoading, playlistProgress };
 };
 

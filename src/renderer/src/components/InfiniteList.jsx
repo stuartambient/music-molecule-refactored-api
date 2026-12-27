@@ -10,6 +10,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { Virtuoso } from 'react-virtuoso';
 import MediaMenu from './MediaMenu';
 import Item from './Item';
+import useListBrowse from '../hooks/useListBrowse';
 import usePlaylistReorder from '../hooks/usePlaylistReorder';
 import Loader from './Loader';
 import SearchLoading from './SearchLoading';
@@ -37,45 +38,56 @@ function AlbumListItem({ album, expanded, onToggle, trackCache, ...props }) {
   );
 }
 
-const InfiniteList = () => {
-  const { state, dispatch } = useAudioPlayer();
-  const [tracksSearchTerm, setTracksSearchTerm] = useState('');
-  const [tracksSearchField, setTracksSearchField] = useState('metadata');
-  const [tracksSearchDraftField, setTracksSearchDraftField] = useState('metadata');
-  const [albumsSearchTerm, setAlbumsSearchTerm] = useState('');
+const InfiniteList = ({ active = true, queryActive = active, surfaceEpoch = 0 }) => {
+  const { state, dispatch, remoteLists = false } = useAudioPlayer();
+  const [tracksSearchTerm, setTracksSearchTerm] = useListBrowse('tracksSearchTerm');
+  const [tracksSearchField, setTracksSearchField] = useListBrowse('tracksSearchField');
+  const [tracksSearchDraftField, setTracksSearchDraftField] =
+    useListBrowse('tracksSearchDraftField');
+  const [albumsSearchTerm, setAlbumsSearchTerm] = useListBrowse('albumsSearchTerm');
 
   /*   const [mainTheme, setMainTheme] = useState(''); */
 
   /*   window.getPreferences; */
 
   // Preserve expansion order so the last unfolded album is the fallback return target.
-  const [expandedAlbums, setExpandedAlbums] = useState([]);
-  const [filesSortType, setFilesSortType] = useState('DESC');
-  const [albumsSortType, setAlbumsSortType] = useState('DESC');
-  const [resetKey, setResetKey] = useState('');
-  const [albumsResetKey, setAlbumsResetKey] = useState('');
+  const [expandedAlbums, setExpandedAlbums] = useListBrowse('expandedAlbums');
+  const [filesSortType, setFilesSortType] = useListBrowse('filesSortType');
+  const [albumsSortType, setAlbumsSortType] = useListBrowse('albumsSortType');
+  const [resetKey, setResetKey] = useListBrowse('resetKey');
+  const [albumsResetKey, setAlbumsResetKey] = useListBrowse('albumsResetKey');
   const [playlistReq, setPlaylistReq] = useState('');
 
+  const localTracks = useTracks(
+    state.tracksPageNumber,
+    tracksSearchTerm,
+    filesSortType,
+    resetKey,
+    state,
+    dispatch,
+    state.tracksShuffle,
+    tracksSearchField,
+    queryActive,
+    surfaceEpoch
+  );
+  const localAlbums = useAlbums(
+    state.albumsPageNumber,
+    albumsSearchTerm,
+    albumsSortType,
+    albumsResetKey,
+    dispatch,
+    state.albumsRevision || 0,
+    queryActive,
+    surfaceEpoch
+  );
+  const pageStatusKey = JSON.stringify({ tracks: localTracks, albums: localAlbums });
+  useEffect(() => {
+    if (!remoteLists) dispatch({ type: 'list-page-status', status: JSON.parse(pageStatusKey) });
+  }, [remoteLists, dispatch, pageStatusKey]);
   const { tracksLoading, tracksInitialLoading, tracksRequestKey, hasMoreTracks, tracksError } =
-    useTracks(
-      state.tracksPageNumber,
-      tracksSearchTerm,
-      filesSortType,
-      resetKey,
-      state,
-      dispatch,
-      state.tracksShuffle,
-      tracksSearchField
-    );
+    remoteLists ? state.listPageStatus?.tracks || localTracks : localTracks;
   const { albumsLoading, albumsInitialLoading, albumsRequestKey, hasMoreAlbums, albumsError } =
-    useAlbums(
-      state.albumsPageNumber,
-      albumsSearchTerm,
-      albumsSortType,
-      albumsResetKey,
-      dispatch,
-      state.albumsRevision || 0
-    );
+    remoteLists ? state.listPageStatus?.albums || localAlbums : localAlbums;
 
   const [contSize, setContSize] = useState(0);
 
@@ -139,13 +151,15 @@ const InfiniteList = () => {
     playlistReq,
     state.playlistTracks,
     dispatch,
-    setPlaylistReq
+    setPlaylistReq,
+    state.playlistOrigin,
+    active
   );
 
   const playlistReorder = usePlaylistReorder(state.playlistTracks, dispatch, playlistLoading);
   useEffect(() => {
-    dispatch({ type: 'playlist-loading', loading: playlistLoading });
-  }, [dispatch, playlistLoading]);
+    if (active) dispatch({ type: 'playlist-loading', loading: playlistLoading });
+  }, [dispatch, playlistLoading, active]);
 
   const albumSelection = state.listSelections?.albumTracksActive;
   const playingAlbum =
@@ -347,12 +361,14 @@ const InfiniteList = () => {
   };
 
   return (
-    <>
+    <div className="list-surface" style={{ display: active ? 'contents' : 'none' }}>
       {state.library === true ? (
         <MediaMenu
           handleSortClick={handleSortClick}
           handleTextSearch={handleTextSearch}
           tracksSearchField={tracksSearchDraftField}
+          tracksSearchTerm={tracksSearchTerm}
+          albumsSearchTerm={albumsSearchTerm}
           onTracksSearchFieldChange={setTracksSearchDraftField}
           handlePlaylistFiles={handlePlaylistFiles}
           playlistLoading={playlistLoading}
@@ -522,7 +538,7 @@ const InfiniteList = () => {
                     <AlbumListItem
                       album={item}
                       trackCache={albumTrackCache}
-                      expanded={expandedAlbums.includes(item.fullpath)}
+                      expanded={active && expandedAlbums.includes(item.fullpath)}
                       onToggle={() => handleAlbumTracksRequest(item.fullpath)}
                       key={item.id}
                       id={item.id}
@@ -608,7 +624,7 @@ const InfiniteList = () => {
           </div>
         </>
       </div>
-    </>
+    </div>
   );
 };
 

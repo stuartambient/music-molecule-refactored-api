@@ -70,6 +70,7 @@ import createCatalogStartupWorker from './catalogStartupWorker?nodeWorker';
 import { registerLibrarySearch } from './librarySearch.js';
 import { createStartupWindow } from './startupWindow.js';
 import { availableMusicTracks, createMusicAvailabilityCheck } from './musicAvailability.js';
+import { createCompactListsWindow } from './compactListsWindow.js';
 import { createWindowPresentation } from './windowPresentation.js';
 import {
   hardwareAccelerationEnabled,
@@ -194,6 +195,7 @@ let closingMpv = false;
 app.on('before-quit', (event) => {
   if (closingMpv) return;
   closingMpv = true;
+  compactLists.close();
   previewMetadata.close();
   const closingVisualizer = visualizers.close();
   scanSchedule.close();
@@ -467,11 +469,64 @@ const {
     }) === 1
 });
 const windowPresentation = createWindowPresentation(() => mainWindow, getPreferencesSync);
+const compactLists = createCompactListsWindow({
+  getOwner: () => mainWindow,
+  getWorkArea: (bounds) => screen.getDisplayMatching(bounds).workArea,
+  createWindow: () =>
+    new BrowserWindow({
+      width: 440,
+      height: 500,
+      parent: mainWindow,
+      modal: false,
+      alwaysOnTop: mainWindow.isAlwaysOnTop(),
+      backgroundColor: '#101315',
+      minWidth: 290,
+      minHeight: 240,
+      frame: false,
+      show: false,
+      skipTaskbar: true,
+      resizable: true,
+      minimizable: false,
+      maximizable: false,
+      icon: appIcon,
+      webPreferences: {
+        preload: path.join(__dirname, '../preload/index.js'),
+        additionalArguments: ['--window-role=lists', '--mainTheme=' + mainTheme],
+        sandbox: true,
+        contextIsolation: true,
+        nodeIntegration: false
+      }
+    }),
+  register: (window) => {
+    registerWindowAccess(window, 'lists', rendererEntryUrl('index'));
+    window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  },
+  load: (window) => loadWindowRenderer(window, 'index'),
+  onAction: (request) => {
+    if (mainWindow && !mainWindow.isDestroyed())
+      mainWindow.webContents.send('companion-lists-action', request);
+  },
+  onHide: () => {
+    if (mainWindow && !mainWindow.isDestroyed())
+      mainWindow.webContents.send('companion-lists-hidden');
+  }
+});
+guardedIpc.on('companion-lists-state', (_event, patch, ack) => compactLists.publish(patch, ack));
+guardedIpc.on('companion-lists-ready', (event) => compactLists.ready(event.sender));
+guardedIpc.on('companion-lists-action', (event, request) =>
+  compactLists.action(event.sender, request)
+);
+guardedIpc.on('companion-lists-hide', (event) => compactLists.hide(event.sender));
+guardedIpc.on('companion-lists-dock', (event, docked) =>
+  compactLists.setDocked(event.sender, docked)
+);
+guardedIpc.on('companion-lists-maximize', (event) => compactLists.toggleMaximized(event.sender));
 const fileDialogs = createFileDialogs({
   dialog,
-  getWindows: () => [mainWindow, ...getWindowNames().map(getWindow)],
+  getWindows: () => [mainWindow, compactLists.getWindow(), ...getWindowNames().map(getWindow)],
   restoreAlwaysOnTop: () => {
     windowPresentation.refreshAlwaysOnTop();
+    compactLists.refreshAlwaysOnTop();
     refreshChildAlwaysOnTop();
   }
 });
@@ -631,11 +686,13 @@ function createWindow() {
   });
 
   registerWindowAccess(mainWindow, 'main', rendererEntryUrl('index'));
+  compactLists.attach(mainWindow);
   mainWindow.on('always-on-top-changed', refreshChildAlwaysOnTop);
   showWhenReady(mainWindow);
   // The independent editor and cover-search windows belong to this app session.
   mainWindow.webContents.on('did-start-navigation', (_event, _url, inPlace, mainFrame) => {
     if (mainFrame && !inPlace) {
+      compactLists.close();
       fileActivationInbox.disconnect();
       appTray.update(null);
       previewMetadata.update(null);
@@ -643,6 +700,7 @@ function createWindow() {
     }
   });
   mainWindow.webContents.on('render-process-gone', () => {
+    compactLists.close();
     fileActivationInbox.disconnect();
     appTray.update(null);
     previewMetadata.update(null);
@@ -656,10 +714,12 @@ function createWindow() {
   mainWindow.on('restore', () => {
     trayPopup.hide();
     windowPresentation.refreshAlwaysOnTop();
+    compactLists.refreshAlwaysOnTop();
   });
   mainWindow.on('show', () => {
     if (!mainWindow.isMinimized()) trayPopup.hide();
     windowPresentation.refreshAlwaysOnTop();
+    compactLists.refreshAlwaysOnTop();
   });
   appTray.start();
 
@@ -980,16 +1040,19 @@ guardedIpc.handle('get-tag-artwork', async (_event, id, image) => {
 });
 
 guardedIpc.on('screen-mode', (event, ...args) => {
-  if (event.sender === mainWindow?.webContents) windowPresentation.setMode(args[0]);
+  if (event.sender === mainWindow?.webContents) {
+    windowPresentation.setMode(args[0]);
+    compactLists.refreshAlwaysOnTop();
+  }
 });
 
 guardedIpc.handle('update-like', async (event, ...args) => {
   try {
     const likeBtn = await likeTrack(args[0]);
     if (likeBtn[1] === 0) {
-      return event.sender.send('track-liked', `${args[0]}`);
+      return mainWindow.webContents.send('track-liked', `${args[0]}`);
     } else if (likeBtn[1] === 1) {
-      return event.sender.send('track-like-removed', `${args[0]}`);
+      return mainWindow.webContents.send('track-like-removed', `${args[0]}`);
     }
   } catch (error) {
     console.error('Error updating like:', error);
@@ -1468,6 +1531,7 @@ guardedIpc.handle('rescan-track-error', (event, track, id) => {
 });
 
 guardedIpc.on('show-context-menu', (event, id, type, path = undefined) => {
+  const commandTarget = compactLists.owns(event.sender) ? mainWindow.webContents : event.sender;
   const context = { id, type, path };
   const template = [];
   console.log('show-context-menu for cover: ', id, type);
@@ -1478,13 +1542,13 @@ guardedIpc.on('show-context-menu', (event, id, type, path = undefined) => {
       {
         label: 'Add Track to Playlist',
         click: () =>
-          event.sender.send('context-menu-command', { command: 'add-track-to-playlist', context })
+          commandTarget.send('context-menu-command', { command: 'add-track-to-playlist', context })
       },
       { type: 'separator' },
       {
         label: 'Edit Track Metadata',
         click: () =>
-          event.sender.send('context-menu-command', { command: 'edit-track-metadata', context })
+          commandTarget.send('context-menu-command', { command: 'edit-track-metadata', context })
       }
     );
   }
@@ -1494,13 +1558,13 @@ guardedIpc.on('show-context-menu', (event, id, type, path = undefined) => {
       {
         label: 'Add Album to Playlist',
         click: () =>
-          event.sender.send('context-menu-command', { command: 'add-album-to-playlist', context })
+          commandTarget.send('context-menu-command', { command: 'add-album-to-playlist', context })
       },
       { type: 'separator' },
       {
         label: 'Open Album Folder',
         click: () =>
-          event.sender.send('context-menu-command', { command: 'open-album-folder', context })
+          commandTarget.send('context-menu-command', { command: 'open-album-folder', context })
       }
     );
   }
@@ -1509,7 +1573,7 @@ guardedIpc.on('show-context-menu', (event, id, type, path = undefined) => {
     template.push({
       label: 'Remove from Playlist',
       click: () =>
-        event.sender.send('context-menu-command', { command: 'remove-from-playlist', context })
+        commandTarget.send('context-menu-command', { command: 'remove-from-playlist', context })
     });
     if (!droppedMusic.isTemporary(id)) {
       template.push(
@@ -1517,7 +1581,7 @@ guardedIpc.on('show-context-menu', (event, id, type, path = undefined) => {
         {
           label: 'Edit Track Metadata',
           click: () =>
-            event.sender.send('context-menu-command', { command: 'edit-track-metadata', context })
+            commandTarget.send('context-menu-command', { command: 'edit-track-metadata', context })
         }
       );
     }
@@ -1528,7 +1592,7 @@ guardedIpc.on('show-context-menu', (event, id, type, path = undefined) => {
     const customLabel = id === 'cover-search-alt' ? 'Save Image' : 'Select Image';
     template.push({
       label: customLabel,
-      click: () => event.sender.send('context-menu-command', 'save image')
+      click: () => commandTarget.send('context-menu-command', 'save image')
     });
   }
 
@@ -1546,12 +1610,12 @@ guardedIpc.on('show-context-menu', (event, id, type, path = undefined) => {
       { role: 'selectall' },
       {
         label: `Get image for single track`,
-        click: () => event.sender.send('context-menu-command', { type: 'single-track', params: id })
+        click: () => commandTarget.send('context-menu-command', { type: 'single-track', params: id })
       },
       {
         label: 'Select image from folder for single track',
         click: () =>
-          event.sender.send('context-menu-command', { type: 'search-folder-single', params: id })
+          commandTarget.send('context-menu-command', { type: 'search-folder-single', params: id })
       }
     );
   }
@@ -1819,6 +1883,7 @@ guardedIpc.handle('save-preferences', async (event, preferences) => {
     if (!saveResults) throw new Error('Preferences could not be saved.');
     if (Object.hasOwn(preferences, 'mainWindowAlwaysOnTop')) {
       windowPresentation.refreshAlwaysOnTop();
+      compactLists.refreshAlwaysOnTop();
     }
     if (Object.hasOwn(preferences, 'schedule')) {
       await getCurrentSchedule();
