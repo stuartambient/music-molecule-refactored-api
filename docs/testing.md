@@ -133,7 +133,12 @@ separate attached window, initially 440 × 500, with independent width/height.
 After Compact appears, a 250 ms deferred task prepares Lists while keeping it
 hidden. An immediate Show Lists skips that delay; leaving Compact or quitting
 cancels pending preparation. The prepared renderer is reused when opened.
-While docked, it follows Compact and falls back to the left near the monitor edge.
+Initial opening and Dock fit the pair using all monitor work areas. While docked,
+Lists keeps its chosen side, dimensions and top alignment as Compact moves,
+including across monitors and partly off-screen. It does not flip sides, shrink
+or clamp vertically during dragging. Dock fits both windows together.
+Expanded artwork hides docked Lists temporarily. Detached Lists stays visible
+on its chosen monitor, retains its bounds and continues receiving playback updates.
 Drag its title bar (or click Detach) to move it independently. Dock to Compact
 reattaches it at the starting 440 × 500 size, positioning it beside Compact.
 The detached-only Maximize button toggles Restore; docking from maximized restores

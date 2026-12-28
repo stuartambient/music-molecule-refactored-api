@@ -1,15 +1,18 @@
+import process from 'node:process';
 import { setTimeout, clearTimeout } from 'node:timers';
 import {
-  companionBounds,
+  anchoredCompanionBounds,
+  planCompanionDock,
   restoreDetachedBounds,
-  compactListsStartingSize,
-  ownerBoundsForDock
+  compactListsStartingSize
 } from '../shared/companionLists.js';
 import { applyWindowAlwaysOnTop } from './windowOnTop.js';
 export function createCompactListsWindow({
   createWindow,
   getOwner,
   getWorkArea,
+  getWorkAreas = (bounds) => [getWorkArea(bounds)],
+  platform = process.platform,
   load,
   register,
   onAction,
@@ -24,6 +27,7 @@ export function createCompactListsWindow({
     ack = 0,
     ready = false;
   let docked = true;
+  let dockSide = null;
   let detachedBounds = null;
   let applyingBounds = false;
   let warmup = null;
@@ -62,6 +66,20 @@ export function createCompactListsWindow({
       applyingBounds = previous;
     }
   };
+  const updateActivity = () => {
+    const next = !!(
+      state.minimalmode &&
+      state.player &&
+      state.miniModePlaylist &&
+      (!state.companionSuspended || !docked)
+    );
+    const changed = next !== active;
+    if (changed) {
+      active = next;
+      epoch++;
+    }
+    return changed;
+  };
   const changeDocked = (value, restoreFloating = false) => {
     if (docked === value) return;
     if (value) {
@@ -71,16 +89,13 @@ export function createCompactListsWindow({
       const finish = () => {
         size = { ...compactListsStartingSize };
         window.setMaximizable(false);
-        const owner = getOwner();
-        if (owner && !owner.isDestroyed()) {
-          const current = owner.getBounds(),
-            next = ownerBoundsForDock(current, size, getWorkArea(current));
-          if (next.x !== current.x || next.y !== current.y) owner.setBounds(next, false);
-        }
-        position();
+        updateActivity();
+        if (state.companionSuspended) dockSide = null;
+        else fitDock();
         applyingBounds = false;
         refreshAlwaysOnTop();
-        send({}, false);
+        send();
+        syncVisibility();
       };
       if (window.isMaximized()) {
         window.once('unmaximize', finish);
@@ -88,6 +103,7 @@ export function createCompactListsWindow({
       } else finish();
     } else {
       docked = false;
+      updateActivity();
       window.setMaximizable(true);
       if (restoreFloating && detachedBounds)
         applyBounds(restoreDetachedBounds(detachedBounds, getWorkArea(detachedBounds)));
@@ -98,12 +114,32 @@ export function createCompactListsWindow({
       send({}, false);
     }
   };
-  const position = () => {
-    if (!docked) return;
+  const fitDock = () => {
     const owner = getOwner();
-    if (!owner || !window || window.isDestroyed()) return;
-    const bounds = companionBounds(owner.getBounds(), size, getWorkArea(owner.getBounds()));
-    applyBounds(bounds);
+    if (!owner || owner.isDestroyed() || !window || window.isDestroyed()) return;
+    const current = owner.getBounds(),
+      plan = planCompanionDock(current, size, getWorkAreas(current));
+    const previous = applyingBounds;
+    applyingBounds = true;
+    try {
+      dockSide = plan.side;
+      size = { width: plan.bounds.width, height: plan.bounds.height };
+      if (plan.owner.x !== current.x || plan.owner.y !== current.y)
+        owner.setBounds(plan.owner, false);
+      applyBounds(plan.bounds);
+    } finally {
+      applyingBounds = previous;
+    }
+  };
+  const position = () => {
+    if (!docked || !ready || !active || state.companionSuspended) return;
+    const owner = getOwner();
+    if (!owner || owner.isDestroyed() || !window || window.isDestroyed()) return;
+    if (!dockSide) {
+      fitDock();
+      return;
+    }
+    applyBounds(anchoredCompanionBounds(owner.getBounds(), size, dockSide));
   };
   const syncVisibility = () => {
     const owner = getOwner();
@@ -145,9 +181,12 @@ export function createCompactListsWindow({
       if (applyingBounds || !ready || !active || window.isMaximized()) return;
       const bounds = window.getBounds();
       if (docked) {
+        // These platforms identify user drags with will-move. A move callback
+        // caused by native screen constraints must not detach the companion.
+        if (platform === 'win32' || platform === 'darwin') return;
         const owner = getOwner();
         if (!owner || owner.isDestroyed()) return;
-        const target = companionBounds(owner.getBounds(), bounds, getWorkArea(owner.getBounds()));
+        const target = anchoredCompanionBounds(owner.getBounds(), bounds, dockSide || 'right');
         // Programmatic following stays docked. Moving the title bar elsewhere
         // detaches, including on platforms without the will-move event.
         if (bounds.x !== target.x || bounds.y !== target.y) {
@@ -249,17 +288,7 @@ export function createCompactListsWindow({
     publish(patch, acknowledged) {
       state = { ...state, ...patch };
       ack = acknowledged;
-      const next = !!(
-        state.minimalmode &&
-        state.player &&
-        state.miniModePlaylist &&
-        !state.companionSuspended
-      );
-      const changed = next !== active;
-      if (changed) {
-        active = next;
-        epoch++;
-      }
+      const changed = updateActivity();
       if (active) ensureWindow();
       else prepareLater();
       send(changed ? state : patch, changed);
@@ -292,6 +321,7 @@ export function createCompactListsWindow({
     close() {
       cancelPreparation();
       docked = true;
+      dockSide = null;
       detachedBounds = null;
       state = {};
       ack = 0;

@@ -7,8 +7,9 @@ import { applyWindowAlwaysOnTop } from '../src/main/windowOnTop.js';
 import { EventEmitter } from 'node:events';
 import { createCompactListsWindow } from '../src/main/compactListsWindow.js';
 import {
-  companionBounds,
-  ownerBoundsForDock,
+  planCompanionDock,
+  anchoredCompanionBounds,
+  insideWorkAreas,
   restoreDetachedBounds,
   listStatePatch,
   samePlaylistEntries
@@ -105,29 +106,23 @@ class Window extends EventEmitter {
     this.emit('close', { preventDefault() {} });
   }
 }
-test('companion bounds attach right, fall back left, and stay in a negative-origin monitor', () => {
+test('initial docking fits the pair right or left and keeps aligned tops on negative-origin monitors', () => {
   assert.deepEqual(
-    companionBounds(
-      { x: 100, y: 80, width: 290 },
-      { width: 440, height: 500 },
+    planCompanionDock({ x: 100, y: 80, width: 290, height: 350 }, { width: 440, height: 500 }, [
       { x: 0, y: 0, width: 1920, height: 1040 }
-    ),
+    ]).bounds,
     { x: 390, y: 80, width: 440, height: 500 }
   );
   assert.equal(
-    companionBounds(
-      { x: 1500, y: 80, width: 290 },
-      { width: 440, height: 500 },
+    planCompanionDock({ x: 1500, y: 80, width: 290, height: 350 }, { width: 440, height: 500 }, [
       { x: 0, y: 0, width: 1920, height: 1040 }
-    ).x,
+    ]).bounds.x,
     1060
   );
   assert.deepEqual(
-    companionBounds(
-      { x: -1500, y: 900, width: 290 },
-      { width: 440, height: 500 },
+    planCompanionDock({ x: -1500, y: 900, width: 290, height: 350 }, { width: 440, height: 500 }, [
       { x: -1920, y: 0, width: 1920, height: 1040 }
-    ),
+    ]).bounds,
     { x: -1210, y: 540, width: 440, height: 500 }
   );
 });
@@ -416,6 +411,7 @@ test('move fallback detaches without will-move; detached restore stays reachable
   const owner = new Window({ x: 100, y: 80, width: 290, height: 350 });
   let child;
   const bridge = createCompactListsWindow({
+    platform: 'linux',
     getOwner: () => owner,
     getWorkArea: () => ({ x: 0, y: 0, width: 1920, height: 1040 }),
     createWindow: () => (child = new Window({ x: 0, y: 0, width: 440, height: 500 })),
@@ -501,18 +497,16 @@ test('enlarged and maximized Lists dock to the starting size without covering Co
     { x: 10, y: 10, width: 800, height: 600 },
     'Maximizing must not replace remembered normal bounds'
   );
-  const cramped = companionBounds(
+  const cramped = planCompanionDock(
     { x: 900, y: 80, width: 290, height: 350 },
     { width: 1700, height: 1300 },
-    { x: 0, y: 0, width: 1920, height: 1040 }
+    [{ x: 0, y: 0, width: 1920, height: 1040 }]
   );
-  assert.equal(overlap(cramped, { x: 900, y: 80, width: 290, height: 350 }), false);
+  assert.equal(overlap(cramped.bounds, cramped.owner), false);
   assert.notEqual(
-    ownerBoundsForDock(
-      { x: 367, y: 80, width: 290, height: 350 },
-      { width: 440, height: 500 },
+    planCompanionDock({ x: 367, y: 80, width: 290, height: 350 }, { width: 440, height: 500 }, [
       area
-    ).x,
+    ]).owner.x,
     367
   );
   validateIpcArguments('companion-lists-maximize', [], 'lists');
@@ -618,5 +612,166 @@ test('native file dialogs can lower both windows and restore Lists afterward whi
     assert.equal(owner.top, next);
     assert.equal(child.top, next);
   }
+  bridge.close();
+});
+
+test('docked movement keeps its side, size and top alignment across monitors and off-screen', () => {
+  const areas = [
+    { x: -1920, y: 0, width: 1920, height: 1040 },
+    { x: 0, y: 0, width: 1920, height: 1040 }
+  ];
+  for (const initialX of [100, 1500]) {
+    const owner = new Window({ x: initialX, y: 80, width: 290, height: 350 });
+    let child,
+      fitQueries = 0;
+    const bridge = createCompactListsWindow({
+      platform: 'win32',
+      getOwner: () => owner,
+      getWorkArea: (bounds) => areas[bounds.x < 0 ? 0 : 1],
+      getWorkAreas: () => {
+        fitQueries++;
+        return areas;
+      },
+      createWindow: () => (child = new Window({ x: 0, y: 0, width: 440, height: 500 })),
+      load() {},
+      register() {},
+      onAction() {},
+      onHide() {}
+    });
+    bridge.attach(owner);
+    bridge.publish({ minimalmode: true, player: true, miniModePlaylist: true }, 0);
+    bridge.ready(child.webContents);
+    const side = child.getBounds().x < owner.getBounds().x ? 'left' : 'right';
+    assert.equal(side, initialX === 100 ? 'right' : 'left');
+    assert.equal(fitQueries, 1);
+    child.setBounds({ ...child.getBounds(), height: 900 });
+    for (const [x, y] of [
+      [1740, 900],
+      [2100, 1100],
+      [-100, 400],
+      [-400, 800],
+      [-1800, 950],
+      [-2300, -250],
+      [100, 80]
+    ]) {
+      owner.setBounds({ x, y, width: 290, height: 350 });
+      bridge.publish({ volume: 0.5 }, 0);
+      assert.deepEqual(
+        child.getBounds(),
+        anchoredCompanionBounds(owner.getBounds(), { width: 440, height: 900 }, side),
+        'Dock offset changed at ' + x + ',' + y
+      );
+      assert.equal(child.sent.at(-1)[1].docked, true);
+    }
+    assert.equal(fitQueries, 1, 'Following must not query or fit monitor work areas');
+    // A native position notification/clamp is not a user title-bar drag on Windows.
+    child.bounds = { ...child.getBounds(), y: 0 };
+    child.emit('move');
+    assert.equal(child.sent.at(-1)[1].docked, true);
+    owner.setBounds({ x: -2100, y: 1200, width: 290, height: 350 });
+    assert.deepEqual(
+      child.getBounds(),
+      anchoredCompanionBounds(owner.getBounds(), { width: 440, height: 900 }, side)
+    );
+    bridge.setDocked(child.webContents, false);
+    bridge.setDocked(child.webContents, true);
+    assert.equal(fitQueries, 2);
+    assert.ok(insideWorkAreas(owner.getBounds(), areas));
+    assert.ok(insideWorkAreas(child.getBounds(), areas));
+    assert.equal(owner.getBounds().y, child.getBounds().y);
+    assert.equal(child.getBounds().height, 500);
+    bridge.close();
+  }
+});
+test('Dock considers adjacent monitor work areas without accepting screen gaps', () => {
+  const owner = { x: -400, y: 100, width: 290, height: 350 },
+    size = { width: 440, height: 500 };
+  const adjacent = [
+    { x: -1920, y: 0, width: 1920, height: 1040 },
+    { x: 0, y: 0, width: 1920, height: 1040 }
+  ];
+  const spanning = planCompanionDock(owner, size, adjacent);
+  assert.equal(spanning.side, 'right');
+  assert.deepEqual(spanning.owner, owner);
+  assert.equal(spanning.bounds.x, -110);
+  assert.ok(insideWorkAreas(spanning.bounds, adjacent), 'A window may span adjoining screens');
+  const gap = [
+    { x: -1920, y: 0, width: 1820, height: 1040 },
+    { x: 100, y: 0, width: 1920, height: 1040 }
+  ];
+  assert.equal(insideWorkAreas(spanning.bounds, gap), false);
+  const fitted = planCompanionDock(owner, size, gap);
+  assert.equal(fitted.side, 'left');
+  assert.ok(insideWorkAreas(fitted.bounds, gap));
+  const offset = [
+    { x: -1920, y: 200, width: 1920, height: 1080 },
+    { x: 0, y: 0, width: 1920, height: 1040 }
+  ];
+  const moved = planCompanionDock({ ...owner, y: 50 }, size, offset);
+  assert.ok(insideWorkAreas(moved.owner, offset));
+  assert.ok(insideWorkAreas(moved.bounds, offset));
+  assert.equal(moved.owner.y, moved.bounds.y);
+  assert.equal(insideWorkAreas({ x: 0, y: 0, width: 0, height: 500 }, adjacent), false);
+});
+test('expanded artwork preserves detached Lists on another monitor and suspends only docked Lists', () => {
+  const compact = { x: 100, y: 80, width: 290, height: 350 };
+  const owner = new Window(compact);
+  let child;
+  const actions = [];
+  const bridge = createCompactListsWindow({
+    getOwner: () => owner,
+    getWorkArea: () => ({ x: -1920, y: 0, width: 1920, height: 1040 }),
+    getWorkAreas: () => [
+      { x: -1920, y: 0, width: 1920, height: 1040 },
+      { x: 0, y: 0, width: 1920, height: 1040 }
+    ],
+    createWindow: () => (child = new Window({ x: 0, y: 0, width: 440, height: 500 })),
+    load() {},
+    register() {},
+    onAction: (a) => actions.push(a),
+    onHide() {}
+  });
+  bridge.attach(owner);
+  bridge.publish({ minimalmode: true, player: true, miniModePlaylist: true }, 0);
+  bridge.ready(child.webContents);
+  bridge.setDocked(child.webContents, false);
+  const floating = { x: -1500, y: 140, width: 560, height: 700 };
+  child.setBounds(floating);
+  bridge.publish({ companionSuspended: true }, 0);
+  owner.setBounds({ x: 0, y: 0, width: 1920, height: 1040 });
+  assert.equal(child.isVisible(), true);
+  assert.deepEqual(child.getBounds(), floating);
+  assert.equal(child.sent.at(-1)[1].active, true);
+  bridge.action(child.webContents, {
+    epoch: child.sent.at(-1)[1].epoch,
+    id: 1,
+    action: { type: 'playlist-clear' }
+  });
+  assert.equal(actions.length, 1);
+  bridge.publish({ currentTrack: { track_id: 'next' } }, 1);
+  assert.deepEqual(child.sent.at(-1)[1].state.currentTrack, { track_id: 'next' });
+  owner.setBounds(compact);
+  bridge.publish({ companionSuspended: false }, 1);
+  assert.deepEqual(child.getBounds(), floating);
+  bridge.setDocked(child.webContents, true);
+  bridge.publish({ companionSuspended: true }, 1);
+  const docked = { ...child.getBounds() };
+  owner.setBounds({ x: 0, y: 0, width: 1920, height: 1040 });
+  assert.equal(child.isVisible(), false);
+  assert.deepEqual(child.getBounds(), docked);
+  owner.setBounds(compact);
+  bridge.publish({ companionSuspended: false }, 1);
+  assert.equal(child.isVisible(), true);
+  bridge.setDocked(child.webContents, false);
+  child.setBounds(floating);
+  bridge.publish({ companionSuspended: true }, 1);
+  owner.setBounds({ x: 0, y: 0, width: 1920, height: 1040 });
+  bridge.setDocked(child.webContents, true);
+  assert.equal(child.isVisible(), false);
+  assert.deepEqual(owner.getBounds(), { x: 0, y: 0, width: 1920, height: 1040 });
+  owner.setBounds(compact);
+  bridge.publish({ companionSuspended: false }, 1);
+  assert.equal(child.isVisible(), true);
+  assert.equal(child.getBounds().y, owner.getBounds().y);
   bridge.close();
 });

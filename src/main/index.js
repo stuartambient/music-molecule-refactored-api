@@ -472,6 +472,7 @@ const windowPresentation = createWindowPresentation(() => mainWindow, getPrefere
 const compactLists = createCompactListsWindow({
   getOwner: () => mainWindow,
   getWorkArea: (bounds) => screen.getDisplayMatching(bounds).workArea,
+  getWorkAreas: () => screen.getAllDisplays().map(display=>display.workArea),
   createWindow: () =>
     new BrowserWindow({
       width: 440,
