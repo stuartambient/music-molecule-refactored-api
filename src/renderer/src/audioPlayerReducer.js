@@ -628,11 +628,9 @@ const audioPlayerReducer = (state, action) => {
         update: false,
         tagEditor: false,
         listType: 'playlist',
-        minimalmode: action.mode === 'append' && Boolean(state.minimalmode),
-        minimalmodeInfo:
-          action.mode === 'append' && state.minimalmode ? state.minimalmodeInfo : false,
-        miniModePlaylist:
-          action.mode === 'append' && Boolean(state.minimalmode && state.miniModePlaylist)
+        minimalmode: Boolean(state.minimalmode),
+        minimalmodeInfo: state.minimalmode ? state.minimalmodeInfo : false,
+        miniModePlaylist: Boolean(state.minimalmode && state.miniModePlaylist)
       };
       const next = { ...state, ...view, playlistTracks: queue };
       if (action.mode === 'append' && state.playbackTrack && state.active) return next;

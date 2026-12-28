@@ -116,6 +116,17 @@ window.runCases = async () => {
   assert(select().value === 'albums', 'Saved startup page not loaded');
   await change('playlist');
   assert(preference.startupPage === 'playlist' && saves.length === 1, 'Startup page not persisted');
+  assert(
+    [...select().options].some(
+      (option) => option.value === 'compact' && option.textContent === 'Compact player'
+    ),
+    'Compact startup choice is missing'
+  );
+  await change('compact');
+  assert(preference.startupPage === 'compact', 'Compact startup preference was not saved');
+  await render(<StartupPreferences key="compact-reopen" />);
+  assert(select().value === 'compact', 'Saved Compact startup preference was not restored');
+  await change('playlist');
   failSave = true;
   await change('compact');
   assert(

@@ -266,7 +266,7 @@ if (!process.versions.electron) {
       assert.equal(state.tracks.length, 4);
       assert.equal(state.active, 'known');
       assert.equal(state.library, false);
-      assert.equal(state.minimalmode, false);
+      assert.equal(state.minimalmode, true);
       assert.equal(db.prepare('SELECT count(*) AS count FROM "audio-tracks"').get().count, 1);
       console.log(
         'PASS native directory File drop expands nested audio, starts the idle Compact player without opening its panel; subsequent player drop appends and plays'

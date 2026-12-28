@@ -88,3 +88,20 @@ test('startup preference saves pass the real IPC boundary only for valid main-wi
   for (const startupPage of ['unknown', '', null, true, 7, {}, []])
     assert.throws(() => validateIpcArguments('save-preferences', [{ startupPage }], 'main'));
 });
+
+test('saved Compact startup opens the Compact player without Lists or automatic playback', () => {
+  for (const tracks of [0, 10]) {
+    const selected = initialNavigation(['D:/Music'], { tracks }, { startupPage: 'compact' });
+    const next = reducer(
+      { pause: true, playbackRequest: 7, playlistTracks: [], playbackTrack: null },
+      { type: 'initialize-startup', ...selected }
+    );
+    assert.equal(next.player, true);
+    assert.equal(next.minimalmode, true);
+    assert.equal(next.library, false);
+    assert.equal(next.miniModePlaylist, false);
+    assert.equal(next.startupWelcome, false);
+    assert.equal(next.pause, true);
+    assert.equal(next.playbackRequest, 7);
+  }
+});

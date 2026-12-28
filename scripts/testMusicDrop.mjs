@@ -172,6 +172,10 @@ test('player and Playlist drops match Explorer Play and Add across player modes 
           }).open({ id: 'equivalent', mode });
           assert.equal(dropped.library, expanded, 'Drop must preserve list visibility');
           assert.equal(opened.library, expanded, 'Explorer must preserve list visibility');
+          assert.equal(dropped.minimalmode, compact, 'Drop must preserve Compact mode');
+          assert.equal(opened.minimalmode, compact, 'Explorer must preserve Compact mode');
+          assert.equal(opened.miniModePlaylist, compact && expanded);
+          assert.equal(dropped.miniModePlaylist, compact && expanded);
           for (const key of [
             'playlistTracks',
             'active',

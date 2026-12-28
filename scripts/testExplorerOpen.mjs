@@ -1,3 +1,4 @@
+import process from 'node:process';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { EventEmitter } from 'node:events';
@@ -166,9 +167,9 @@ test('Explorer Play preserves the playlist, starts the first appended occurrence
   assert.equal(state.pause, false);
   assert.equal(state.activeList, 'playlistActive');
   assert.equal(state.listType, 'playlist');
-  assert(state.player && !state.library && !state.minimalmode && !state.miniModePlaylist);
+  assert(state.player && !state.library && state.minimalmode && !state.miniModePlaylist);
   const normal = reducer(
-    { ...initial(), playlistTracks: [] },
+    { ...initial(), minimalmode: false, playlistTracks: [] },
     { type: 'drop-tracks', tracks: [b], mode: 'play' }
   );
   assert(normal.library && !normal.minimalmode);
@@ -434,7 +435,8 @@ test('Explorer Play preserves whether Lists are visible for files and folders', 
     await controller.open({ id: 'play-view', mode: 'play' });
     assert.equal(state.library, scenario.expected);
     assert.equal(state.listType, 'playlist');
-    assert.equal(state.minimalmode, false);
+    assert.equal(state.minimalmode, true);
+    assert.equal(state.miniModePlaylist, scenario.miniModePlaylist);
     assert.deepEqual(state.playlistTracks, [a, b]);
     assert.equal(state.active, b.track_id);
     assert.equal(state.pause, false);
@@ -550,6 +552,39 @@ test('Explorer Add preserves playing and paused tracks from any playback list', 
         'pause'
       ])
         assert.equal(next[key], previous[key], key);
+    }
+  }
+});
+
+test('Explorer Play retains Compact layout and selected artwork overlay for files and folders', async () => {
+  for (const expanded of [false, true]) {
+    for (const folders of [false, true]) {
+      let state = {
+        ...initial(),
+        player: true,
+        minimalmode: true,
+        minimalmodeInfo: true,
+        library: expanded,
+        miniModePlaylist: expanded,
+        active: a.track_id,
+        playbackTrack: a,
+        playbackQueue: [a],
+        pause: false
+      };
+      const controller = createExplorerOpenController({
+        getState: () => state,
+        dispatch: (action) => (state = reducer(state, action)),
+        load: async () => ({ tracks: [b, a], folders, skippedCount: 0 })
+      });
+      await controller.open({ id: 'compact-play', mode: 'play' });
+      assert.equal(state.minimalmode, true);
+      assert.equal(state.minimalmodeInfo, true);
+      assert.equal(state.library, expanded);
+      assert.equal(state.miniModePlaylist, expanded);
+      assert.deepEqual(state.playlistTracks, [a, b, a]);
+      assert.equal(state.active, b.track_id);
+      assert.equal(state.newtrack, 1);
+      assert.equal(state.pause, false);
     }
   }
 });

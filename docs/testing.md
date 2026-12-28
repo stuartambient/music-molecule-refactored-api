@@ -128,6 +128,7 @@ Playlist is open, including after sorting/reordering or hiding and showing Lists
 Clear or load a different playlist before requesting a fresh liked-tracks load.
 An interrupted progressive load remains retryable.
 
+Explorer Play and Add, and matching file drops, preserve Compact mode and whether Lists is open. Settings → Startup page already offers Compact player.
 Compact stays 290 × 350 with or without Lists. Its Lists button now opens a
 separate attached window, initially 440 × 500, with independent width/height.
 After Compact appears, a 250 ms deferred task prepares Lists while keeping it
