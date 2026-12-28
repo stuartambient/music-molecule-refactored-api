@@ -373,6 +373,7 @@ if (!process.versions.electron) {
         false,
         'Maximize is visible while docked'
       );
+      const dockedBounds = { ...child.getBounds() };
       await js("document.querySelector('.compact-lists-dock').click()");
       await wait(
         () => js("!!document.querySelector('.compact-lists-maximize')"),
@@ -380,8 +381,8 @@ if (!process.versions.electron) {
       );
       assert.deepEqual(
         child.getBounds(),
-        floating,
-        'Detach did not restore the larger floating window'
+        dockedBounds,
+        'Detach moved away from the current docked position'
       );
       for (const width of [440, 720, 1100, 1480]) {
         child.setBounds({ x: 100, y: 80, width, height: 850 });
@@ -447,12 +448,17 @@ if (!process.versions.electron) {
         },
         { x: 230, y: 160, width: 480, height: 560 }
       );
-      child.setPosition(230, 160);
+      assert.equal(prevented, true);
+      assert.deepEqual(child.getPosition(), [230, 160]);
+      assert.deepEqual(owner.getPosition(), [-60, 160]);
+      assert.equal(await js("document.querySelector('.compact-lists').dataset.docked"), 'true');
+      await js("document.querySelector('.compact-lists-dock').click()");
       await wait(
         () => js("document.querySelector('.compact-lists').dataset.docked==='false'"),
-        'Dragging did not detach Lists'
+        'Detach did not release Lists'
       );
-      assert.equal(prevented, false);
+      child.setPosition(330, 200);
+      assert.deepEqual(owner.getPosition(), [-60, 160]);
       await js("document.querySelector('.compact-lists-dock').click()");
       await wait(
         () => js("document.querySelector('.compact-lists').dataset.docked==='true'"),

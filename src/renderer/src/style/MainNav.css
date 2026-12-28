@@ -355,3 +355,19 @@
 .main-nav--minimal {
   color: var(--main-nav-font-color);
 }
+
+#mini-mode-playlist.is-loading svg {
+  animation: compact-lists-opening 0.9s linear infinite;
+  transform-origin: center;
+}
+@keyframes compact-lists-opening {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #mini-mode-playlist.is-loading svg {
+    animation: none;
+    opacity: 0.65;
+  }
+}

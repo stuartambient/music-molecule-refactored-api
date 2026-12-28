@@ -132,17 +132,20 @@ Compact stays 290 × 350 with or without Lists. Its Lists button now opens a
 separate attached window, initially 440 × 500, with independent width/height.
 After Compact appears, a 250 ms deferred task prepares Lists while keeping it
 hidden. An immediate Show Lists skips that delay; leaving Compact or quitting
-cancels pending preparation. The prepared renderer is reused when opened.
+cancels pending preparation. The prepared renderer is reused when opened. The Compact Lists icon rotates only
+while a requested Lists window is waiting for its renderer, then becomes static
+when ready, cancelled or closed. Background preparation does not animate it.
 Initial opening and Dock fit the pair using all monitor work areas. While docked,
 Lists keeps its chosen side, dimensions and top alignment as Compact moves,
 including across monitors and partly off-screen. It does not flip sides, shrink
 or clamp vertically during dragging. Dock fits both windows together.
 Expanded artwork hides docked Lists temporarily. Detached Lists stays visible
 on its chosen monitor, retains its bounds and continues receiving playback updates.
-Drag its title bar (or click Detach) to move it independently. Dock to Compact
+Dragging docked Lists moves Compact along with it, keeping their alignment.
+Click Detach before moving Lists independently. Dock to Compact
 reattaches it at the starting 440 × 500 size, positioning it beside Compact.
 The detached-only Maximize button toggles Restore; docking from maximized restores
-the window before attaching it. Detach restores the previous floating size.
+the window before attaching it. Detach leaves Lists at its current docked position and size; it does not restore an earlier floating position.
 At 600, 960 and 1400 pixels, Tracks/Playlist reveal the same extra fields and shared
 horizontal scrolling as full-size Lists. Detached position, size and docking mode stay in the session,
 including hide/reopen and full/Compact switches. It hides with Compact. Closing Lists keeps playback running. Its size, tab, search, expanded

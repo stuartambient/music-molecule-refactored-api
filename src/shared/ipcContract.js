@@ -81,6 +81,7 @@ export const ipcContracts = {
     [
       'companion-lists-action',
       'companion-lists-hidden',
+      'companion-lists-loading',
       'visualizer-visibility',
       'playlist-load-progress',
       'explorer-open',

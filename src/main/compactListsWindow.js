@@ -17,6 +17,7 @@ export function createCompactListsWindow({
   register,
   onAction,
   onHide,
+  onLoading = () => {},
   scheduleWarmup = (callback) => setTimeout(callback, 250),
   cancelWarmup = clearTimeout
 }) {
@@ -31,6 +32,13 @@ export function createCompactListsWindow({
   let detachedBounds = null;
   let applyingBounds = false;
   let warmup = null;
+  let reportedLoading = false;
+  const reportLoading = () => {
+    const loading = active && !ready;
+    if (loading === reportedLoading) return;
+    reportedLoading = loading;
+    onLoading(loading);
+  };
   const cancelPreparation = () => {
     if (warmup !== null) cancelWarmup(warmup);
     warmup = null;
@@ -80,10 +88,9 @@ export function createCompactListsWindow({
     }
     return changed;
   };
-  const changeDocked = (value, restoreFloating = false) => {
+  const changeDocked = (value) => {
     if (docked === value) return;
     if (value) {
-      detachedBounds = window.isMaximized() ? window.getNormalBounds() : window.getBounds();
       docked = true;
       applyingBounds = true;
       const finish = () => {
@@ -105,9 +112,7 @@ export function createCompactListsWindow({
       docked = false;
       updateActivity();
       window.setMaximizable(true);
-      if (restoreFloating && detachedBounds)
-        applyBounds(restoreDetachedBounds(detachedBounds, getWorkArea(detachedBounds)));
-      else detachedBounds = window.getBounds();
+      detachedBounds = window.getBounds();
       const bounds = window.getBounds();
       size = { width: bounds.width, height: bounds.height };
       refreshAlwaysOnTop();
@@ -141,6 +146,16 @@ export function createCompactListsWindow({
     }
     applyBounds(anchoredCompanionBounds(owner.getBounds(), size, dockSide));
   };
+  const movePairFromLists = (bounds) => {
+    const owner = getOwner();
+    if (!owner || owner.isDestroyed() || state.companionSuspended) return;
+    const current = owner.getBounds();
+    const target = anchoredCompanionBounds(current, size, dockSide || 'right');
+    const x = current.x + bounds.x - target.x;
+    const y = current.y + bounds.y - target.y;
+    if (x !== current.x || y !== current.y) owner.setBounds({ ...current, x, y }, false);
+    position();
+  };
   const syncVisibility = () => {
     const owner = getOwner();
     if (!window || window.isDestroyed() || !owner) return;
@@ -154,6 +169,7 @@ export function createCompactListsWindow({
       if (showing) window.showInactive();
       if (showing || window.isAlwaysOnTop() !== owner.isAlwaysOnTop()) refreshAlwaysOnTop();
     } else window.hide();
+    reportLoading();
   };
   const ensureWindow = () => {
     cancelPreparation();
@@ -174,28 +190,33 @@ export function createCompactListsWindow({
       refreshAlwaysOnTop();
       send({}, false);
     });
-    window.on('will-move', () => {
-      if (ready && active && !applyingBounds) changeDocked(false);
+    window.on('will-move', (event, bounds) => {
+      if (!docked || !ready || !active || applyingBounds) return;
+      // Windows permits cancelling the native child move and moving the pair
+      // instead. Other platforms synchronize after the native move event.
+      if (platform === 'win32') {
+        event.preventDefault();
+        movePairFromLists(bounds);
+      }
     });
     window.on('move', () => {
       if (applyingBounds || !ready || !active || window.isMaximized()) return;
       const bounds = window.getBounds();
       if (docked) {
-        // These platforms identify user drags with will-move. A move callback
-        // caused by native screen constraints must not detach the companion.
-        if (platform === 'win32' || platform === 'darwin') return;
+        // Windows handles user drags in will-move; ignore native constraint
+        // notifications and programmatic following here.
+        if (platform === 'win32') return;
         const owner = getOwner();
         if (!owner || owner.isDestroyed()) return;
         const target = anchoredCompanionBounds(owner.getBounds(), bounds, dockSide || 'right');
-        // Programmatic following stays docked. Moving the title bar elsewhere
-        // detaches, including on platforms without the will-move event.
+        // A title-bar move keeps the pair attached. Only Detach releases it.
         if (bounds.x !== target.x || bounds.y !== target.y) {
           if (bounds.width !== size.width || bounds.height !== size.height) {
             size = { width: bounds.width, height: bounds.height };
             position();
             return;
           }
-          changeDocked(false);
+          movePairFromLists(bounds);
         }
       }
       if (!docked) detachedBounds = bounds;
@@ -210,6 +231,7 @@ export function createCompactListsWindow({
     window.on('close', (event) => {
       event.preventDefault();
       active = false;
+      reportLoading();
       epoch++;
       window.hide();
       send();
@@ -218,6 +240,7 @@ export function createCompactListsWindow({
     window.webContents.on('render-process-gone', () => {
       ready = false;
       active = false;
+      reportLoading();
       onHide();
       window.destroy();
       window = undefined;
@@ -228,6 +251,7 @@ export function createCompactListsWindow({
       if (window !== loading) return;
       active = false;
       ready = false;
+      reportLoading();
       window.destroy();
       window = undefined;
       onHide();
@@ -281,6 +305,7 @@ export function createCompactListsWindow({
       owner.once('closed', () => {
         cancelPreparation();
         active = false;
+        reportLoading();
         if (window && !window.isDestroyed()) window.destroy();
         window = undefined;
       });
@@ -305,7 +330,7 @@ export function createCompactListsWindow({
       if (this.owns(sender) && active && request.epoch === epoch) onAction(request);
     },
     setDocked(sender, value) {
-      if (this.owns(sender) && active) changeDocked(value, true);
+      if (this.owns(sender) && active) changeDocked(value);
     },
     toggleMaximized(sender) {
       if (!this.owns(sender) || !active || docked) return;
@@ -328,6 +353,7 @@ export function createCompactListsWindow({
       ready = false;
       epoch++;
       active = false;
+      reportLoading();
       if (window && !window.isDestroyed()) window.destroy();
       window = undefined;
     }

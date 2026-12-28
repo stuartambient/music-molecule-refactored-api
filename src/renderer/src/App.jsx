@@ -35,7 +35,7 @@ function App() {
   useTrayPlayback(state, dispatch);
   useVisualizer(state);
   const [artworkExpanded, setArtworkExpanded] = useState(false);
-  useCompactLists(state, dispatch, artworkExpanded);
+  const compactListsLoading = useCompactLists(state, dispatch, artworkExpanded);
   const [tagsVisited, setTagsVisited] = useState(false);
   useEffect(() => {
     if (state.tagEditor) setTagsVisited(true);
@@ -403,7 +403,7 @@ function App() {
         </div>
       )}
       {state.player && !state.library && !state.minimalmode ? null : (
-        <MainNav onClick={handleMainNav} />
+        <MainNav onClick={handleMainNav} compactListsLoading={compactListsLoading} />
       )}
       {/* {state.home && !state.minimalmode && <Home />} */}
       <Home />

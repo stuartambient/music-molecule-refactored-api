@@ -1,4 +1,4 @@
-/* global window, document, EventTarget, Event, PointerEvent, requestAnimationFrame */
+/* global window, document, EventTarget, Event, PointerEvent, requestAnimationFrame, getComputedStyle */
 /* eslint-disable react-refresh/only-export-components -- Disposable UI fixture. */
 import React, { act, useReducer, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -77,6 +77,8 @@ window.ipcApi = {
   })
 };
 function Fixture() {
+  const [listsLoading, setListsLoading] = useState(false);
+  window.setListsLoading = (value) => act(async () => setListsLoading(value));
   const [artworkOpen, setArtworkOpen] = useState(false);
   window.showArtworkPreview = (enabled) => act(async () => setArtworkOpen(enabled));
   const [value, send] = useReducer(reducer, {
@@ -115,7 +117,7 @@ function Fixture() {
       <div
         className={`container ${state.mainTheme} ${state.minimalmode ? 'container-minimal' : 'container-player'} ${state.miniModePlaylist ? 'container-mini-expanded' : ''}`}
       >
-        <MainNav onClick={() => {}} />
+        <MainNav onClick={() => {}} compactListsLoading={listsLoading} />
         <Player
           onExpandArtwork={() => {
             expands++;
@@ -503,6 +505,25 @@ window.miniPlayerTests = (async () => {
     await frame();
     await frame();
   };
+  await send({ type: 'player-minimode', minimalmode: true, player: true, home: false });
+  await send({ type: 'mini-mode-playlist', miniModePlaylist: true, library: true });
+  await window.setListsLoading(true);
+  const listsButton = document.querySelector('#mini-mode-playlist');
+  assert(listsButton.getAttribute('aria-busy') === 'true', 'Lists opening has no busy state');
+  assert(
+    getComputedStyle(listsButton.querySelector('svg')).animationName === 'compact-lists-opening',
+    'Lists opening icon does not rotate'
+  );
+  await window.setListsLoading(false);
+  assert(!listsButton.classList.contains('is-loading'), 'Lists icon kept rotating after ready');
+  await send({ type: 'mini-mode-playlist', miniModePlaylist: false, library: false });
+  assert(
+    getComputedStyle(listsButton.querySelector('svg')).animationName === 'none',
+    'Closed Lists icon is animated'
+  );
+  results.push(
+    'PASS Compact Lists icon rotates during opening and remains still after ready or closed'
+  );
   // The preceding playlist checks can unload playback; this check requires a selected track.
   await send({
     type: 'select-track',

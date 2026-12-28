@@ -91,7 +91,7 @@ function ListsSurface({ active, epoch, docked, maximized }) {
     >
       <header
         className="compact-lists-header"
-        title={docked ? 'Drag to detach Lists' : 'Drag to move Lists'}
+        title={docked ? 'Drag to move Compact and Lists' : 'Drag to move Lists'}
       >
         <span>
           music molecule <b>/ Lists</b>
@@ -101,7 +101,7 @@ function ListsSurface({ active, epoch, docked, maximized }) {
             className="compact-lists-dock"
             type="button"
             aria-label={docked ? 'Detach Lists' : 'Dock to Compact'}
-            title={docked ? 'Detach Lists — or drag the title bar' : 'Dock to Compact'}
+            title={docked ? 'Detach Lists to move it independently' : 'Dock to Compact'}
             onClick={() => window.ipcApi.companionListsDock(!docked)}
           >
             {docked ? 'Detach' : 'Dock'}

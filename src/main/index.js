@@ -510,6 +510,10 @@ const compactLists = createCompactListsWindow({
   onHide: () => {
     if (mainWindow && !mainWindow.isDestroyed())
       mainWindow.webContents.send('companion-lists-hidden');
+  },
+  onLoading: (loading) => {
+    if (mainWindow && !mainWindow.isDestroyed())
+      mainWindow.webContents.send('companion-lists-loading', loading);
   }
 });
 guardedIpc.on('companion-lists-state', (_event, patch, ack) => compactLists.publish(patch, ack));

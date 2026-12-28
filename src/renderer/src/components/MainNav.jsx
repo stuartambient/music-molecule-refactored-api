@@ -17,7 +17,7 @@ import '../style/MainNav.css';
 import MetadataUpdateReport from './MetadataUpdateReport';
 import CatalogUpdateResult from './CatalogUpdateResult';
 
-const MainNav = ({ onClick }) => {
+const MainNav = ({ onClick, compactListsLoading = false }) => {
   const { state, dispatch } = useAudioPlayer();
   const [menuHelpOpen, setMenuHelpOpen] = useState(false);
   const [updateOption, setUpdateOption] = useState(null);
@@ -290,9 +290,25 @@ const MainNav = ({ onClick }) => {
             <li
               onClick={onClick}
               id="mini-mode-playlist"
-              title={state.miniModePlaylist ? 'Hide Lists' : 'Show Lists'}
-              aria-label={state.miniModePlaylist ? 'Hide Lists' : 'Show Lists'}
-              className={state.miniModePlaylist ? 'playlist-btn on' : 'playlist-btn'}
+              title={
+                compactListsLoading
+                  ? 'Opening Lists…'
+                  : state.miniModePlaylist
+                    ? 'Hide Lists'
+                    : 'Show Lists'
+              }
+              aria-label={
+                compactListsLoading
+                  ? 'Opening Lists…'
+                  : state.miniModePlaylist
+                    ? 'Hide Lists'
+                    : 'Show Lists'
+              }
+              aria-busy={compactListsLoading}
+              className={classNames('playlist-btn', {
+                on: state.miniModePlaylist,
+                'is-loading': compactListsLoading
+              })}
             >
               <FaListUl />
             </li>

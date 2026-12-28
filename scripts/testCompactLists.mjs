@@ -344,7 +344,7 @@ test('early Show Lists bypasses preparation; exit, minimize and shutdown cancel 
   }
 });
 
-test('dragging detaches Lists; floating size/position survive hiding and mode switches, and Dock resumes following', () => {
+test('Detach enables independent movement; floating bounds survive hiding and Dock resumes following', () => {
   const owner = new Window({ x: 100, y: 80, width: 290, height: 350 });
   let child;
   const bridge = createCompactListsWindow({
@@ -360,6 +360,7 @@ test('dragging detaches Lists; floating size/position survive hiding and mode sw
   bridge.publish({ minimalmode: true, player: true, miniModePlaylist: true }, 0);
   bridge.ready(child.webContents);
   assert.equal(child.sent.at(-1)[1].docked, true);
+  bridge.setDocked(child.webContents, false);
   let prevented = false;
   child.emit(
     'will-move',
@@ -398,16 +399,13 @@ test('dragging detaches Lists; floating size/position survive hiding and mode sw
   owner.emit('move');
   assert.equal(child.getBounds().x, 790);
   assert.equal(child.sent.at(-1)[1].docked, true, 'Following must not trigger detachment');
+  const dockedBounds = { ...child.getBounds() };
   bridge.setDocked(child.webContents, false);
-  assert.deepEqual(
-    child.getBounds(),
-    floating,
-    'Detach restores the previous floating size and position'
-  );
+  assert.deepEqual(child.getBounds(), dockedBounds, 'Detach stays in the current docked position');
   assert.equal(child.sent.at(-1)[1].docked, false);
   bridge.close();
 });
-test('move fallback detaches without will-move; detached restore stays reachable after monitor changes', () => {
+test('native move fallback moves the docked pair; explicit Detach restores independently', () => {
   const owner = new Window({ x: 100, y: 80, width: 290, height: 350 });
   let child;
   const bridge = createCompactListsWindow({
@@ -424,6 +422,9 @@ test('move fallback detaches without will-move; detached restore stays reachable
   bridge.publish({ minimalmode: true, player: true, miniModePlaylist: true }, 0);
   bridge.ready(child.webContents);
   child.setBounds({ x: 800, y: 180, width: 440, height: 500 });
+  assert.equal(child.sent.at(-1)[1].docked, true);
+  assert.deepEqual(owner.getBounds(), { x: 510, y: 180, width: 290, height: 350 });
+  bridge.setDocked(child.webContents, false);
   assert.equal(child.sent.at(-1)[1].docked, false);
   child.setBounds({ x: -1800, y: 180, width: 440, height: 500 });
   bridge.publish({ miniModePlaylist: false }, 0);
@@ -491,11 +492,12 @@ test('enlarged and maximized Lists dock to the starting size without covering Co
   assert.equal(child.getBounds().width, 440);
   assert.equal(child.getBounds().height, 500);
   assert.equal(overlap(owner.getBounds(), child.getBounds()), false);
+  const dockedBounds = { ...child.getBounds() };
   bridge.setDocked(child.webContents, false);
   assert.deepEqual(
     child.getBounds(),
-    { x: 10, y: 10, width: 800, height: 600 },
-    'Maximizing must not replace remembered normal bounds'
+    dockedBounds,
+    'Detach retains the newly docked bounds after maximizing'
   );
   const cramped = planCompanionDock(
     { x: 900, y: 80, width: 290, height: 350 },
@@ -774,4 +776,107 @@ test('expanded artwork preserves detached Lists on another monitor and suspends 
   assert.equal(child.isVisible(), true);
   assert.equal(child.getBounds().y, owner.getBounds().y);
   bridge.close();
+});
+test('Windows dragging docked Lists moves both windows and only Detach permits independent dragging', () => {
+  for (const x of [100, 1500]) {
+    const owner = new Window({ x, y: 80, width: 290, height: 350 });
+    let child;
+    const bridge = createCompactListsWindow({
+      platform: 'win32',
+      getOwner: () => owner,
+      getWorkArea: () => ({ x: 0, y: 0, width: 1920, height: 1040 }),
+      createWindow: () => (child = new Window({ x: 0, y: 0, width: 440, height: 500 })),
+      load() {},
+      register() {},
+      onAction() {},
+      onHide() {}
+    });
+    bridge.attach(owner);
+    bridge.publish({ minimalmode: true, player: true, miniModePlaylist: true }, 0);
+    bridge.ready(child.webContents);
+    child.setBounds({ ...child.getBounds(), height: 850 });
+    const offset = child.getBounds().x - owner.getBounds().x;
+    for (const [dx, dy] of [
+      [-2000, 900],
+      [1300, -1200],
+      [400, 180]
+    ]) {
+      const before = { ...owner.getBounds() };
+      let prevented = false;
+      child.emit(
+        'will-move',
+        {
+          preventDefault() {
+            prevented = true;
+          }
+        },
+        { ...child.getBounds(), x: child.getBounds().x + dx, y: child.getBounds().y + dy }
+      );
+      assert.equal(prevented, true);
+      assert.deepEqual(owner.getBounds(), { ...before, x: before.x + dx, y: before.y + dy });
+      assert.equal(child.getBounds().x, owner.getBounds().x + offset);
+      assert.equal(child.getBounds().y, owner.getBounds().y);
+      assert.equal(child.getBounds().height, 850);
+      assert.equal(child.sent.at(-1)[1].docked, true);
+    }
+    bridge.setDocked(child.webContents, false);
+    const before = { ...owner.getBounds() };
+    let prevented = false;
+    child.emit(
+      'will-move',
+      {
+        preventDefault() {
+          prevented = true;
+        }
+      },
+      { x: 700, y: 160, width: 440, height: 850 }
+    );
+    child.setBounds({ x: 700, y: 160, width: 440, height: 850 });
+    assert.equal(prevented, false);
+    assert.deepEqual(owner.getBounds(), before);
+    assert.equal(child.sent.at(-1)[1].docked, false);
+    bridge.close();
+  }
+});
+test('Lists loading reports actual renderer readiness and clears on cancel, failure and warm reopen', async () => {
+  const owner = new Window({ x: 100, y: 80, width: 290, height: 350 });
+  let child, rejectLoad;
+  const statuses = [];
+  const bridge = createCompactListsWindow({
+    getOwner: () => owner,
+    getWorkArea: () => ({ x: 0, y: 0, width: 1920, height: 1040 }),
+    createWindow: () => (child = new Window({ x: 0, y: 0, width: 440, height: 500 })),
+    load: () =>
+      new Promise((_resolve, reject) => {
+        rejectLoad = reject;
+      }),
+    register() {},
+    onAction() {},
+    onHide() {},
+    onLoading: (value) => statuses.push(value)
+  });
+  bridge.attach(owner);
+  bridge.publish({ minimalmode: true, player: true, miniModePlaylist: true }, 0);
+  assert.deepEqual(statuses, [true]);
+  bridge.publish({ pause: true }, 0);
+  assert.deepEqual(statuses, [true], 'Playback updates must not restart the loading animation');
+  bridge.publish({ miniModePlaylist: false }, 0);
+  assert.deepEqual(statuses, [true, false]);
+  bridge.publish({ miniModePlaylist: true }, 0);
+  bridge.ready(child.webContents);
+  assert.deepEqual(statuses, [true, false, true, false]);
+  assert.equal(child.isVisible(), true);
+  bridge.publish({ miniModePlaylist: false }, 0);
+  bridge.publish({ miniModePlaylist: true }, 0);
+  assert.deepEqual(statuses, [true, false, true, false], 'Ready windows do not flash a loader');
+  bridge.close();
+  bridge.publish({ minimalmode: true, player: true, miniModePlaylist: true }, 0);
+  assert.equal(statuses.at(-1), true);
+  rejectLoad(new Error('Synthetic Lists load failure'));
+  await Promise.resolve();
+  assert.equal(statuses.at(-1), false);
+  assert.equal(child.isDestroyed(), true);
+  bridge.close();
+  assert.equal(canRequest('main', 'events', 'companion-lists-loading'), true);
+  assert.equal(canRequest('lists', 'events', 'companion-lists-loading'), false);
 });
