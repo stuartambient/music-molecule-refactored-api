@@ -11,12 +11,16 @@ if (!process.versions.electron) {
   try {
     const env = { ...process.env, MM_COMPANION_TEST: root };
     delete env.ELECTRON_RUN_AS_NODE;
-    const run = require('node:child_process').spawnSync(require('electron'), [__filename], {
-      env,
-      stdio: 'inherit',
-      windowsHide: true,
-      timeout: 60000
-    });
+    const run = require('node:child_process').spawnSync(
+      require('electron'),
+      [__filename, ...process.argv.slice(2)],
+      {
+        env,
+        stdio: 'inherit',
+        windowsHide: true,
+        timeout: 60000
+      }
+    );
     if (run.error) throw run.error;
     process.exitCode = run.status ?? 1;
   } finally {
@@ -322,6 +326,101 @@ if (!process.versions.electron) {
         owner.webContents.executeJavaScript(
           'window.fixtureDispatch(' + JSON.stringify(action) + ')'
         );
+      if (process.argv.includes('--follow')) {
+        // Keep target calculation real, but finish scrolling in this hidden window
+        // without depending on Chromium's off-screen animation scheduling.
+        await js(
+          "const scrollTo=Element.prototype.scrollTo;Element.prototype.scrollTo=function(options,...args){return scrollTo.call(this,typeof options==='object'?{...options,behavior:'instant'}:options,...args)};void 0"
+        );
+        await send({ type: 'load-playlist', playlistTracks: tracks.slice(0, 12) });
+        await send({ type: 'mini-mode-playlist', miniModePlaylist: true, library: true });
+        for (const docked of [true, false]) {
+          bridge.setDocked(child.webContents, docked);
+          child.setSize(440, 300);
+          for (const kind of ['files', 'playlist']) {
+            await send({ type: 'set-list-type', listType: kind });
+            await wait(
+              () => js("!!document.querySelector('.compact-follow-track')"),
+              'Follow control is missing'
+            );
+            if ((await state()).listScroll)
+              await js("document.querySelector('.compact-follow-track').click()");
+            await wait(
+              async () => !(await state()).listScroll,
+              'Follow off did not reach playback owner'
+            );
+            const rows = (await state())[kind === 'files' ? 'tracks' : 'playlistTracks'];
+            const playbackList = kind === 'files' ? 'tracklistActive' : 'playlistActive';
+            await send({
+              type: 'select-track',
+              track: rows[0],
+              index: 0,
+              list: playbackList,
+              queue: rows,
+              play: true
+            });
+            const scroller = kind === 'files' ? '.files-list' : '.playlist-list';
+            await wait(
+              () => js("!!document.querySelector('" + scroller + "')"),
+              'Follow test scroller missing'
+            );
+            await js(
+              "document.querySelector('" +
+                scroller +
+                "').scrollTop=500;document.querySelector('" +
+                scroller +
+                "').dispatchEvent(new Event('scroll'))"
+            );
+            await sleep(100);
+            const browsing = await js("document.querySelector('" + scroller + "').scrollTop");
+            assert.ok(browsing > 80, 'Follow test did not scroll away');
+            await send({
+              type: 'select-track',
+              track: rows[1],
+              index: 1,
+              list: playbackList,
+              queue: rows,
+              play: true
+            });
+            await sleep(100);
+            assert.ok(
+              Math.abs(
+                (await js("document.querySelector('" + scroller + "').scrollTop")) - browsing
+              ) < 5,
+              'Follow off moved the browsing position'
+            );
+            await js("document.querySelector('.compact-follow-track').click()");
+            await wait(
+              async () => (await state()).listScroll === true,
+              'Follow on did not reach playback owner'
+            );
+            await wait(
+              () =>
+                js(
+                  "(()=>{const list=document.querySelector('" +
+                    scroller +
+                    "'),row=list.querySelector('.item.active');return !!row && row.getBoundingClientRect().top>=list.getBoundingClientRect().top-2 && row.getBoundingClientRect().bottom<=list.getBoundingClientRect().bottom+2})()"
+                ),
+              'Follow on did not return to playback: ' + kind + ' docked=' + docked
+            );
+            assert.equal(
+              await js(
+                "document.querySelector('.compact-follow-track').getAttribute('aria-pressed')"
+              ),
+              'true'
+            );
+          }
+        }
+
+        assert.equal(errors.length, 0, errors.join('\n'));
+        console.log(
+          'PASS: Compact follow playback — Tracks and Playlist, docked and detached, Off retains browsing and On returns to playback'
+        );
+        owner.destroy();
+        bridge.close();
+        app.quit();
+        return;
+      }
       assert.equal(await js('typeof window.ipcApi.mpvLoad'), 'undefined');
       let layout = await js(
         "(()=>{const c=document.querySelector('.compact-lists').getBoundingClientRect(),r=document.querySelector('.results').getBoundingClientRect();return {width:c.width,height:c.height,top:r.top,bottom:r.bottom}})()"

@@ -361,3 +361,47 @@
   outline: 1px solid var(--ui-focus);
   outline-offset: 0;
 }
+
+/* Keep follow playback beside the sort controls, to the left of Compact tabs. */
+.container-mini-expanded .media-menu--minimal:has(.compact-follow-track) {
+  grid-template-columns: 1.5rem 1.5rem minmax(0, 1fr);
+  grid-template-areas: 'form form form' 'scrolloption sortmenu tabs';
+}
+.container-mini-expanded
+  .media-menu--minimal:has(.compact-follow-track):not([data-playlist])
+  .tabs {
+  grid-column: 3;
+}
+.container-mini-expanded .media-menu--minimal[data-playlist]:has(.compact-follow-track) {
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  grid-template-areas: 'form form' 'scrolloption tabs';
+}
+.compact-follow-track {
+  grid-area: scrolloption;
+  align-self: end;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--list-scroll-inactive);
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+.compact-follow-track svg {
+  width: 16px;
+  height: 16px;
+}
+.compact-follow-track[aria-pressed='true'] {
+  color: var(--list-scroll-active);
+}
+.compact-follow-track:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.compact-follow-track:focus-visible {
+  outline: 1px solid var(--ui-focus);
+  outline-offset: -1px;
+}

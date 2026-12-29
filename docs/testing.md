@@ -155,12 +155,15 @@ as preferences. Full-player Lists stays in the main window. Compact and Lists sh
 the Always on Top setting in docked and detached modes; file dialogs temporarily
 lower both windows, then restore their current setting.
 
+The Tracks and Playlist toolbars include the shared Follow playing track toggle to the left of their tabs. Check that Off preserves browsing while tracks change, and On returns to the playing track, for docked and detached Lists.
+
 Rows use compact one-line Artist / Title / Album fields with full text on hover.
 The existing mini-player fixture checks toolbar fit and row styling in every
 main theme, alongside native slider-drag and artwork checks.
 
 Run `node --test scripts/testCompactLists.mjs` for attachment/lifecycle and IPC
 permission checks. After a development build, run
+`node scripts/testCompactFollowUi.cjs` to check follow scrolling on Tracks and Playlist in docked and detached modes. Run
 `node scripts/testCompactListsUi.cjs` for two isolated Electron renderers:
 selection, playback highlight synchronization, progressive Likes loading,
 shuffle/restore, keyboard reordering, saved M3U order, independent resizing,

@@ -195,6 +195,22 @@ const MediaMenu = ({
           </li>
         </>
       )}
+      {state.miniModePlaylist && ['files', 'playlist'].includes(state.listType) && (
+        <button
+          type="button"
+          className="compact-follow-track"
+          aria-label="Follow playing track"
+          aria-pressed={Boolean(state.listScroll)}
+          title={
+            state.listScroll
+              ? 'Follow playing track: on — click to browse without automatic scrolling'
+              : 'Follow playing track: off — click to return to the playing track and follow it'
+          }
+          onClick={handleScrollOption}
+        >
+          <LuScrollText aria-hidden="true" />
+        </button>
+      )}
       {state.miniModePlaylist && ['files', 'albums'].includes(state.listType) && (
         <li className="compact-sort-menu" aria-label="Sort order">
           {['DESC', 'ASC'].map((order) => {

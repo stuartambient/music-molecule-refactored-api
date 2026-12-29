@@ -451,6 +451,27 @@ window.miniPlayerTests = (async () => {
       );
       for (const tab of document.querySelectorAll('.tabs .tab'))
         assert(tab.getBoundingClientRect().top >= search.bottom, 'Compact tabs overlap search');
+      const follow = document.querySelector('.compact-follow-track');
+      assert(
+        Boolean(follow) === (listType === 'files'),
+        'Follow control appears on the wrong Compact tab'
+      );
+      if (follow) {
+        const rect = follow.getBoundingClientRect();
+        const tabs = document.querySelector('.tabs').getBoundingClientRect();
+        const sort = document.querySelector('.compact-sort-menu').getBoundingClientRect();
+        assert(
+          rect.width > 0 &&
+            rect.left >= menu.left &&
+            rect.right <= sort.left &&
+            sort.right <= tabs.left,
+          'Compact follow/sort controls overlap at 290px'
+        );
+        assert(
+          follow.title && follow.getAttribute('aria-label') === 'Follow playing track',
+          'Follow control has no explanation'
+        );
+      }
       const sorts = document.querySelectorAll('.compact-sort-menu button');
       const sortBox = document.querySelector('.compact-sort-menu').getBoundingClientRect();
       const tabBox = document.querySelector('.tabs').getBoundingClientRect();
