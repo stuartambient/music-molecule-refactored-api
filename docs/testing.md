@@ -173,3 +173,5 @@ both playback engines, expanded albums, context-menu editing, file dialogs,
 monitor-edge movement and minimizing/restoring before merging the prototype.
 
 `node scripts/testTrackSearch.cjs` checks the pinned playing-track search row in regular Lists and Compact docked/detached layouts at 290, 440, 720, 1100 and 1480 pixels, including hover text, menu placement, scrolling and uninterrupted playback.
+
+`node scripts/testCompactModeUi.cjs` checks that regular/Tags navigation hides detached Compact Lists even when navigation omits the Compact flags. Scan refreshes and delayed close notifications must not reopen it or hide regular Lists. Returning to Compact retains the session docking choice and position.

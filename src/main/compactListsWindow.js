@@ -28,6 +28,7 @@ export function createCompactListsWindow({
     ack = 0,
     ready = false;
   let docked = true;
+  let presentationCompact = null;
   let dockSide = null;
   let detachedBounds = null;
   let applyingBounds = false;
@@ -76,6 +77,7 @@ export function createCompactListsWindow({
   };
   const updateActivity = () => {
     const next = !!(
+      presentationCompact !== false &&
       state.minimalmode &&
       state.player &&
       state.miniModePlaylist &&
@@ -260,6 +262,7 @@ export function createCompactListsWindow({
   const canPrepare = () => {
     const owner = getOwner();
     return (
+      presentationCompact !== false &&
       state.minimalmode &&
       state.player &&
       !state.companionSuspended &&
@@ -295,6 +298,16 @@ export function createCompactListsWindow({
   return {
     getWindow: () => window,
     refreshAlwaysOnTop,
+    setCompactMode(compact) {
+      presentationCompact = compact;
+      if (!compact) cancelPreparation();
+      const changed = updateActivity();
+      if (active) ensureWindow();
+      send(changed ? state : {}, changed);
+      syncVisibility();
+      reportLoading();
+      if (compact) prepareLater();
+    },
     owns: (sender) => !!window && !window.isDestroyed() && window.webContents === sender,
     attach(owner) {
       owner.on('move', position);
@@ -346,6 +359,7 @@ export function createCompactListsWindow({
     close() {
       cancelPreparation();
       docked = true;
+      presentationCompact = null;
       dockSide = null;
       detachedBounds = null;
       state = {};

@@ -28,9 +28,11 @@ export default function useCompactLists(state, dispatch, suspended = false) {
     const loadingStatus = window.ipcApi.on('companion-lists-loading', (value) =>
       setLoading(value === true)
     );
-    const hidden = window.ipcApi.on('companion-lists-hidden', () =>
-      dispatch({ type: 'mini-mode-playlist', miniModePlaylist: false, library: false })
-    );
+    const hidden = window.ipcApi.on('companion-lists-hidden', () => {
+      // An old native close notification must not hide Lists in regular mode.
+      if (current.current.minimalmode)
+        dispatch({ type: 'mini-mode-playlist', miniModePlaylist: false, library: false });
+    });
     return () => {
       action();
       hidden();
@@ -43,7 +45,16 @@ export default function useCompactLists(state, dispatch, suspended = false) {
       dispatch({ type: 'playlist-loading', loading: false });
     // Keep ordinary full-player sessions free of companion snapshot traffic.
     if (!state.minimalmode && !previous.current.minimalmode) return;
-    const snapshot = { ...state, companionSuspended: suspended };
+    const snapshot = {
+      ...state,
+      // set-page intentionally clears omitted flags. Send explicit false values
+      // so a previous Compact snapshot cannot keep the native window active.
+      minimalmode: Boolean(state.minimalmode),
+      player: Boolean(state.player),
+      library: Boolean(state.library),
+      miniModePlaylist: Boolean(state.miniModePlaylist),
+      companionSuspended: Boolean(suspended)
+    };
     window.ipcApi.companionListsState(listStatePatch(snapshot, previous.current), ack);
     previous.current = snapshot;
   }, [state, ack, suspended, dispatch]);

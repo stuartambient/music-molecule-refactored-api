@@ -1046,6 +1046,7 @@ guardedIpc.handle('get-tag-artwork', async (_event, id, image) => {
 
 guardedIpc.on('screen-mode', (event, ...args) => {
   if (event.sender === mainWindow?.webContents) {
+    compactLists.setCompactMode(args[0] === 'mini' || args[0] === 'mini-expanded');
     windowPresentation.setMode(args[0]);
     compactLists.refreshAlwaysOnTop();
   }

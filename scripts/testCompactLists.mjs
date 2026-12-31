@@ -880,3 +880,83 @@ test('Lists loading reports actual renderer readiness and clears on cancel, fail
   assert.equal(canRequest('main', 'events', 'companion-lists-loading'), true);
   assert.equal(canRequest('lists', 'events', 'companion-lists-loading'), false);
 });
+test('regular presentation hides docked or detached Lists immediately and rejects late Compact snapshots during scans', () => {
+  for (const docked of [true, false]) {
+    const owner = new Window({ x: 100, y: 80, width: 290, height: 350 });
+    let child;
+    const actions = [];
+    const bridge = createCompactListsWindow({
+      getOwner: () => owner,
+      getWorkArea: () => ({ x: 0, y: 0, width: 1920, height: 1040 }),
+      createWindow: () => (child = new Window({ x: 0, y: 0, width: 440, height: 500 })),
+      load() {},
+      register() {},
+      onAction: (action) => actions.push(action),
+      onHide() {}
+    });
+    bridge.attach(owner);
+    bridge.setCompactMode(true);
+    bridge.publish(
+      { minimalmode: true, player: true, library: true, miniModePlaylist: true, pause: true },
+      0
+    );
+    bridge.ready(child.webContents);
+    bridge.setDocked(child.webContents, docked);
+    if (!docked) child.setBounds({ x: 900, y: 120, width: 520, height: 650 });
+    const bounds = { ...child.getBounds() };
+    const epoch = child.sent.at(-1)[1].epoch;
+    bridge.setCompactMode(false);
+    assert.equal(
+      child.isVisible(),
+      false,
+      'Regular mode must hide the native window before waiting for renderer updates'
+    );
+    bridge.publish(
+      { minimalmode: true, player: true, miniModePlaylist: true, tracks: [], playlistTracks: [] },
+      1
+    );
+    owner.emit('focus');
+    owner.emit('restore');
+    assert.equal(
+      child.isVisible(),
+      false,
+      'Late snapshots and scan updates must not reopen Compact Lists'
+    );
+    bridge.action(child.webContents, { epoch, id: 2, action: { type: 'playlist-clear' } });
+    assert.equal(actions.length, 0, 'Hidden Compact Lists must not accept stale commands');
+    bridge.publish({ minimalmode: false, miniModePlaylist: false }, 1);
+    bridge.setCompactMode(true);
+    assert.equal(child.isVisible(), false, 'Wait until the renderer actually enters Compact');
+    bridge.publish({ minimalmode: true, miniModePlaylist: true }, 2);
+    assert.equal(child.isVisible(), true);
+    assert.equal(child.sent.at(-1)[1].docked, docked, 'Switching modes preserves docking choice');
+    assert.deepEqual(child.getBounds(), bounds, 'Switching modes preserves the detached position');
+    bridge.close();
+  }
+});
+test('entering Compact creates Lists when its renderer snapshot arrives before native mode change', () => {
+  const owner = new Window({ x: 100, y: 80, width: 290, height: 350 });
+  let child,
+    created = 0;
+  const bridge = createCompactListsWindow({
+    getOwner: () => owner,
+    getWorkArea: () => ({ x: 0, y: 0, width: 1920, height: 1040 }),
+    createWindow: () => {
+      created++;
+      return (child = new Window({ x: 0, y: 0, width: 440, height: 500 }));
+    },
+    load() {},
+    register() {},
+    onAction() {},
+    onHide() {}
+  });
+  bridge.attach(owner);
+  bridge.setCompactMode(false);
+  bridge.publish({ minimalmode: true, player: true, miniModePlaylist: true }, 0);
+  assert.equal(created, 0, 'Late Compact snapshots must not create Lists in regular mode');
+  bridge.setCompactMode(true);
+  assert.equal(created, 1, 'Native Compact transition must honor the already received snapshot');
+  bridge.ready(child.webContents);
+  assert.equal(child.isVisible(), true);
+  bridge.close();
+});

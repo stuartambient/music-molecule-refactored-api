@@ -326,6 +326,77 @@ if (!process.versions.electron) {
         owner.webContents.executeJavaScript(
           'window.fixtureDispatch(' + JSON.stringify(action) + ')'
         );
+      if (process.argv.includes('--mode-switch')) {
+        bridge.setDocked(child.webContents, false);
+        child.setBounds({ x: 900, y: 120, width: 520, height: 650 });
+        const floating = { ...child.getBounds() };
+        await send({
+          type: 'select-track',
+          track: tracks[0],
+          index: 0,
+          list: 'playlistActive',
+          queue: tracks.slice(0, 2),
+          play: false
+        });
+        const request = (await state()).playbackRequest;
+        await send({
+          type: 'set-page',
+          player: true,
+          library: true,
+          home: false,
+          update: false,
+          tagEditor: false
+        });
+        await wait(
+          () => !child.isVisible(),
+          'Detached Lists stayed visible after regular navigation cleared Compact flags'
+        );
+        assert.equal((await state()).minimalmode, undefined);
+        await send({ type: 'catalog-changed', kind: 'files' });
+        await sleep(100);
+        assert.equal(
+          child.isVisible(),
+          false,
+          'Scan refresh reopened detached Lists in regular mode'
+        );
+        owner.webContents.send('companion-lists-hidden');
+        await sleep(100);
+        assert.equal((await state()).library, true, 'Delayed native close hid regular Lists');
+        assert.equal(
+          (await state()).playbackRequest,
+          request,
+          'Mode switch restarted paused playback'
+        );
+        await send({
+          type: 'enter-mini-from-fullplaylist',
+          minimalmode: true,
+          miniModePlaylist: true
+        });
+        await wait(() => child.isVisible(), 'Detached Lists did not return on entering Compact');
+        assert.equal(await js("document.querySelector('.compact-lists').dataset.docked"), 'false');
+        assert.deepEqual(
+          child.getBounds(),
+          floating,
+          'Returning to Compact lost the detached position'
+        );
+        await send({
+          type: 'set-page',
+          player: false,
+          library: false,
+          home: false,
+          update: false,
+          tagEditor: true
+        });
+        await wait(() => !child.isVisible(), 'Detached Lists stayed visible on Tags');
+        assert.equal(errors.length, 0, errors.join('\n'));
+        console.log(
+          'PASS: Compact/full/Tags navigation hides detached Lists; scan updates and late close events do not reopen it or hide regular Lists'
+        );
+        owner.destroy();
+        bridge.close();
+        app.quit();
+        return;
+      }
       if (process.argv.includes('--follow')) {
         // Keep target calculation real, but finish scrolling in this hidden window
         // without depending on Chromium's off-screen animation scheduling.
