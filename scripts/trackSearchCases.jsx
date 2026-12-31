@@ -1,3 +1,5 @@
+/* global window, document, setTimeout, Event */
+/* eslint-disable react-refresh/only-export-components -- Disposable UI fixture. */
 import { act, useReducer } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MainAudioContext } from '../src/renderer/src/mainAudioContext';
@@ -56,7 +58,7 @@ window.ipcApi = {
   showTextInputMenu() {}
 };
 let current, dispatch;
-function Fixture({ theme = 'basic' }) {
+function Fixture({ theme = 'basic', compact = false, docked = true }) {
   const [state, send] = useReducer(reducer, {
     tracks: [...original, ...results],
     albums: [],
@@ -80,7 +82,9 @@ function Fixture({ theme = 'basic' }) {
     listSelections: { tracklistActive: { trackId: original[0].track_id, index: 0, position: 31 } },
     listType: 'files',
     library: true,
-    player: false,
+    player: compact,
+    minimalmode: compact,
+    miniModePlaylist: compact,
     listScroll: true,
     trackProblems: {},
     playlistGapless: false,
@@ -90,7 +94,12 @@ function Fixture({ theme = 'basic' }) {
   dispatch = send;
   return (
     <MainAudioContext.Provider value={{ state: { ...state, mainTheme: theme }, dispatch: send }}>
-      <div className={'search-fixture ' + theme}>
+      <div
+        className={
+          'search-fixture ' + (compact ? 'container-mini-expanded compact-lists ' : '') + theme
+        }
+        data-docked={compact ? docked : undefined}
+      >
         <ContextMenuListener>
           <InfiniteList />
         </ContextMenuListener>
@@ -275,3 +284,64 @@ window.trackSearchTests = (async () => {
   };
   return passes;
 })();
+
+window.checkCompactTrackSearch = async (width, theme, docked) => {
+  await act(async () => {
+    root.render(<Fixture key={width + theme + docked} compact theme={theme} docked={docked} />);
+  });
+  await wait();
+  await submit('other');
+  const pinned = pin();
+  assert(pinned, 'Compact search lost the playing track');
+  const card = pinned.querySelector('.item').getBoundingClientRect();
+  const details = pinned.querySelector('.track-details').getBoundingClientRect();
+  const menu = pinned.querySelector('.item-menu').getBoundingClientRect();
+  const values = [...pinned.querySelectorAll('.track-core .track-field-value')];
+  assert(
+    details.width > width * 0.65,
+    'Compact pinned metadata is squeezed into the playback-control column at ' + width + 'px'
+  );
+  assert(
+    details.left >= card.left && details.right <= menu.left + 1 && menu.right <= card.right + 1,
+    'Compact pinned metadata and menu overlap at ' + width + 'px'
+  );
+  assert(
+    values.length === 3 && values.every((value) => value.getBoundingClientRect().width > 25),
+    'Compact pinned fields are unreadable at ' + width + 'px'
+  );
+  assert(
+    values.every((value) => value.parentElement.title.includes(value.textContent)),
+    'Compact pinned metadata has no full-text hover'
+  );
+  assert(
+    pinned.querySelector('.track-details').title.includes(original[0].title),
+    'Compact pinned row lost its full-track hover'
+  );
+  assert(
+    current.active === original[0].track_id && current.playbackRequest === 7 && !current.pause,
+    'Compact search interrupted playback'
+  );
+  assert(
+    current.tracks.length === results.length,
+    'Compact pinned track was inserted into search results'
+  );
+  const before = pinned.getBoundingClientRect().top;
+  document.querySelector('.files-list').scrollTop = 500;
+  await wait();
+  assert(
+    Math.abs(pin().getBoundingClientRect().top - before) < 1,
+    'Compact playing track scrolled away with search results'
+  );
+  await act(async () => dispatch({ type: 'pauseplay' }));
+  assert(
+    pin().querySelector('strong').textContent === 'Paused',
+    'Compact pinned row lost its paused indication'
+  );
+  return (
+    'PASS Compact pinned search track at ' +
+    width +
+    'px in ' +
+    theme +
+    (docked ? ' docked' : ' detached')
+  );
+};

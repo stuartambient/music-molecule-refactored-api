@@ -898,3 +898,20 @@ div #minus path {
     min-height: 2.3rem;
   }
 }
+/* The pinned search track sits outside Virtuoso's .files-list. Give its metadata
+   the flexible column explicitly rather than Compact's narrow playback slot. */
+.container-mini-expanded .results-minimal .search-playback-track .item {
+  grid-template-columns: minmax(0, 1fr) 1.5rem;
+  column-gap: 0.35rem;
+  min-width: 0;
+}
+.container-mini-expanded .results-minimal .search-playback-track .track-details {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+.container-mini-expanded .results-minimal .search-playback-track .item-menu {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}

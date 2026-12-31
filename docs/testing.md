@@ -171,3 +171,5 @@ hide/reopen, scroll retention and continued playback across a hidden Tracks page
 uses synthetic rows, no personal catalog and no audible playback. Manually check
 both playback engines, expanded albums, context-menu editing, file dialogs,
 monitor-edge movement and minimizing/restoring before merging the prototype.
+
+`node scripts/testTrackSearch.cjs` checks the pinned playing-track search row in regular Lists and Compact docked/detached layouts at 290, 440, 720, 1100 and 1480 pixels, including hover text, menu placement, scrolling and uninterrupted playback.

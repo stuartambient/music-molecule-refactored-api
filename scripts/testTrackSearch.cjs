@@ -1,3 +1,6 @@
+/* global __filename, __dirname */
+const process = require('node:process');
+const console = require('node:console');
 const { app, BrowserWindow } = require('electron');
 if (!process.versions.electron) {
   const env = { ...process.env };
@@ -28,7 +31,7 @@ if (!process.versions.electron) {
       const css = buildSync({
         stdin: {
           contents:
-            "@import './appstyles/mainThemes.css'; @import './style/InfiniteList.css'; @import './style/MediaMenu.css'; @import './style/SearchField.css';",
+            "@import './appstyles/mainThemes.css'; @import './style/InfiniteList.css'; @import './style/MediaMenu.css'; @import './style/SearchField.css'; @import './style/CompactLists.css';",
           loader: 'css',
           resolveDir: path.join(__dirname, '../src/renderer/src')
         },
@@ -67,11 +70,39 @@ if (!process.versions.electron) {
           await window.webContents.executeJavaScript(
             'new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))'
           );
-          console.log(theme, await window.webContents.executeJavaScript('window.trackSearchLayout()'));
+          console.log(
+            theme,
+            await window.webContents.executeJavaScript('window.trackSearchLayout()')
+          );
           fs.writeFileSync(
             process.argv[at + 1].replace('.png', '-' + theme + '.png'),
             (await window.webContents.capturePage()).toPNG()
           );
+        }
+      }
+      window.webContents.debugger.attach('1.3');
+      for (const width of [290, 440, 720, 1100, 1480]) {
+        window.setContentSize(width, 650);
+        await window.webContents.debugger.sendCommand('Emulation.setDeviceMetricsOverride', {
+          width,
+          height: 650,
+          deviceScaleFactor: 1,
+          mobile: false
+        });
+        for (const theme of ['basic', 'theme-1']) {
+          for (const docked of [true, false]) {
+            console.log(
+              await window.webContents.executeJavaScript(
+                'window.checkCompactTrackSearch(' +
+                  width +
+                  ',' +
+                  JSON.stringify(theme) +
+                  ',' +
+                  docked +
+                  ')'
+              )
+            );
+          }
         }
       }
       app.exit(0);
