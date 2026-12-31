@@ -1,3 +1,6 @@
+/* global window, document, getComputedStyle, requestAnimationFrame, Event, queueMicrotask */
+/* eslint-disable react-refresh/only-export-components -- Disposable UI fixture. */
+import { getGridApi } from 'ag-grid-community';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ThemeProvider } from '../src/renderer/src/ThemeContext';
@@ -213,8 +216,11 @@ window.themeTests = (async () => {
       'PASS: late preference responses and failed saves cannot silently change the theme'
     );
   }
-  for (const mainTheme of ['basic', 'theme-1']) {
-    fixture(mainTheme);
+  for (const [mainTheme, editorTheme] of [
+    ...['basic','theme-1','theme-2','theme-3','theme-4','theme-5','theme-6','theme-7'].map(theme => [theme, undefined]),
+    ['theme-2','light'], ['theme-2','dark']
+  ]) {
+    fixture(mainTheme, editorTheme);
     const view = mount();
     await view.render(true);
     await act(async () => {
@@ -227,13 +233,28 @@ window.themeTests = (async () => {
       getComputedStyle(grid).backgroundColor === color('surface'),
       'Grid background does not match the editor'
     );
+    for (const id of ['audiotrack', '#', 'playing']) {
+      const handle = document.querySelector('.ag-header-cell[col-id="'+id+'"] .ag-header-cell-resize');
+      assert(handle, 'Column resize handle missing for ' + id);
+      const grip = getComputedStyle(handle, '::after');
+      assert(parseFloat(grip.width) > 0 && grip.backgroundColor !== 'rgba(0, 0, 0, 0)', 'Column resize grip is invisible for ' + id);
+      const values = [luminance(grip.backgroundColor), luminance(color('raised'))].sort((a,b)=>b-a);
+      const ratio = (values[0]+0.05)/(values[1]+0.05);
+      assert(ratio >= (mainTheme === 'theme-2' ? 3 : 1.1), mainTheme + ': resize handle blends into its header: ' + ratio);
+    }
+    assert(document.querySelector('.ag-pinned-left-cols-container .ag-cell[col-id="playing"] .playButton'), 'Preview buttons are not pinned in ' + mainTheme);
+    const previewCell = document.querySelector('.ag-pinned-left-cols-container .ag-cell[col-id="playing"]');
+    const previewValue = previewCell.getBoundingClientRect();
+    const previewPadding = getComputedStyle(previewCell);
+    const previewIcon = previewCell.querySelector('.playIcon').getBoundingClientRect();
+    assert(previewIcon.left >= previewValue.left + parseFloat(previewPadding.paddingLeft) && previewIcon.right <= previewValue.right - parseFloat(previewPadding.paddingRight), 'Pinned preview icon is clipped in ' + mainTheme);
     const panel = document.querySelector('.column-panel');
     assert(
       getComputedStyle(panel).backgroundColor === color('raised'),
       'Toolbar background does not use the shared palette'
     );
     const select = document.querySelector('.editor-theme-choice select');
-    assert(select?.value === 'follow', 'Theme selector does not show Follow main theme');
+    assert(select?.value === (editorTheme || 'follow'), 'Theme selector does not show the saved mode');
     await act(async () => {
       select.value = 'dark';
       select.dispatchEvent(new Event('change', { bubbles: true }));
@@ -257,4 +278,18 @@ window.showThemePreview = async (mainTheme) => {
     await frame();
     await frame();
   });
+};
+
+window.prepareGridResizeCheck = async (column = 'audiotrack') => {
+  await window.showThemePreview('theme-2');
+  const element = document.querySelector('[grid-id]');
+  const api = getGridApi(element.getAttribute('grid-id'));
+  await act(async () => api.setColumnWidths([{ key: column, newWidth: column === 'playing' ? 64 : 400 }]));
+  await frame(); await frame();
+  const grip = document.querySelector('.ag-header-cell[col-id="' + column + '"] .ag-header-cell-resize').getBoundingClientRect();
+  return { width: api.getColumn(column).getActualWidth(), x: grip.left + grip.width / 2, y: grip.top + grip.height / 2 };
+};
+window.gridResizeWidth = (column = 'audiotrack') => {
+  const element = document.querySelector('[grid-id]');
+  return getGridApi(element.getAttribute('grid-id')).getColumn(column).getActualWidth();
 };

@@ -281,6 +281,7 @@ const AGGrid = () => {
       headerTextColor: 'var(--ui-text)',
       oddRowBackgroundColor: 'var(--ui-raised)',
       borderColor: 'var(--ui-border)',
+      headerColumnResizeHandleColor: 'var(--ui-text)',
       accentColor: 'var(--ui-accent)',
       checkboxUncheckedBorderColor: 'var(--ui-border)',
       checkboxCheckedBackgroundColor: 'var(--ui-accent)',
@@ -359,7 +360,10 @@ const AGGrid = () => {
 
     if (state?.length) {
       params.api.applyColumnState({
-        state,
+        // Older saved layouts leave preview controls in the scrolling columns.
+        state: state.map(column =>
+          column.colId === 'playing' ? { ...column, pinned: 'left' } : column
+        ),
         applyOrder: true
       });
     }

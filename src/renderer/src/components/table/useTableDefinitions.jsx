@@ -49,10 +49,13 @@ const useColumnDefinitions = (/* failedIds, failedErrorMap */) => {
       {
         colId: 'playing',
         field: 'playing',
-        width: 20,
+        pinned: 'left',
+        lockPinned: true,
+        width: 64,
+        minWidth: 56,
         editable: false,
         suppressMovable: true,
-        resizable: false,
+        resizable: true,
         headerName: 'Play',
         cellRenderer: 'playButtonRenderer'
       },
@@ -68,7 +71,7 @@ const useColumnDefinitions = (/* failedIds, failedErrorMap */) => {
         width: 1000,
         minWidth: 140,
         rowDrag: true,
-        valueSetter: (params) => {
+        valueSetter: () => {
           // Reject all edits (or add conditional logic here)
           return false;
         }

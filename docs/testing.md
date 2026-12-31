@@ -175,3 +175,5 @@ monitor-edge movement and minimizing/restoring before merging the prototype.
 `node scripts/testTrackSearch.cjs` checks the pinned playing-track search row in regular Lists and Compact docked/detached layouts at 290, 440, 720, 1100 and 1480 pixels, including hover text, menu placement, scrolling and uninterrupted playback.
 
 `node scripts/testCompactModeUi.cjs` checks that regular/Tags navigation hides detached Compact Lists even when navigation omits the Compact flags. Scan refreshes and delayed close notifications must not reopen it or hide regular Lists. Returning to Compact retains the session docking choice and position.
+
+Tag editor preview controls stay pinned beside row numbers even after restoring older column preferences and scrolling horizontally. Renderer theme checks cover visible resize grips in all main palettes and separate editor themes, including a native mouse resize in Theme-2.

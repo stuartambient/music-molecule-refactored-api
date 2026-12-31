@@ -1,3 +1,6 @@
+/* global __filename, __dirname */
+const process = require('node:process');
+const console = require('node:console');
 // Run with node scripts/testRendererThemes.cjs. Uses mocked IPC in an isolated Electron window.
 const { app, BrowserWindow } = require('electron');
 
@@ -77,6 +80,20 @@ if (!process.versions.electron) {
         const screenshot = await window.webContents.capturePage();
         writeFileSync(join(previewPath, `${theme}.png`), screenshot.toPNG());
       }
+      window.webContents.debugger.attach('1.3');
+      for (const column of ['audiotrack', 'playing']) {
+        const resize = await window.webContents.executeJavaScript('window.prepareGridResizeCheck(' + JSON.stringify(column) + ')');
+        for (const event of [
+          { type: 'mouseMoved', x: resize.x, y: resize.y },
+          { type: 'mousePressed', x: resize.x, y: resize.y, button: 'left', buttons: 1, clickCount: 1 },
+          { type: 'mouseMoved', x: resize.x + 70, y: resize.y, button: 'left', buttons: 1 },
+          { type: 'mouseReleased', x: resize.x + 70, y: resize.y, button: 'left', buttons: 0, clickCount: 1 }
+        ]) await window.webContents.debugger.sendCommand('Input.dispatchMouseEvent', event);
+        const resizedWidth = await window.webContents.executeJavaScript('window.gridResizeWidth(' + JSON.stringify(column) + ')');
+        if (resizedWidth < resize.width + 50) throw Error('Theme-2 resize grip did not respond to mouse drag: ' + column);
+        console.log('PASS Theme-2 ' + column + ' column responds to native mouse resize');
+      }
+      window.webContents.debugger.detach();
       console.log('Theme previews saved to the temporary test profile.');
       app.exit(0);
     } catch (error) {

@@ -89,6 +89,7 @@ window.editorGridLoadTests = (async () => {
 
   await act(async () => resolvePreferences({ grids: { tagEdit: { columns: [
     { colId: 'created_datetime', sort: 'desc', sortIndex: 0 },
+    { colId: 'playing', pinned: null, width: 20 },
     { colId: 'audiotrack', width: 420 }
   ] } } }));
   assert(document.querySelector('.table-loading-detail')?.textContent === 'Loading tracks…',
@@ -177,6 +178,17 @@ window.editorGridLoadTests = (async () => {
   // Exercise the actual grid model, not a mocked transaction API.
   const api = getGridApi(document.querySelector('[grid-id]').getAttribute('grid-id'));
   assert(api, 'Could not find the real grid API');
+  assert(api.getColumn('playing').getPinned() === 'left', 'Older saved layout unpinned preview controls');
+  const previewCell = () => document.querySelector('.ag-pinned-left-cols-container .ag-cell[col-id="playing"]');
+  assert(previewCell()?.querySelector('.playButton'), 'Preview buttons are not in the fixed columns');
+  assert(api.getColumn('playing').getActualWidth() >= 56, 'Old narrow preview width was not clamped to a usable minimum');
+  assert(api.getColumn('playing').getColDef().resizable === true, 'Preview column cannot be widened');
+  const previewX = previewCell().getBoundingClientRect().left;
+  await act(async () => api.ensureColumnVisible('genres'));
+  await frame();
+  assert(previewCell()?.getBoundingClientRect().left === previewX, 'Horizontal scrolling moved preview controls');
+  assert(api.getColumn('playing').getColDef().lockPinned === true, 'Preview pin can be removed through the UI');
+
   const catalogRows = [
     { track_id: 'blank', audiotrack: 'F:/Music/a.flac', album: '', title: 'First' },
     { track_id: 'b', audiotrack: 'F:/Music/b.flac', album: 'B album', title: 'Second' },
