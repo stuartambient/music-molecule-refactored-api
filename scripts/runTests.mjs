@@ -29,6 +29,7 @@ const catalog = new Set([
 const mpv = new Set([
   'testTagSavePlayback.cjs',
   'testMpvPlayback.mjs',
+  'testMpvEqualizer.mjs',
   'testMpvAudioSamples.mjs',
   'testMpvRenderer.cjs',
   'testMpvVisualizer.mjs'

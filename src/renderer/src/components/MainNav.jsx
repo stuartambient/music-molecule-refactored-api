@@ -1,3 +1,4 @@
+import EqualizerButton from './EqualizerButton';
 import classNames from 'classnames';
 import { useAudioPlayer } from '../mainAudioContext';
 import { useEffect, useRef, useState } from 'react';
@@ -311,6 +312,9 @@ const MainNav = ({ onClick, compactListsLoading = false }) => {
               })}
             >
               <FaListUl />
+            </li>
+            <li className="compact-equalizer-shortcut">
+              <EqualizerButton />
             </li>
           </ul>
           <ul className="main-nav--right-minimal">

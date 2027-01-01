@@ -1,3 +1,4 @@
+import { createMpvEqualizer } from './mpvEqualizer.js';
 import { normalizeAudioDevice, normalizeAudioDevices } from '../shared/audioOutput.js';
 import { EventEmitter } from 'node:events';
 import { performance } from 'node:perf_hooks';
@@ -10,6 +11,7 @@ export class MpvService extends EventEmitter {
   constructor(options) {
     super();
     this.client = options.client || new MpvClient(options);
+    this.equalizer = createMpvEqualizer(this.client);
     this.now = options.now || (() => performance.now());
     this.resumeTimers = options.resumeTimers || { setTimeout, clearTimeout };
     this.resumeEpoch = 0;
@@ -24,6 +26,7 @@ export class MpvService extends EventEmitter {
     this.outputDevice = 'auto';
     this.client.on('event', (event) => this.onEvent(event));
     this.client.on('failure', (error) => {
+      this.equalizer.reset();
       this.observing = null;
       this.devicesObserving = null;
       if (this.session) {
@@ -57,6 +60,9 @@ export class MpvService extends EventEmitter {
       this.observing = null;
       throw error;
     }
+  }
+  setEqualizer(settings) {
+    return this.enqueue(() => this.equalizer.set(settings));
   }
   async readAudioDevices() {
     await this.client.start();
@@ -173,6 +179,7 @@ export class MpvService extends EventEmitter {
         await this.client.command(['set_property', 'pause', true]);
         await this.client.command(['stop']);
         await this.client.command(['playlist-clear']);
+        await this.equalizer.apply().catch((error) => this.emit('equalizer-error', error.message));
         const outputFallback = await this.selectAudioOutput(config.audioDevice);
         if (revision !== this.revision) return { ok: false, cancelled: true };
         if (outputFallback)

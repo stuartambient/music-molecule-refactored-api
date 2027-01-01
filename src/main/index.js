@@ -1,3 +1,5 @@
+import { createEqualizerStore } from './equalizerStore.js';
+import { createEqualizerWindow } from './equalizerWindow.js';
 import { getRepairBackup, repairBackupSummaries } from './tagRepairBackups.js';
 import {
   app,
@@ -137,6 +139,44 @@ if (process.platform === 'win32' && !process.windowsStore)
 configureIpcCatalog(getDB);
 const mpvPath = mpvExecutable({ development: is.dev, resources: process.resourcesPath });
 const mpvService = new MpvService({ executable: mpvPath });
+let equalizerError = '';
+const equalizerStore = createEqualizerStore({
+  getPreferences,
+  savePreferences,
+  apply: (settings) => mpvService.setEqualizer(settings),
+  onChange: () => {
+    equalizerError = '';
+    void refreshEqualizerViews().catch(() => {});
+  }
+});
+const readEqualizer = async () => ({
+  settings: await equalizerStore.read(),
+  engine: getPreferencesSync().playbackBackend || 'builtin',
+  theme: normalizeMainTheme(getPreferencesSync().mainTheme),
+  available: mpvRuntimeStatus(mpvPath).available,
+  error: equalizerError
+});
+const equalizerWindow = createEqualizerWindow({
+  getMainWindow: () => mainWindow,
+  read: readEqualizer,
+  icon: appIcon
+});
+async function refreshEqualizerViews() {
+  await equalizerWindow.refresh();
+  if (mainWindow && !mainWindow.isDestroyed())
+    mainWindow.webContents.send('equalizer-state', await readEqualizer());
+}
+mpvService.on('equalizer-error', (message) => {
+  equalizerError = message;
+  void refreshEqualizerViews().catch(() => {});
+});
+guardedIpc.handle('open-equalizer', () => equalizerWindow.open());
+guardedIpc.handle('get-equalizer', readEqualizer);
+guardedIpc.handle('update-equalizer', async (_event, command) => {
+  await equalizerStore.update(command);
+  return readEqualizer();
+});
+
 const beatdropPackRoot = is.dev
   ? path.join(app.getPath('userData'), 'development-visualizers', crypto.createHash('sha256').update(app.getAppPath()).digest('hex').slice(0,16), 'beatdrop')
   : path.join(paths.local, 'visualizers', 'beatdrop');
@@ -196,6 +236,7 @@ app.on('before-quit', (event) => {
   if (closingMpv) return;
   closingMpv = true;
   compactLists.close();
+  equalizerWindow.close();
   previewMetadata.close();
   const closingVisualizer = visualizers.close();
   scanSchedule.close();
@@ -218,9 +259,10 @@ mpvService.on('audio-output-notice', (notice) => {
 guardedIpc.handle('mpv-audio-devices', () => mpvService.listAudioDevices());
 
 guardedIpc.handle('mpv-status', () => mpvRuntimeStatus(mpvPath));
-guardedIpc.handle('mpv-load', (_event, config) =>
-  mpvService.load(config, droppedMusic.resolve(config.ids))
-);
+guardedIpc.handle('mpv-load', async (_event, config) => {
+  await equalizerStore.ready();
+  return mpvService.load(config, droppedMusic.resolve(config.ids));
+});
 guardedIpc.handle('mpv-control', (_event, command) =>
   mpvService.control(command.sessionId, command.operation, command.value)
 );
@@ -528,11 +570,15 @@ guardedIpc.on('companion-lists-dock', (event, docked) =>
 guardedIpc.on('companion-lists-maximize', (event) => compactLists.toggleMaximized(event.sender));
 const fileDialogs = createFileDialogs({
   dialog,
-  getWindows: () => [mainWindow, compactLists.getWindow(), ...getWindowNames().map(getWindow)],
+  getWindows: () => [
+    mainWindow, compactLists.getWindow(), equalizerWindow.getWindow(),
+    ...getWindowNames().map(getWindow)
+  ],
   restoreAlwaysOnTop: () => {
     windowPresentation.refreshAlwaysOnTop();
     compactLists.refreshAlwaysOnTop();
     refreshChildAlwaysOnTop();
+    equalizerWindow.refreshPin();
   }
 });
 const trayPopup = createTrayPopup({
@@ -1886,6 +1932,8 @@ guardedIpc.handle('save-preferences', async (event, preferences) => {
   console.log('---------> save-preferences', preferences);
   try {
     const saveResults = await savePreferences(preferences);
+    if (preferences.playbackBackend || preferences.mainTheme)
+      void refreshEqualizerViews().catch(() => {});
     if (!saveResults) throw new Error('Preferences could not be saved.');
     if (Object.hasOwn(preferences, 'mainWindowAlwaysOnTop')) {
       windowPresentation.refreshAlwaysOnTop();

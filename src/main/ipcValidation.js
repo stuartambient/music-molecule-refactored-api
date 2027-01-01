@@ -1,3 +1,4 @@
+import { validEqualizerCommand } from '../shared/equalizer.js';
 import path from 'node:path';
 import { validCompanionAction } from '../shared/companionLists.js';
 import { isStartupPage } from '../shared/startupPage.js';
@@ -256,6 +257,8 @@ const emptyChannels = [
   'get-pending-tag-saves',
   'get-tag-repair-backups',
   'explorer-open-ready',
+  'get-equalizer',
+  'open-equalizer',
   'get-visualizer-state',
   'open-butterchurn',
   'toggle-butterchurn',
@@ -264,6 +267,7 @@ const emptyChannels = [
 ];
 const validators = Object.fromEntries(emptyChannels.map((channel) => [channel, noArgs]));
 Object.assign(validators, {
+  'update-equalizer': argsOf(validEqualizerCommand),
   'companion-lists-state': argsOf(object, page),
   'companion-lists-dock': argsOf(bool),
   'companion-lists-action': argsOf(

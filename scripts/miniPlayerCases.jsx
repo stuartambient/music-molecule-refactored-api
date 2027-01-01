@@ -23,7 +23,8 @@ const artwork = (width = 400, height = 400) =>
   );
 let state,
   dispatch,
-  expands = 0;
+  expands = 0,
+  equalizerOpens = 0;
 const demoTracks = [
   {
     track_id: 'one',
@@ -48,6 +49,9 @@ const demoAlbums = [
   }
 ];
 window.ipcApi = {
+  openEqualizer: async () => {
+    equalizerOpens++;
+  },
   on: () => () => {},
   getTracks: async () => ({ items: demoTracks, nextCursor: null }),
   getAlbums: async () => ({ items: demoAlbums, nextCursor: null }),
@@ -143,6 +147,17 @@ window.miniPlayerTests = (async () => {
     )
   );
   const results = [];
+  const eq = document.querySelector('.compact-equalizer-shortcut button');
+  assert(eq?.title === 'Equalizer — Off', 'Compact equalizer shortcut is missing');
+  await click(eq);
+  assert(equalizerOpens === 1, 'Equalizer shortcut did not request its window');
+  const eqBox = eq.getBoundingClientRect();
+  assert(
+    eqBox.width > 0 &&
+      eqBox.right < document.querySelector('.main-nav--right-minimal').getBoundingClientRect().left,
+    'Equalizer overlaps Compact window controls'
+  );
+  results.push('PASS Compact equalizer opens independently and fits beside window controls');
   for (const expanded of [false, true]) {
     await send({ type: 'mini-mode-playlist', miniModePlaylist: expanded, library: expanded });
     assert(

@@ -1,0 +1,152 @@
+html[data-equalizer-surface],
+html[data-equalizer-surface] body,
+html[data-equalizer-surface] #root {
+  margin: 0;
+  min-width: 0;
+  min-height: 100%;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  color-scheme: var(--ui-color-scheme);
+  font-family: 'Segoe UI', sans-serif;
+}
+.equalizer-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+}
+.equalizer-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 2px solid var(--ui-accent);
+  padding-bottom: 6px;
+}
+.equalizer-heading h1 {
+  display: inline;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 10px 0 0;
+}
+.equalizer-heading span,
+.equalizer-status,
+.equalizer-footer {
+  color: var(--ui-muted);
+}
+.equalizer-enable {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+}
+.equalizer-enable input {
+  accent-color: var(--ui-accent);
+}
+.equalizer-status {
+  margin: 0;
+  min-height: 16px;
+}
+.equalizer-sliders {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.25fr repeat(10, minmax(0, 1fr));
+  gap: 6px;
+  min-height: 135px;
+  padding-block: 2px;
+}
+.equalizer-band {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.equalizer-band output {
+  font-size: 10px;
+  color: var(--ui-muted);
+}
+.equalizer-band > span {
+  font-size: 11px;
+}
+.equalizer-band input {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 18px;
+  min-height: 95px;
+  height: clamp(95px, calc(100vh - 230px), 150px);
+  max-height: 150px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--ui-accent);
+}
+.equalizer-preamp {
+  border-right: 1px solid var(--ui-border);
+  padding-right: 8px;
+}
+.equalizer-presets {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 7px;
+}
+.equalizer-presets > label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+.equalizer-presets select {
+  min-width: 0;
+  flex: 1;
+}
+.equalizer-save {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 7px;
+}
+.equalizer-save input {
+  flex: 1;
+  min-width: 0;
+}
+.equalizer-presets :is(button, input, select) {
+  box-sizing: border-box;
+  border: 1px solid var(--ui-border);
+  border-radius: 5px;
+  background: var(--ui-raised);
+  color: var(--ui-text);
+  font: inherit;
+  padding: 5px 8px;
+}
+.equalizer-presets button {
+  cursor: pointer;
+}
+.equalizer-presets button:hover {
+  background: var(--ui-hover);
+}
+.equalizer-presets button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.equalizer-page :focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+.equalizer-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  font-size: 10px;
+}
+.equalizer-error {
+  margin: 0;
+  padding: 6px;
+  color: var(--ui-danger);
+  border: 1px solid currentColor;
+  border-radius: 4px;
+}

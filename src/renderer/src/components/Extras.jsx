@@ -1,3 +1,4 @@
+import EqualizerButton from './EqualizerButton';
 import { useAudioPlayer } from '../mainAudioContext';
 import { HiMiniBolt } from 'react-icons/hi2';
 import { FaStop } from 'react-icons/fa';
@@ -31,6 +32,9 @@ const Extras = ({ handlePlayerControls }) => {
           <ButterchurnButton />
         </li>
       )}
+      <li className="equalizer-shortcut">
+        <EqualizerButton />
+      </li>
       <li className={state.library ? 'library on' : 'library off'}>
         <p>library</p>
       </li>

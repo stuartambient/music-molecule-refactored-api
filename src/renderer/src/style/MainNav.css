@@ -164,8 +164,36 @@
 
 .main-nav--left-minimal {
   grid-row: 1 / 2;
-  grid-column: 1 / 4;
-  justify-content: space-around;
+  grid-column: 1 / 6;
+  justify-self: start;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 4px;
+  padding-left: 4px;
+}
+
+.main-nav--left-minimal > li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 20px;
+  height: 20px;
+}
+
+.main-nav--left-minimal > li svg {
+  display: block;
+}
+
+.main-nav--left-minimal .equalizer-button {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 2px;
+  line-height: 1;
 }
 
 .main-nav--center-minimal {

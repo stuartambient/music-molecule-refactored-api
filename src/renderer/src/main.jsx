@@ -1,3 +1,4 @@
+import Equalizer from './Equalizer';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { AudioPlayerProvider } from './AudioPlayerProvider'; // Import the provider
@@ -9,7 +10,9 @@ import CompactLists from './CompactLists';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    {window.compactListsWindow ? (
+    {window.equalizerWindow ? (
+      <Equalizer />
+    ) : window.compactListsWindow ? (
       <CompactLists />
     ) : (
       <StartupGuard>

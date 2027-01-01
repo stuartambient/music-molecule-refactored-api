@@ -9,9 +9,12 @@ contextBridge.exposeInMainWorld(
 contextBridge.exposeInMainWorld('testProfile', process.argv.includes('--test-profile'));
 const role = process.argv.includes('--window-role=recovery')
   ? 'recovery'
-  : process.argv.includes('--window-role=lists')
-    ? 'lists'
-    : 'main';
+  : process.argv.includes('--window-role=equalizer')
+    ? 'equalizer'
+    : process.argv.includes('--window-role=lists')
+      ? 'lists'
+      : 'main';
+contextBridge.exposeInMainWorld('equalizerWindow', role === 'equalizer');
 contextBridge.exposeInMainWorld('compactListsWindow', role === 'lists');
 contextBridge.exposeInMainWorld(
   'ipcApi',
