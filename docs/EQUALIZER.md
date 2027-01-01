@@ -1,6 +1,6 @@
 # Equalizer prototype
 
-The main player's equalizer works with the mpv engine. Select mpv in Settings, then open the equalizer with the slider icon beside the regular player's other shortcuts or in the Compact toolbar. The tag editor's independent preview is unaffected.
+The main player's equalizer works with the mpv engine. Select mpv in Settings, then open the equalizer with the slider icon beside the regular player's other shortcuts in the Compact toolbar, or between the search box and Gapless on Covers. The tag editor's independent preview is unaffected.
 
 The equalizer starts off. Check **Enable equalizer** to adjust ten octave bands from approximately 31 Hz to 16 kHz, with a separate preamp. Changes apply during playback. Closing the window leaves its current setting active; uncheck **Enable equalizer** to turn it off. The player icon stays highlighted while the equalizer is enabled with mpv, including when its window is closed. Its tooltip shows On or Off. With the built-in engine selected the icon stays unhighlighted; the saved enabled choice is retained for mpv. Reset to flat zeros the bands and preamp while retaining the enabled/bypassed choice.
 

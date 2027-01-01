@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import { useAudioPlayer } from '../mainAudioContext';
 import SearchField from './SearchField';
 import GaplessToggle from './GaplessToggle';
+import EqualizerButton from './EqualizerButton';
 import { AiFillDownSquare } from 'react-icons/ai';
 import { GrDocumentMissing } from 'react-icons/gr';
 import { IoIosRefresh } from 'react-icons/io';
@@ -108,6 +109,9 @@ const Home = () => {
                   <option value="genre">Genre</option>
                 </select>
               </SearchField>
+            </li>
+            <li className="covers-equalizer">
+              <EqualizerButton />
             </li>
             <li className="covers-gapless">
               <GaplessToggle />

@@ -76,6 +76,20 @@ if (!process.versions.electron) {
       );
       const results = await win.webContents.executeJavaScript('window.genreTests');
       results.forEach((result) => console.log(result));
+      for (const width of [660, 800, 1280]) {
+        win.setContentSize(width, 760);
+        for (const theme of ['basic', 'theme-1', 'theme-2'])
+          assert.equal(
+            await win.webContents.executeJavaScript(
+              'window.checkCoversEqualizer(' + JSON.stringify(theme) + ')'
+            ),
+            true
+          );
+      }
+      console.log(
+        'PASS Covers EQ opens shared controls, follows enabled state, and fits between search and Gapless at 660/800/1280px across themes'
+      );
+      win.setContentSize(1040, 760);
       const at = process.argv.indexOf('--screenshot');
       if (at >= 0) {
         const output = process.argv[at + 1];

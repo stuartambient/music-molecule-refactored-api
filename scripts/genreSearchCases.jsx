@@ -297,5 +297,65 @@ window.genreTests = (async () => {
       );
     });
   };
+  window.checkCoversEqualizer = async (theme) => {
+    document.documentElement.className = theme;
+    host.style.cssText = 'width:100%;margin:0;color:var(--ui-text)';
+    const listeners = new Set();
+    let opens = 0;
+    const snapshot = { settings: { enabled: false }, engine: 'mpv', available: true, error: '' };
+    window.ipcApi = {
+      on: (channel, callback) => {
+        if (channel === 'equalizer-state') listeners.add(callback);
+        return () => listeners.delete(callback);
+      },
+      getCovers: async () => ({ items: [], nextCursor: null }),
+      getEqualizer: async () => snapshot,
+      openEqualizer: async () => {
+        opens++;
+      }
+    };
+    await act(async () => {
+      root.render(null);
+    });
+    await act(async () => {
+      root.render(<CoversFixture />);
+    });
+    const toolbar = host.querySelector('.album-cover-tools');
+    const eq = toolbar.querySelector('.covers-equalizer button');
+    const search = toolbar.querySelector('.covers-search-container').getBoundingClientRect();
+    const gapless = toolbar.querySelector('.covers-gapless').getBoundingClientRect();
+    const box = eq.getBoundingClientRect();
+    assert(eq.title === 'Equalizer — Off', 'Covers EQ does not show its initial state');
+    assert(
+      search.right <= box.left && box.right <= gapless.left,
+      'Covers EQ overlaps search or Gapless'
+    );
+    const center = (rect) => rect.top + rect.height / 2;
+    assert(Math.abs(center(box) - center(gapless)) < 2, 'Covers EQ is not vertically centered');
+    const bounds = toolbar.getBoundingClientRect();
+    for (const item of toolbar.children) {
+      const rect = item.getBoundingClientRect();
+      assert(
+        rect.left >= bounds.left && rect.right <= bounds.right + 1,
+        'Covers toolbar overflows'
+      );
+    }
+    await act(async () => {
+      eq.click();
+    });
+    assert(opens === 1, 'Covers shortcut did not open the shared equalizer');
+    await act(async () => {
+      listeners.forEach((callback) => callback({ ...snapshot, settings: { enabled: true } }));
+    });
+    assert(
+      eq.title === 'Equalizer — On' && eq.classList.contains('is-enabled'),
+      'Covers EQ did not update its active indicator'
+    );
+    await act(async () => {
+      listeners.forEach((callback) => callback(snapshot));
+    });
+    assert(!eq.classList.contains('is-enabled'), 'Covers EQ did not clear its active indicator');
+    return true;
+  };
   return results;
 })();

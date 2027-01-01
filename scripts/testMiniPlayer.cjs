@@ -44,6 +44,7 @@ if (!process.versions.electron) {
             'appstyles/mainThemes.css',
             'App.css',
             'style/MainNav.css',
+            'style/EqualizerButton.css',
             'style/Player.css',
             'style/Controls.css',
             'style/MediaMenu.css',

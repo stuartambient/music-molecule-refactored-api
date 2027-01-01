@@ -158,3 +158,15 @@
   align-items: center;
   flex-shrink: 0;
 }
+
+.album-cover-tools .covers-equalizer {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.album-cover-tools .equalizer-button {
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  font-size: 18px;
+}

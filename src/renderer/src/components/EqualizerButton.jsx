@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FaSlidersH } from 'react-icons/fa';
 import InfoDialog from './InfoDialog';
+import '../style/EqualizerButton.css';
 export default function EqualizerButton() {
   const [error, setError] = useState('');
   const [active, setActive] = useState(false);
