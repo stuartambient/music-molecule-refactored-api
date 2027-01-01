@@ -915,3 +915,25 @@ div #minus path {
   grid-row: 1;
   min-width: 0;
 }
+
+/* Status footers are single messages, rather than track metadata columns. */
+.results .item.hasmoretracks,
+.results-minimal .item.hasmoretracks {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  margin-inline: 0;
+  box-sizing: border-box;
+  text-align: center;
+}
+.results .noresults,
+.results-minimal .noresults {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+}

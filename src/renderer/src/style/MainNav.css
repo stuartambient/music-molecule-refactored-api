@@ -124,10 +124,19 @@
 .main-nav--right {
   grid-column: 4 / 5;
   justify-self: end;
+  align-items: center;
 }
 
 .main-nav--right li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
   padding-right: 0.8rem;
+}
+.main-nav--right > li > svg,
+.main-nav--right .page-help-button svg {
+  display: block;
 }
 
 .main-nav ul li:hover {
