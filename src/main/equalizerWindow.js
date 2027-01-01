@@ -22,6 +22,14 @@ export function createEqualizerWindow({ getMainWindow, read, icon }) {
   };
   return {
     getWindow: () => window,
+    hide() {
+      if (window && !window.isDestroyed()) window.hide();
+      return true;
+    },
+    async toggle() {
+      if (window && !window.isDestroyed() && window.isVisible()) return this.hide();
+      return this.open();
+    },
     refresh,
     refreshPin,
     async open() {

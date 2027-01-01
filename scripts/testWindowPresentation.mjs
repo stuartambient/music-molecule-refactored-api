@@ -223,3 +223,17 @@ test('Compact keeps its width when Lists opens and closes, including after artwo
   assert.equal(window.bounds.width, width);
   assert.equal(window.bounds.height, 350);
 });
+
+test('Compact EQ extends downward at the same width and restores the player size', () => {
+  const window = new Window(), view = createWindowPresentation(() => window);
+  view.setMode('mini');
+  const {x,y} = window.bounds;
+  view.setMode('mini-equalizer');
+  assert.deepEqual(window.bounds, {x,y,width:290,height:550});
+  assert.equal(window.resizable,false);
+  assert.equal(window.maximizable,false);
+  view.setMode('mini');
+  assert.deepEqual(window.bounds, {x,y,width:290,height:350});
+  view.setMode('mini-expanded-equalizer');
+  assert.deepEqual(window.bounds, {x,y,width:290,height:820});
+});

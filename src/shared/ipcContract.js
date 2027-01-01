@@ -24,6 +24,9 @@ export const ipcContracts = {
       'artwork-view',
       'open-equalizer',
       'get-equalizer',
+      'update-equalizer',
+      'hide-equalizer',
+      'set-attached-equalizer',
       'open-butterchurn',
       'toggle-butterchurn',
       'get-roots',
@@ -86,6 +89,7 @@ export const ipcContracts = {
       'companion-lists-loading',
       'visualizer-visibility',
       'equalizer-state',
+      'attached-equalizer-hidden',
       'playlist-load-progress',
       'explorer-open',
       'mpv-state',
@@ -133,7 +137,7 @@ export const ipcContracts = {
     ],
     ['companion-lists-state', 'playlist-load-progress']
   ),
-  equalizer: contract(['get-equalizer', 'update-equalizer'], [], ['equalizer-state']),
+  equalizer: contract(['get-equalizer', 'update-equalizer', 'close-attached-equalizer'], [], ['equalizer-state']),
   visualizer: contract(
     ['get-visualizer-state', 'get-butterchurn-preset', 'set-butterchurn-preset'],
     ['visualizer-action', 'visualizer-style', 'visualizer-ready'],

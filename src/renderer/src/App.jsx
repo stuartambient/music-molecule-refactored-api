@@ -2,6 +2,7 @@ import { useEffect, useCallback, useState } from 'react';
 import classNames from 'classnames';
 import { useAudioPlayer } from './mainAudioContext';
 import useCompactLists from './hooks/useCompactLists';
+import useAttachedEqualizer from './hooks/useAttachedEqualizer';
 import useMusicDrop from './hooks/useMusicDrop';
 import useExplorerOpen from './hooks/useExplorerOpen';
 import useTrayPlayback from './hooks/useTrayPlayback';
@@ -15,6 +16,8 @@ import CatalogWelcome from './components/CatalogWelcome';
 import PlaybackError from './components/PlaybackError';
 import MusicNotice from './components/MusicNotice';
 import Player from './components/Player';
+import Equalizer from './Equalizer';
+import { EqualizerPanelContext } from './equalizerPanelContext';
 import ArtworkView from './components/ArtworkView';
 import InfiniteList from './components/InfiniteList';
 import Home from './components/Home';
@@ -34,7 +37,16 @@ function App() {
   const musicDrop = useMusicDrop(state, dispatch);
   useTrayPlayback(state, dispatch);
   useVisualizer(state);
+  const [equalizerOpen, setEqualizerOpen] = useState(false);
   const [artworkExpanded, setArtworkExpanded] = useState(false);
+  const equalizerVisible = equalizerOpen && state.player && !state.home && !artworkExpanded;
+  useEffect(() => {
+    if (equalizerVisible) void window.ipcApi.hideEqualizer?.().catch(() => {});
+  }, [equalizerVisible]);
+  useAttachedEqualizer(equalizerVisible && !state.minimalmode, `${state.library}:${state.maximized}`, () => setEqualizerOpen(false));
+  const toggleEqualizer = () => {
+    setEqualizerOpen(value => !value);
+  };
   const compactListsLoading = useCompactLists(state, dispatch, artworkExpanded);
   const [tagsVisited, setTagsVisited] = useState(false);
   useEffect(() => {
@@ -140,7 +152,7 @@ function App() {
     const changeScreenMode = () => {
       if (state.minimalmode && state.player) {
         window.ipcApi.screenMode(
-          companion ? 'mini' : state.miniModePlaylist ? 'mini-expanded' : 'mini'
+          (companion ? 'mini' : state.miniModePlaylist ? 'mini-expanded' : 'mini') + (equalizerVisible ? '-equalizer' : '')
         );
       } else if (!state.minimalmode && state.player && state.library) {
         window.ipcApi.screenMode('player-library');
@@ -154,7 +166,7 @@ function App() {
       changeScreenMode();
     }
     return () => (subscribed = false);
-  }, [state.minimalmode, state.player, state.miniModePlaylist, state.library, companion]);
+  }, [state.minimalmode, state.player, state.miniModePlaylist, state.library, companion, equalizerVisible]);
 
   const handleUpdateLike = async (id) => {
     if (!id) return;
@@ -378,6 +390,7 @@ function App() {
 
   const containerClassNames = classNames(`container ${state.mainTheme}`, {
     'artwork-expanded': artworkExpanded,
+    'has-equalizer-panel': equalizerVisible && state.minimalmode,
     'container-home': state.home || state.tagEditor,
     'container-update': state.update,
     'container-mini-expanded': state.miniModePlaylist && !companionMode,
@@ -390,6 +403,7 @@ function App() {
   });
 
   return (
+    <EqualizerPanelContext.Provider value={state.player && !state.home ? {open: equalizerVisible, toggle: toggleEqualizer} : null}>
     <div
       className={containerClassNames}
       data-file-drop-target={musicDrop.target || undefined}
@@ -421,6 +435,7 @@ function App() {
       ) : null}
       {(state.tagEditor || tagsVisited) && <Stats visible={Boolean(state.tagEditor)} />}
       {state.minimalmode && <Controls handlePlayerControls={handlePlayerControls} />}
+      {state.minimalmode && equalizerVisible && <div className="docked-equalizer-panel compact-equalizer-panel"><Equalizer embedded onClose={() => setEqualizerOpen(false)} /></div>}
 
       {state.player || state.miniModePlaylist || state.home || state.update || state.tagEditor ? (
         <InfiniteList active={!companionMode} queryActive />
@@ -444,6 +459,7 @@ function App() {
         />
       )}
     </div>
+    </EqualizerPanelContext.Provider>
   );
 }
 

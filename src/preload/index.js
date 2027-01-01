@@ -15,6 +15,7 @@ const role = process.argv.includes('--window-role=recovery')
       ? 'lists'
       : 'main';
 contextBridge.exposeInMainWorld('equalizerWindow', role === 'equalizer');
+contextBridge.exposeInMainWorld('attachedEqualizer', role === 'equalizer' && process.argv.includes('--equalizer-attached'));
 contextBridge.exposeInMainWorld('compactListsWindow', role === 'lists');
 contextBridge.exposeInMainWorld(
   'ipcApi',

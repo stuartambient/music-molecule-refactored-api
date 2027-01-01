@@ -121,3 +121,23 @@ textarea {
 .container.artwork-expanded > .test-profile-badge:not(.artwork-view):not(.playback-error) {
   visibility: visible;
 }
+
+.container-minimal.has-equalizer-panel {
+  grid-template-rows: 30px 290px 30px 200px;
+  height: 550px;
+}
+.compact-equalizer-panel {
+  grid-column: 1;
+  grid-row: 4;
+  min-width: 0;
+  min-height: 0;
+  height: 200px;
+  -webkit-app-region: no-drag;
+}
+.container-mini-expanded.has-equalizer-panel {
+  grid-template-rows: 30px 290px 30px 200px 64px minmax(0, 1fr);
+  height: 820px;
+}
+.container-mini-expanded.has-equalizer-panel .media-menu--minimal { grid-row: 5; }
+.container-mini-expanded.has-equalizer-panel .results-minimal { grid-row: 6; }
+.docked-equalizer-panel { min-width: 0; min-height: 0; height: 200px; -webkit-app-region: no-drag; }

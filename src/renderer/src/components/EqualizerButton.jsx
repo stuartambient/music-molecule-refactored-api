@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { FaSlidersH } from 'react-icons/fa';
 import InfoDialog from './InfoDialog';
+import { EqualizerPanelContext } from '../equalizerPanelContext';
 import '../style/EqualizerButton.css';
 export default function EqualizerButton() {
+  const panel = useContext(EqualizerPanelContext);
   const [error, setError] = useState('');
   const [active, setActive] = useState(false);
   useEffect(() => {
@@ -39,9 +41,11 @@ export default function EqualizerButton() {
         type="button"
         className={'equalizer-button btn' + (active ? ' is-enabled' : '')}
         title={`Equalizer — ${status}`}
-        aria-label={`Open equalizer — ${status}`}
+        aria-label={`${panel?.open ? 'Close' : 'Open'} equalizer — ${status}`}
+        aria-expanded={panel ? panel.open : undefined}
         onClick={() => {
-          window.ipcApi.openEqualizer().catch((failure) => setError(failure.message));
+          if (panel) panel.toggle();
+          else window.ipcApi.openEqualizer().catch((failure) => setError(failure.message));
         }}
       >
         <FaSlidersH aria-hidden="true" />

@@ -259,6 +259,8 @@ const emptyChannels = [
   'explorer-open-ready',
   'get-equalizer',
   'open-equalizer',
+  'hide-equalizer',
+  'close-attached-equalizer',
   'get-visualizer-state',
   'open-butterchurn',
   'toggle-butterchurn',
@@ -268,6 +270,12 @@ const emptyChannels = [
 const validators = Object.fromEntries(emptyChannels.map((channel) => [channel, noArgs]));
 Object.assign(validators, {
   'update-equalizer': argsOf(validEqualizerCommand),
+  'set-attached-equalizer': argsOf((value) =>
+    keys(value, ['visible', 'left', 'top', 'width']) && bool(value.visible) &&
+    Number.isFinite(value.left) && value.left >= 0 && value.left <= 16384 &&
+    Number.isFinite(value.top) && value.top >= 0 && value.top <= 16384 &&
+    Number.isFinite(value.width) && value.width >= 180 && value.width <= 1200
+  ),
   'companion-lists-state': argsOf(object, page),
   'companion-lists-dock': argsOf(bool),
   'companion-lists-action': argsOf(
@@ -423,7 +431,7 @@ Object.assign(validators, {
           )(value.operation) && value.value === undefined)
   ),
   'window-action': argsOf(oneOf('close', 'minimize', 'maximize')),
-  'screen-mode': argsOf(oneOf('default', 'player', 'player-library', 'mini', 'mini-expanded')),
+  'screen-mode': argsOf(oneOf('default', 'player', 'player-library', 'mini', 'mini-expanded', 'mini-equalizer', 'mini-expanded-equalizer')),
   'artwork-view': argsOf(bool),
   'update-roots': argsOf((value) => list(value, location)),
   'get-folder-path': argsOf((value) => text(value)),

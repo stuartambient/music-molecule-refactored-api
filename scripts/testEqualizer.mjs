@@ -33,7 +33,31 @@ test('EQ defaults to bypass, clamps malformed saved settings and rejects unsafe 
   assert.equal(canRequest('equalizer', 'invoke', 'save-preferences'), false);
   assert.equal(canRequest('equalizer', 'invoke', 'update-equalizer'), true);
   assert.equal(canRequest('main', 'invoke', 'get-equalizer'), true);
-  assert.equal(canRequest('main', 'invoke', 'update-equalizer'), false);
+  assert.equal(canRequest('main', 'invoke', 'set-attached-equalizer'), true);
+  assert.equal(canRequest('equalizer', 'invoke', 'set-attached-equalizer'), false);
+  assert.equal(canRequest('main', 'invoke', 'close-attached-equalizer'), false);
+  assert.throws(() =>
+    validateIpcArguments(
+      'set-attached-equalizer',
+      [{ visible: true, left: 0, top: 500, width: 90000 }],
+      'main'
+    )
+  );
+  assert.throws(() =>
+    validateIpcArguments(
+      'set-attached-equalizer',
+      [{ visible: true, left: -1, top: 500, width: 300 }],
+      'main'
+    )
+  );
+  assert.doesNotThrow(() =>
+    validateIpcArguments(
+      'set-attached-equalizer',
+      [{ visible: true, left: 0, top: 500, width: 300 }],
+      'main'
+    )
+  );
+  assert.equal(canRequest('main', 'invoke', 'update-equalizer'), true);
   assert.equal(canRequest('main', 'events', 'equalizer-state'), true);
 });
 test('EQ updates in place and removes only its own filter; settings survive mpv process changes', async () => {

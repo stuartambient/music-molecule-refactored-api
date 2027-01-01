@@ -4,7 +4,13 @@ import { normalizeMainTheme } from '../../shared/themePreferences.js';
 import './appstyles/mainThemes.css';
 import './style/Equalizer.css';
 const gainLabel = (gain) => `${gain > 0 ? '+' : ''}${gain.toFixed(1)} dB`;
-export default function Equalizer() {
+export default function Equalizer({ embedded = false, attached = false, onClose }) {
+  const [presetEditor, setPresetEditor] = useState(false);
+  const Surface = embedded ? 'section' : 'main';
+  const pageClass =
+    'equalizer-page' +
+    (embedded ? ' equalizer-page--embedded' : '') +
+    (presetEditor ? ' is-editing-presets' : '');
   const [snapshot, setSnapshot] = useState(null),
     [curve, setCurve] = useState(flatEqualizer);
   const [name, setName] = useState(''),
@@ -17,16 +23,20 @@ export default function Equalizer() {
     timer = useRef(null),
     queue = useRef(Promise.resolve()),
     mounted = useRef(true);
-  const accept = useCallback((value) => {
-    if (!mounted.current) return;
-    setSnapshot(value);
-    if (!dirty.current) {
-      const next = equalizerCurve(value.settings);
-      current.current = next;
-      setCurve(next);
-    }
-    document.documentElement.className = normalizeMainTheme(value.theme);
-  }, []);
+  const accept = useCallback(
+    (value) => {
+      if (!mounted.current) return;
+      setSnapshot(value);
+      if (!dirty.current) {
+        const next = equalizerCurve(value.settings);
+        current.current = next;
+        setCurve(next);
+      }
+      if (!embedded || attached)
+        document.documentElement.className = normalizeMainTheme(value.theme);
+    },
+    [embedded, attached]
+  );
   const send = (command, version = revision.current) => {
     clearTimeout(timer.current);
     const pendingCurve = { ...current.current, bands: [...current.current.bands] };
@@ -68,7 +78,8 @@ export default function Equalizer() {
   };
   useEffect(() => {
     mounted.current = true;
-    document.documentElement.dataset.equalizerSurface = 'true';
+    if (!embedded) document.documentElement.dataset.equalizerSurface = 'true';
+    if (attached) document.documentElement.dataset.attachedEqualizerSurface = 'true';
     let alive = true;
     const off = window.ipcApi.on('equalizer-state', (value) => {
       if (alive) accept(value);
@@ -85,15 +96,22 @@ export default function Equalizer() {
       alive = false;
       mounted.current = false;
       clearTimeout(timer.current);
+      if (dirty.current) {
+        const settings = { ...current.current, bands: [...current.current.bands] };
+        void queue.current
+          .then(() => window.ipcApi.updateEqualizer({ type: 'set', settings }))
+          .catch(() => {});
+      }
       off();
-      delete document.documentElement.dataset.equalizerSurface;
+      if (!embedded) delete document.documentElement.dataset.equalizerSurface;
+      if (attached) delete document.documentElement.dataset.attachedEqualizerSurface;
     };
-  }, [accept]);
+  }, [accept, embedded, attached]);
   if (!snapshot)
     return (
-      <main className="equalizer-page">
+      <Surface className={pageClass}>
         <p role="status">{error || 'Loading equalizer…'}</p>
-      </main>
+      </Surface>
     );
   const presets = snapshot.settings.presets;
   const matches = (preset) =>
@@ -112,7 +130,7 @@ export default function Equalizer() {
     void send(command).catch(() => {});
   };
   return (
-    <main className="equalizer-page">
+    <Surface className={pageClass}>
       <header className="equalizer-heading">
         <div>
           <h1>Equalizer</h1>
@@ -126,8 +144,22 @@ export default function Equalizer() {
           />
           Enable equalizer
         </label>
+        {onClose && (
+          <button
+            type="button"
+            className="equalizer-close"
+            aria-label="Close equalizer"
+            title="Close equalizer"
+            onClick={onClose}
+          >
+            ×
+          </button>
+        )}
       </header>
-      <p className="equalizer-status" role="status">
+      <p
+        className={'equalizer-status' + (snapshot.engine === 'mpv' ? ' is-mpv' : '')}
+        role="status"
+      >
         {snapshot.engine !== 'mpv'
           ? 'Choose mpv in Settings to hear this equalizer.'
           : curve.enabled
@@ -200,8 +232,17 @@ export default function Equalizer() {
           </select>
         </label>
         <button type="button" disabled={busy} onClick={() => run({ type: 'reset' })}>
-          Reset to flat
+          {embedded ? 'Flat' : 'Reset to flat'}
         </button>
+        {embedded && (
+          <button
+            type="button"
+            aria-expanded={presetEditor}
+            onClick={() => setPresetEditor((value) => !value)}
+          >
+            {presetEditor ? 'Back' : 'Save…'}
+          </button>
+        )}
         <div className="equalizer-save">
           <input
             aria-label="Preset name"
@@ -242,6 +283,6 @@ export default function Equalizer() {
           {error || snapshot.error || 'mpv is unavailable in this installation.'}
         </p>
       )}
-    </main>
+    </Surface>
   );
 }

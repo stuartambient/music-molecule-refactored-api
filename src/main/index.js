@@ -1,5 +1,6 @@
 import { createEqualizerStore } from './equalizerStore.js';
 import { createEqualizerWindow } from './equalizerWindow.js';
+import { createAttachedEqualizerWindow } from './attachedEqualizerWindow.js';
 import { getRepairBackup, repairBackupSummaries } from './tagRepairBackups.js';
 import {
   app,
@@ -161,8 +162,14 @@ const equalizerWindow = createEqualizerWindow({
   read: readEqualizer,
   icon: appIcon
 });
+const attachedEqualizer = createAttachedEqualizerWindow({
+  getMainWindow: () => mainWindow, read: readEqualizer, icon: appIcon,
+  getAlwaysOnTop: () => mainWindowAlwaysOnTopEnabled(getPreferencesSync()),
+  onHide: () => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('attached-equalizer-hidden'); }
+});
 async function refreshEqualizerViews() {
   await equalizerWindow.refresh();
+  await attachedEqualizer.refresh();
   if (mainWindow && !mainWindow.isDestroyed())
     mainWindow.webContents.send('equalizer-state', await readEqualizer());
 }
@@ -170,7 +177,13 @@ mpvService.on('equalizer-error', (message) => {
   equalizerError = message;
   void refreshEqualizerViews().catch(() => {});
 });
-guardedIpc.handle('open-equalizer', () => equalizerWindow.open());
+guardedIpc.handle('open-equalizer', () => equalizerWindow.toggle());
+guardedIpc.handle('hide-equalizer', () => equalizerWindow.hide());
+guardedIpc.handle('set-attached-equalizer', (_event, value) => attachedEqualizer.set(value));
+guardedIpc.handle('close-attached-equalizer', (event) => {
+  if (event.sender !== attachedEqualizer.getWindow()?.webContents) throw new Error('This is not the attached equalizer.');
+  return attachedEqualizer.hide(true);
+});
 guardedIpc.handle('get-equalizer', readEqualizer);
 guardedIpc.handle('update-equalizer', async (_event, command) => {
   await equalizerStore.update(command);
@@ -237,6 +250,7 @@ app.on('before-quit', (event) => {
   closingMpv = true;
   compactLists.close();
   equalizerWindow.close();
+  attachedEqualizer.close();
   previewMetadata.close();
   const closingVisualizer = visualizers.close();
   scanSchedule.close();
@@ -571,7 +585,7 @@ guardedIpc.on('companion-lists-maximize', (event) => compactLists.toggleMaximize
 const fileDialogs = createFileDialogs({
   dialog,
   getWindows: () => [
-    mainWindow, compactLists.getWindow(), equalizerWindow.getWindow(),
+    mainWindow, compactLists.getWindow(), equalizerWindow.getWindow(), attachedEqualizer.getWindow(),
     ...getWindowNames().map(getWindow)
   ],
   restoreAlwaysOnTop: () => {
@@ -579,6 +593,7 @@ const fileDialogs = createFileDialogs({
     compactLists.refreshAlwaysOnTop();
     refreshChildAlwaysOnTop();
     equalizerWindow.refreshPin();
+    attachedEqualizer.refreshPin();
   }
 });
 const trayPopup = createTrayPopup({
@@ -1092,7 +1107,7 @@ guardedIpc.handle('get-tag-artwork', async (_event, id, image) => {
 
 guardedIpc.on('screen-mode', (event, ...args) => {
   if (event.sender === mainWindow?.webContents) {
-    compactLists.setCompactMode(args[0] === 'mini' || args[0] === 'mini-expanded');
+    compactLists.setCompactMode(['mini', 'mini-expanded', 'mini-equalizer', 'mini-expanded-equalizer'].includes(args[0]));
     windowPresentation.setMode(args[0]);
     compactLists.refreshAlwaysOnTop();
   }
@@ -1938,6 +1953,7 @@ guardedIpc.handle('save-preferences', async (event, preferences) => {
     if (Object.hasOwn(preferences, 'mainWindowAlwaysOnTop')) {
       windowPresentation.refreshAlwaysOnTop();
       compactLists.refreshAlwaysOnTop();
+      attachedEqualizer.refreshPin();
     }
     if (Object.hasOwn(preferences, 'schedule')) {
       await getCurrentSchedule();

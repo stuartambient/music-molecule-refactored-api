@@ -55,6 +55,10 @@ try {
         await equalizer.open();
         assert.equal(equalizer.getWindow(),window);
         assert.equal(window.isVisible(),true);
+        await equalizer.toggle();
+        assert.equal(window.isVisible(),false);
+        await equalizer.toggle();
+        assert.equal(window.isVisible(),true);
         window.hide();
         owner.setAlwaysOnTop(true);
         assert.equal(window.isAlwaysOnTop(),true);
